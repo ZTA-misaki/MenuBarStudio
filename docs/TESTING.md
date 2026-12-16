@@ -1,16 +1,17 @@
 # Testing and verification
 
-MenuBar Studio has no automated test suite and no CI. This document records how versions 1.1.0, 1.1.1 and 1.2.0 were verified, separates what was exercised live from what was exercised with a simulated inventory, and lists what is still unverified. It is meant to be honest enough to be useful: please read [Known gaps](#11-known-gaps-and-what-is-not-claimed) before treating any result as universal.
+MenuBar Studio has no automated test suite and no CI. This document records how versions 1.1.0, 1.1.1, 1.2.0 and 1.2.1 were verified, separates what was exercised live from what was exercised with a simulated inventory, and lists what is still unverified. It is meant to be honest enough to be useful: please read [Known gaps](#12-known-gaps-and-what-is-not-claimed) before treating any result as universal.
 
 ## 1. Scope, environment and evidence levels
 
 **Environment**
 
 - One Apple Silicon Mac running **macOS 27.3** (build 26C62), system language Simplified Chinese.
-- App version **1.2.0** (build 5), ad-hoc signed, run from `/Applications`. The spacing, probe, hide/reveal and simulated-inventory evidence in sections 2–5 and 7 was collected on **1.1.0 (build 3)**; the permission-card checks in section 6.1 are from **1.1.1 (build 4)**; 1.2.0 changes the Accessibility primary-button click path and adds localisation (see [section 10](#10-localization-and-permission-click-timing-v120-live)).
+- App version **1.2.1** (build 6), ad-hoc signed, run from `/Applications`. The spacing, probe, hide/reveal and simulated-inventory evidence in sections 2–5 and 7 was collected on **1.1.0 (build 3)**; the permission-card checks in section 6.1 are from **1.1.1 (build 4)**; the localisation and prompt-API checks in section 10 are from **1.2.0 (build 5)**; the real-mouse click checks in section 11 are from **1.2.1 (build 6)**.
 - About **14 visible menu bar items**, including Stats (several icons), State (2 icons), Clash, and Apple's system items. Three third-party apps owned menu bar items on the test machine and were the participants for the spacing sweep.
 - **Accessibility was not granted** to MenuBar Studio on the build machine during any verification pass (on macOS 27.3, granting requires adding the app under 系统与 App 保护覆盖 with **+ → 覆盖系统保护**, the Mac password and five confirmation dialogs, none of which was performed; `tccutil reset Accessibility com.zta.MenuBarStudio` was tried during the earlier diagnosis and did not help). All live tests therefore ran in **fallback mode**. The live `AXExtrasMenuBar` inventory path was verified only with a simulated snapshot — see [section 6](#6-accessibility-inventory-path-what-is-and-is-not-verified) and [section 7](#7-simulated-inventory-test-only-build).
-- **1.2.0 localisation checks** ran on the same machine (`zh-Hans` system language); the UI was switched through all five languages. Results are in [section 10](#10-localization-and-permission-click-timing-v120-live).
+- **1.2.0 localisation checks** ran on the same machine (`zh-Hans` system language); the UI was switched through all five languages. Results are in [section 10](#10-localization-and-permission-click-timing-v120-live). Translation tables and layout are unchanged in 1.2.1.
+- **1.2.1 real-mouse checks** ran on the same machine with the Spacing window active and key; a real system click at the button centre was used (not only `AXPress`). Results are in [section 11](#11-real-mouse-click-interception-v121-live).
 - **Final-build timing check:** after a 300 ms respawn grace for apps in `/Applications` was added, the final 1.1.0 build applied spacing to **4 participating apps in about 1.5 s** (still fallback mode).
 
 **Evidence levels used below**
@@ -43,7 +44,9 @@ MenuBar Studio has no automated test suite and no CI. This document records how 
 | Hiding an outside app itself clears its blocker | Simulated | Hiding then proceeds |
 | Unnameable-item blocker | Simulated | Hiding paused; explanatory message |
 | Permission card flow (打开授权设置…, 重新检查, activation feedback) — 1.1.1 | Live (UI automation + logs) | Pane opens at 系统与 App 保护覆盖; timestamped feedback; refreshed on activation; old prompt suppressed; app absent from the permission list |
-| Permission primary-button timing — 1.2.0 | Live (UI automation + logs) | Pane opens at 系统与 App 保护覆盖 in ~1.7 s; prompt API no longer called |
+| Permission primary button — 1.2.0 (AXPress) | Live (Accessibility action + logs) | Prompt API removed; pane opens at 系统与 App 保护覆盖 in ~1.7 s via `AXPress`; real mouse clicks on the Spacing page were still intercepted (fixed in 1.2.1) |
+| Real mouse clicks on Spacing permission card — 1.2.1 | Live (real system clicks + event logs) | 重新检查 → timestamped feedback; 打开授权设置… → settings process in ~0.2 s; pane title `系统与App保护覆盖` once loaded (~1.5–2.6 s); `已打开…` note kept; Hide page unaffected |
+| Inactive-window first click (`FirstClickWindow`) | **Not automated** | Code-reviewed only; real clicks tested on an active/key window |
 | Language switching (top-right pills) | Live | zh → en → ja → ko → ru → en; window, sidebar, all three pages, system items, preview strip, permission card/feedback localised; switcher visible on all pages; no language entry in sidebar/page/menu |
 | Dynamic feedback across language switch | Live | 重新检查 feedback produced in Russian re-rendered in English (same check time) |
 | Language persistence and default | Live | `appLanguage=en` survived relaunch; fresh defaults → Chinese on the zh test Mac |
@@ -53,7 +56,7 @@ MenuBar Studio has no automated test suite and no CI. This document records how 
 | Grant / revoke transitions without restart | **Not exercised** | Requires an actual grant; reviewed in code and checklist |
 | Parity across Macs / OS builds / chips | **Not claimed** | One machine, one OS version, Apple Silicon only |
 
-The spacing sweep, Aurora Probe and simulated-inventory work are from the 1.1.0 pass; the negative-spacing dot probe is from the 1.0.x investigation. The 1.1.1 pass adds the permission-flow checks in [section 6.1](#61-permission-flow-and-button-feedback-v111-live); the 1.2.0 pass adds the click-timing and localisation checks in [section 10](#10-localization-and-permission-click-timing-v120-live). The 0→16 sweep ran on a build before the final respawn grace was added; the 4-app timing check was run on the final 1.1.0 build. The hide/reveal cases in [section 5](#5-live-hide-reveal-and-restart-behaviour) combine records from the 1.0.x passes with the 1.1.0 fallback-mode pass; hiding internals are unchanged in 1.1.0 apart from the blocker gate described in [ARCHITECTURE.md](ARCHITECTURE.md#7-visibility).
+The spacing sweep, Aurora Probe and simulated-inventory work are from the 1.1.0 pass; the negative-spacing dot probe is from the 1.0.x investigation. The 1.1.1 pass adds the permission-flow checks in [section 6.1](#61-permission-flow-and-button-feedback-v111-live); the 1.2.0 pass adds the prompt-API and localisation checks in [section 10](#10-localization-and-permission-click-timing-v120-live) (its click checks used the Accessibility action/window-directed automation and missed the hit-testing bug); the 1.2.1 pass adds the real-mouse click checks in [section 11](#11-real-mouse-click-interception-v121-live). The 0→16 sweep ran on a build before the final respawn grace was added; the 4-app timing check was run on the final 1.1.0 build. The hide/reveal cases in [section 5](#5-live-hide-reveal-and-restart-behaviour) combine records from the 1.0.x passes with the 1.1.0 fallback-mode pass; hiding internals are unchanged in 1.1.0 apart from the blocker gate described in [ARCHITECTURE.md](ARCHITECTURE.md#7-visibility).
 
 ## 2. Negative spacing investigation
 
@@ -131,11 +134,11 @@ The 1.1.0 pass ran without Accessibility, i.e. in fallback mode with the app in 
 
 ### 6.1 Permission flow and button feedback (v1.1.1, live)
 
-**What changed and why.** On macOS 27.3, `AXIsProcessTrustedWithOptions(prompt: true)` is suppressed: logs showed `display=forceShow` → `phase=notEntitled` → `phase=recentlyDenied via=bundle`, no alert appeared, and MenuBar Studio was not added to the permission list (the list showed 6 other apps). The list is **System Settings → Privacy & Security → 系统与 App 保护覆盖 / System & App Protection Override**, and it has no per-app switch: the user must add the app with **+**, then choose **覆盖系统保护 / Override System Protections** (not **选择 Apps / Choose Apps**), confirm five warnings, allow the override, enter the Mac password and choose **修改设置**. The 1.1.0 card assumed a switch existed; its `授权辅助功能…` button only called the suppressed prompt, and `重新检查` returned silently when trust was unchanged — both looked dead. 1.1.1 fixed the card copy and feedback, but its primary button still called the prompt API first; the 1.2.0 click-timing fix is covered in [section 10.2](#102-permission-primary-button-timing-live).
+**What changed and why.** On macOS 27.3, `AXIsProcessTrustedWithOptions(prompt: true)` is suppressed: logs showed `display=forceShow` → `phase=notEntitled` → `phase=recentlyDenied via=bundle`, no alert appeared, and MenuBar Studio was not added to the permission list (the list showed 6 other apps). The list is **System Settings → Privacy & Security → 系统与 App 保护覆盖 / System & App Protection Override**, and it has no per-app switch: the user must add the app with **+**, then choose **覆盖系统保护 / Override System Protections** (not **选择 Apps / Choose Apps**), confirm five warnings, allow the override, enter the Mac password and choose **修改设置**. The 1.1.0 card assumed a switch existed; its `授权辅助功能…` button only called the suppressed prompt, and `重新检查` returned silently when trust was unchanged — both looked dead. 1.1.1 fixed the card copy and feedback, but its primary button still called the prompt API first; the 1.2.0 prompt-API removal is covered in [section 10.2](#102-permission-primary-button-timing-live), and the 1.2.1 real-mouse fix in [section 11](#11-real-mouse-click-interception-v121-live).
 
 **Verified live in 1.1.1** (UI automation + system logs):
 
-- **打开授权设置… (1.1.1)** called `AXIsProcessTrustedWithOptions(prompt: true)` to register the request and then opened `x-apple.systempreferences:…Privacy_Accessibility`; System Settings opened at the pane titled `系统与App保护覆盖`. **1.2.0 removes the prompt call** — the button now only opens the pane directly (see [section 10.2](#102-permission-primary-button-timing-live)).
+- **打开授权设置… (1.1.1)** called `AXIsProcessTrustedWithOptions(prompt: true)` to register the request and then opened `x-apple.systempreferences:…Privacy_Accessibility`; System Settings opened at the pane titled `系统与App保护覆盖`. **1.2.0 removes the prompt call** — the button now only opens the pane directly (see [section 10.2](#102-permission-primary-button-timing-live) and [section 11](#11-real-mouse-click-interception-v121-live)).
 - **重新检查** always updates the amber feedback line and never silently returns. With trust unchanged it shows e.g. `尚未检测到授权（04:41:25 检查）。请在「隐私与安全性 → 系统与 App 保护覆盖」中点「+」添加「菜单栏工坊」，并在弹窗中选择「覆盖系统保护」；若误点了「选择 Apps」，请用「−」移除后重新添加。完成后会自动识别，也可再点「重新检查」。`
 - **Returning to the app** (activation observer) re-checks trust and refreshes the timestamp in that feedback line.
 - **The new card** shows the numbered four-step guide and the two buttons `打开授权设置…` / `重新检查` (the separate `打开系统设置` button is gone); the About page's `权限与隐私` copy mentions the manual add + `覆盖系统保护` flow.
@@ -164,8 +167,8 @@ The 1.1.0 pass ran without Accessibility, i.e. in fallback mode with the app in 
 
 ### 6.4 How to verify once Accessibility is granted (also a good first-run check for a new release)
 
-1. Put `MenuBar Studio.app` in `/Applications` and launch it. Press **重新检查** once: a timestamped `尚未检测到授权…` feedback line should appear. Press **打开授权设置…**: System Settings should open at **隐私与安全性 → 系统与 App 保护覆盖** within about 2 s (1.2.0 measured ~1.7 s) and the feedback should switch to the "page opened" note. If the MenuBar Studio window was inactive, the first click may only activate it; click again if nothing happened.
-2. In that pane click **+** → **菜单栏工坊** (under 最近请求 if present; 1.2.0 no longer registers a request, so it may not be listed — use **选择 App…** → 应用程序 → 菜单栏工坊) → **覆盖系统保护** (not **选择 Apps**) → confirm the five warnings → **允许系统与 App 保护覆盖** → enter the Mac password → **修改设置**. Do not choose 选择 Apps; if you do, remove the entry with **−** and add it again.
+1. Put `MenuBar Studio.app` in `/Applications` and launch it. **With real mouse clicks** (not only `AXPress`), press **重新检查** once: a timestamped `尚未检测到授权…` feedback line should appear. Press **打开授权设置…**: on 1.2.1 a real click opens System Settings at **隐私与安全性 → 系统与 App 保护覆盖** in about 0.2 s and the feedback should switch to the "page opened" note. (1.2.0's `AXPress` check was ~1.7 s; its real clicks were intercepted — see [section 11](#11-real-mouse-click-interception-v121-live).) If the MenuBar Studio window is inactive, `FirstClickWindow` should let that first click reach the button (code-reviewed; not automated in this pass) — click again if nothing happened.
+2. In that pane click **+** → **菜单栏工坊** (under 最近请求 if present; the app no longer registers a request since 1.2.0, so it may not be listed — use **选择 App…** → 应用程序 → 菜单栏工坊) → **覆盖系统保护** (not **选择 Apps**) → confirm the five warnings → **允许系统与 App 保护覆盖** → enter the Mac password → **修改设置**. Do not choose 选择 Apps; if you do, remove the entry with **−** and add it again.
 3. Return to MenuBar Studio. Within ~2 s the amber permission card should disappear (no app restart), the Hide page section caption should show `已识别 N 个应用 · M 个菜单栏图标`, and the About page should show `辅助功能 已授权`.
 4. Compare the list with your real menu bar. Multi-icon apps should show `运行中 · k 个图标` and their spacing chips `×k`. Background apps that own no menu bar items should not appear; a running third-party app that is not a menu bar owner should not appear. An app running outside `/Applications` should show an amber `不在 Applications · 运行中 · …` subtitle.
 5. **Outside-app blocker:** with at least one hidden item selected, launch a third-party app that owns a menu bar item from outside `/Applications` (for example a copy in `~/Applications` or an agent in `~/Library/Application Support`). After the next scan (a launch/quit event triggers one), hiding should pause with `隐藏暂未生效 · N 项待处理` and a reason listing that app. All icons, including the ones you wanted hidden, must remain visible. Then mark that outside app hidden in its tile: hiding should now proceed. Unhide it: hiding should pause again. Quit it: the app should retry and succeed.
@@ -223,8 +226,9 @@ Use a Mac you can restore. Quit apps with unsaved work before spacing restarts; 
 
 - [ ] Launch from `/Applications`. Both the spacing and hide pages show the amber permission card; About shows `辅助功能 未授权`; the inventory summary is absent.
 - [ ] The card shows the macOS 27.3 note, the four numbered steps and the two buttons `打开授权设置…` / `重新检查` (no separate `打开系统设置` button). The About page `权限与隐私` row mentions adding the app manually and choosing `覆盖系统保护`.
-- [ ] Press **重新检查**: an amber feedback line with the current `HH:mm:ss` appears (`尚未检测到授权（… 检查）…`). Press it again: the timestamp updates. Switch to another app and back: the timestamp refreshes when the app becomes active.
-- [ ] Press **打开授权设置…**: System Settings opens at the `系统与 App 保护覆盖` pane within about 2 s (1.2.0 measured ~1.7 s) and the card shows the `已打开「系统与 App 保护覆盖」页面…` note. If the window was inactive, the first click may only activate it; click again if nothing happened. Do not change permissions for this check.
+- [ ] Press **重新检查** with a **real mouse click** at the button centre: an amber feedback line with the current `HH:mm:ss` appears (`尚未检测到授权（… 检查）…`). Press it again: the timestamp updates. Switch to another app and back: the timestamp refreshes when the app becomes active.
+- [ ] Press **打开授权设置…** with a **real mouse click**: System Settings opens on the `系统与 App 保护覆盖` pane (settings process in ~0.2 s; pane title confirmed once loaded, ~1.5–2.6 s; 1.2.0's `AXPress` check was ~1.7 s) and the card shows the `已打开「系统与 App 保护覆盖」页面…` note. The note should stay visible through the activation notification from that click. If the window was inactive, the first click should be handled by `FirstClickWindow` (not automated in this pass); click again if nothing happened. Do not change permissions for this check.
+- [ ] **Real mouse click check (not only AXPress):** on the Spacing page click the centre of both permission-card buttons with the system mouse; both must run their action. `AXPress`/keyboard automation can pass while real clicks fail (the 1.2.0 hit-test bug). Repeat on the Hide page for comparison.
 - [ ] Spacing: chips show the heuristic list; set 0 → 3 → 6, capture the menu bar each time and confirm the layout changes; check `NSStatusItemSpacing` written. Set back to 0.
 - [ ] Hide one system item; confirm it disappears and toggling restores it. Hide one app and use `全部显示`.
 - [ ] Hide something, quit the app, confirm everything returns; relaunch and confirm the hidden set re-applies.
@@ -293,13 +297,13 @@ defaults read com.zta.MenuBarStudio 2>&1 | head
 Notes:
 
 - Deleting the host preferences affects the whole current user on this Mac; running apps only pick up the change when relaunched (or at next login). To restore a particular layout instead, set the sliders back to 0 / 0 (or your baseline) and relaunch the participating apps.
-- The test machine was left at **0 / 0** spacing with **all icons visible** and **Accessibility ungranted** (no permission changes were made during the 1.1.1 or 1.2.0 passes); `Aurora Probe.app` and the mock build were removed and no test code remains in `Sources/`.
+- The test machine was left at **0 / 0** spacing with **all icons visible** and **Accessibility ungranted** (no permission changes were made during the 1.1.1, 1.2.0 or 1.2.1 passes); `Aurora Probe.app` and the mock build were removed and no test code remains in `Sources/`.
 - `tccutil reset Accessibility com.zta.MenuBarStudio` only clears an existing grant; it does not add the app to the macOS 27.3 list. After clearing, use the **+ → 覆盖系统保护** flow.
 - Deleting app settings also clears `appLanguage`, so the next launch re-picks the first supported language from macOS preferred languages. To reset only the interface language: `defaults delete com.zta.MenuBarStudio appLanguage` (quit the app first).
 
 ## 10. Localization and permission-click timing (v1.2.0, live)
 
-These checks ran on the **1.2.0 (build 5)** build on the same macOS 27.3 Apple Silicon machine, with Accessibility ungranted (fallback mode).
+These checks ran on the **1.2.0 (build 5)** build on the same macOS 27.3 Apple Silicon machine, with Accessibility ungranted (fallback mode). The 1.2.1 follow-up to the click checks is in [section 11](#11-real-mouse-click-interception-v121-live).
 
 ### 10.1 Language switching (live)
 
@@ -313,9 +317,9 @@ These checks ran on the **1.2.0 (build 5)** build on the same macOS 27.3 Apple S
 
 ### 10.2 Permission primary-button timing (live)
 
-- **1.1.1 problem reproduced:** clicking **打开授权设置…** could take ~8–10 s before System Settings appeared, and it opened at the General pane rather than `系统与 App 保护覆盖`. **重新检查** worked only when the app window was active; a first click on an inactive window may just activate the window. In the 1.1.1 pass the prompt call had been fast (cache), so the earlier check passed.
+- **1.1.1 problem reproduced:** clicking **打开授权设置…** could take ~8–10 s before System Settings appeared, and it opened at the General pane rather than `系统与 App 保护覆盖`. **重新检查** worked only when the app window was active; a first click on an inactive window may just activate the window. In the 1.1.1 pass the prompt call had been fast (cache), so the earlier check passed. This was the prompt call; it is separate from the 1.2.0–1.2.1 hit-testing bug (section 11).
 - **Root cause:** `AccessibilityPermission.beginGrantFlow()` still called `AXIsProcessTrustedWithOptions(prompt: true)` before `openSettings()`. On macOS 27.3 this call is suppressed and can block ~8–10 s; it also raced the direct URL open and could open the General pane.
-- **Fix and verification:** 1.2.0's `beginGrantFlow()` only calls `openSettings()`. Clicking **打开授权设置…** opened System Settings at the `系统与App保护覆盖` pane in **~1.7 s**; **重新检查** feedback and the activation refresh still worked. `AXIsProcessTrustedWithOptions` is no longer called anywhere in `Sources/` (only mentioned in a comment explaining why).
+- **1.2.0 change — what it did and did not fix:** `beginGrantFlow()` now only calls `openSettings()`; `AXIsProcessTrustedWithOptions` is no longer called anywhere in `Sources/` (only mentioned in a comment explaining why). Direct pane opening from the correct-pane button was verified via the Accessibility action (`AXPress`): System Settings opened at the `系统与App保护覆盖` pane in **~1.7 s**, and **重新检查** feedback and the activation refresh worked. **However, 1.2.0's click checks used `AXPress`/window-directed automation, not a real mouse click on the active Spacing card.** Real mouse clicks on the Spacing page were still swallowed by the decorative preview's hit-test overlap (see [section 11](#11-real-mouse-click-interception-v121-live)); the 1.2.0 claim that the primary button was fixed for real clicks was therefore incomplete. Real clicks became effective in 1.2.1 (~0.2 s).
 - **Consequence:** no Accessibility request is registered, so the app may not appear under Recently Requested; the card's step 2 says to use **选择 App…** when it is not listed.
 - **Still not verified:** the actual grant and live AX inventory (see [section 6.3](#63-what-was-not-exercised-live)); the permission stayed ungranted.
 
@@ -331,15 +335,48 @@ These checks ran on the **1.2.0 (build 5)** build on the same macOS 27.3 Apple S
 
 The script checks consistency, not translation quality. A few keys are unused after the old language page was removed; they are harmless.
 
-## 11. Known gaps and what is not claimed
+## 11. Real-mouse click interception (v1.2.1, live)
+
+### 11.1 Problem and reproduction (1.2.0)
+
+A user reported that the permission-card buttons on the **Icon Spacing** page still did nothing after 1.2.0, while the Hide-page buttons worked. Investigation on macOS 27.3 with real mouse input and event logs showed:
+
+- A real system click at the centre of **重新检查** reached the window: the app logged `sendEvent leftMouseDown/Up, active=1 key=1` (app active, window key), but no button action ran and no feedback appeared.
+- `AXPress` on the same buttons always ran the action; the Hide-page card (no preview below it) worked with real clicks too.
+- **Root cause:** the decorative `MenuBarPreview` immediately below the permission card on the Spacing page draws oversized blurred glow circles (320 / 280 / 220 px, blur 85–95) and a shadow inside its background. `.clipShape` clipped their drawing but **not their hit-test area**, which extended upward over the permission card and swallowed mouse clicks on both buttons. This is a SwiftUI hit-testing overlap — not button logic and not the prompt API. The 1.2.0 prompt-API removal was real and separate (section 10.2).
+
+### 11.2 Fix (1.2.1)
+
+- `SpacingPage`: `MenuBarPreview(spacing:padding:).allowsHitTesting(false)` — the preview is decorative only. The Hide page has no preview; nothing changed visually.
+- `AppDelegate`: the main window is now `FirstClickWindow` (an `NSWindow` subclass) which activates the app and calls `makeKey()` before dispatching an inactive `leftMouseDown`, so a first click on an inactive window can reach a button.
+- `AppModel.handleAppBecameActive()`: ignores the `didBecomeActive` caused by the same click when `accessibilityFeedback == .settingsOpened` and the last check is < 1.2 s old, keeping the `已打开…` confirmation visible; a later return from System Settings still produces a fresh `.notTrusted` result.
+
+### 11.3 Real-mouse verification (1.2.1, live)
+
+With the Spacing window active and key on macOS 27.3, using real system clicks at the button centres:
+
+- **重新检查:** the action ran and the card showed the timestamped `尚未检测到授权（… 检查）` feedback.
+- **打开授权设置…:** the action ran; System Settings opened on the `系统与App保护覆盖` pane (the settings process was present after ~0.2 s; the pane title was confirmed after loading, ~1.5–2.6 s), and the `已打开「系统与 App 保护覆盖」页面…` feedback was visible. The activation notification from the click did not overwrite it (sticky for ~1.2 s).
+- **Hide page:** unchanged — real clicks already worked (no preview).
+- **Prompt API:** `AXIsProcessTrustedWithOptions` is still absent from `Sources/` (only a comment); the 1.2.0 removal is kept.
+- **Layout:** unchanged from 1.2.0 for all languages (the fix is hit-testing only).
+
+### 11.4 What is not verified
+
+- Real clicks were tested on an **active, key** Spacing window. The inactive-first-click path (`FirstClickWindow`) could not be automated here (the automation cannot click an inactive window) and is code-reviewed only.
+- The actual Accessibility grant / live AX inventory remain unverified (permission ungranted; see sections 6.1 and 10.2).
+- Not every language or page was re-clicked for this fix; the change is structural (`SpacingPage` hit testing only) and the buttons are the same SwiftUI controls in all languages.
+
+## 12. Known gaps and what is not claimed
 
 - **No automated tests or CI.** Everything above is manual. There is no unit-test target, no snapshot tests and no CI workflow.
-- **Live Accessibility inventory is unverified, and the grant itself was not performed** (see [section 6.1](#61-permission-flow-and-button-feedback-v111-live) and [section 10.2](#102-permission-primary-button-timing-live)). The 1.1.1 button flow and the 1.2.0 click-timing fix were verified live (the pane opens at the right page, the timestamped feedback updates, activation refreshes it, logs show the prompt suppression and the app was not in the permission list), and the simulated snapshot is a stand-in for real inventory. Actual granting requires the Mac password and five warnings; the permission remained ungranted (the earlier `tccutil reset` did not help). Until someone runs the checklist with Accessibility granted, treat the trusted-mode discovery, grant/revoke transitions and blockers as "implemented and partly logic-tested", not "field-proven".
+- **Live Accessibility inventory is unverified, and the grant itself was not performed** (see [section 6.1](#61-permission-flow-and-button-feedback-v111-live), [section 10.2](#102-permission-primary-button-timing-live) and [section 11](#11-real-mouse-click-interception-v121-live)). The 1.1.1 button flow, the 1.2.0 prompt-API removal (`AXPress`) and the 1.2.1 real-mouse click fix were verified live (real click opens the correct pane in ~0.2 s; sticky `已打开…` note), and the simulated snapshot is a stand-in for real inventory. The inactive-window first-click path (`FirstClickWindow`) was not separately automated. Actual granting requires the Mac password and five warnings; the permission remained ungranted (the earlier `tccutil reset` did not help). Until someone runs the checklist with Accessibility granted, treat the trusted-mode discovery, grant/revoke transitions and blockers as "implemented and partly logic-tested", not "field-proven".
+- **Hit-testing regressions are invisible to Accessibility automation.** `AXPress` bypasses hit testing and the Hide page has no preview, so the 1.2.0 automated click check passed while real clicks on the Spacing card failed. Real mouse clicks at the button centre on the Spacing page (and a check that the window is active) are now part of the checklist; inactive-window first clicks remain manual/code-reviewed.
 - **Localisation coverage and quality.** All five languages were switched through and the pages listed in [section 10.1](#101-language-switching-live) were checked; not every page × language combination was visually inspected, and translations were not reviewed by native speakers. `check_localization.py` verifies consistency, not wording quality. Five languages only (no RTL, no other locales); macOS system dialogs remain in the system language.
 - **One machine, one OS build, one chip.** No parity claim across Macs, macOS 27.0–27.2, Intel (unsupported), multiple displays, notch configurations or display scales.
 - **Apply times and the 7 pt overflow threshold are observations**, not benchmarks or guarantees: ~1.1 s per step for 3 apps on the pre-grace sweep build and ~1.5 s for 4 apps on the final build; 7 pt at ~14 icons. No broader performance, memory or CPU measurements were recorded.
 - **Third-party apps vary.** Restart behaviour depends on each app; a relaunch can reopen windows or lose in-memory state. Failure is reported, not hidden. Apps that refuse Accessibility are not discovered by the inventory.
 - **Hide/reveal cases from earlier passes.** Some rows in [section 5](#5-live-hide-reveal-and-restart-behaviour) were recorded during 1.0.x testing and not individually re-run for every 1.1.0 build; the underlying allow-list code is unchanged except for the blocker gate. The 1.1.0 fallback-mode pass re-ran hiding, reveal, quit/relaunch and spacing restart flows.
-- **Screenshots mix builds.** `spacing.jpg`, `about.jpg` and `hide-permission.jpg` are 1.2.0 captures (Chinese UI with the top-right language switcher); `languages.png` is the five-language 1.2.0 montage; `hide.jpg` and the menu bar comparison strips are earlier 1.0.x captures. The old app-list shot does not show the Accessibility card or per-app icon counts (the permission card pushes the app list below the capture window, so the earlier app-list shot is kept).
+- **Screenshots mix builds.** `spacing.jpg`, `about.jpg` and `hide-permission.jpg` are 1.2.0 captures whose appearance is unchanged in 1.2.1 (Chinese UI with the top-right language switcher); `languages.png` is the five-language 1.2.0 montage; `hide.jpg` and the menu bar comparison strips are earlier 1.0.x captures. The old app-list shot does not show the Accessibility card or per-app icon counts (the permission card pushes the app list below the capture window, so the earlier app-list shot is kept).
 - **Not notarized.** Release binaries are ad-hoc signed; testing did not cover a notarized distribution, installers, auto-update or App Store review.
-- **What would strengthen the evidence:** a live AX pass on at least two Macs with different icon counts (including multi-icon and outside-Applications apps); a permission grant/revoke pass; the same checklist on another macOS 27.x build; repeated runs to check timing variance; a page × language review by native speakers; a fresh-defaults run on a non-Chinese Mac; and a small UI test harness that could be run in CI.
+- **What would strengthen the evidence:** a live AX pass on at least two Macs with different icon counts (including multi-icon and outside-Applications apps); a permission grant/revoke pass; the same checklist on another macOS 27.x build; repeated runs to check timing variance; a page × language review by native speakers; a fresh-defaults run on a non-Chinese Mac; an inactive-window first-click test; a real-mouse UI harness (AXPress alone missed the hit-testing bug); and a small UI test harness that could be run in CI.

@@ -477,9 +477,8 @@ final class AppModel: ObservableObject {
     // MARK: Accessibility & live inventory
 
     /// Primary card action. macOS 27.3 no longer shows the old system prompt
-    /// and does not add the app to the permission list by itself, so opening
-    /// the right pane (plus registering the request so the app can appear
-    /// under “Recently Requested”) is what actually lets the user grant it.
+    /// and does not add the app to the permission list by itself, so this
+    /// opens the right pane directly (no prompt API, no request registration).
     /// A visible note confirms that the click did something.
     func beginAccessibilityGrantFlow() {
         AccessibilityPermission.beginGrantFlow()
@@ -549,10 +548,17 @@ final class AppModel: ObservableObject {
         if accessibilityTrusted {
             if !wasTrusted { return }
             if inventory == nil && !inventoryScanning { refreshInventory() }
-        } else if lastAccessibilityCheck != nil {
-            // The user came back from System Settings; show a fresh result.
-            lastAccessibilityCheck = Date()
-            accessibilityFeedback = .notTrusted(Date())
+        } else if let lastCheck = lastAccessibilityCheck {
+            // Keep the "opened the page" confirmation visible when the
+            // didBecomeActive notification is just the window activation from
+            // that very click. A later return from System Settings (or any
+            // other activation) shows a fresh result instead.
+            let justOpenedSettings = accessibilityFeedback == .settingsOpened
+                && Date().timeIntervalSince(lastCheck) < 1.2
+            if !justOpenedSettings {
+                lastAccessibilityCheck = Date()
+                accessibilityFeedback = .notTrusted(Date())
+            }
         }
     }
 

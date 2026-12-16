@@ -12,6 +12,10 @@ struct SpacingPage: View {
                     AccessibilityPermissionCard()
                 }
                 MenuBarPreview(spacing: model.spacing, padding: model.padding)
+                    // Decorative only. Its oversized blurred glow circles /
+                    // shadow can otherwise extend over the permission card
+                    // above and swallow mouse clicks on those buttons.
+                    .allowsHitTesting(false)
                 slidersCard
                 applyCard
                 footnote

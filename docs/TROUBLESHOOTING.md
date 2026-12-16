@@ -1,6 +1,6 @@
 # Troubleshooting
 
-This page covers the problems reported most often: changing the interface language, menu bar apps not being detected, the Accessibility permission, the `隐藏暂未生效` ("hidden not in effect") state, spacing that appears to do nothing, and restoring defaults or uninstalling.
+This page covers the problems reported most often: changing the interface language, permission-card buttons that seem dead, menu bar apps not being detected, the Accessibility permission, the `隐藏暂未生效` ("hidden not in effect") state, spacing that appears to do nothing, and restoring defaults or uninstalling.
 
 The app is available in Simplified Chinese, English, Japanese, Korean and Russian. Button and message labels from the UI are quoted in their Simplified Chinese form so you can match them on screen; the same controls are localised (see [Change the interface language](#change-the-interface-language)).
 
@@ -42,17 +42,26 @@ The UI is available in 简体中文, English, 日本語, 한국어 and Русс�
 - **Permission-guide labels:** in en/ja/ko/ru, the macOS 27.3 settings names in the guide are shown in that language with the Chinese label in parentheses (for Chinese macOS); app-owned buttons are translated. The About → 权限与隐私 paragraph uses target-language system names only.
 - A missing translation falls back to Simplified Chinese and then to the raw key — never a blank string. Some unused keys from a removed page remain in the tables (harmless). If a page shows a wrong or awkward translation, report it with the interface language and a screenshot.
 
+## Permission-card buttons do nothing on the Icon Spacing page
+
+**Fixed in 1.2.1.** If you are on 1.2.0 (or older), real mouse clicks on `重新检查` / `打开授权设置…` on the **Icon Spacing** page could do nothing while the same buttons on the **Hide** page worked. The decorative preview strip directly below the card drew oversized blurred glows and a shadow; their invisible hit-test area extended upward over the permission card and swallowed the clicks. 1.2.1 makes the preview non-hit-testing (`.allowsHitTesting(false)`); nothing changed visually.
+
+- **On 1.2.1** a real click on `重新检查` runs the action and shows the timestamped feedback; a real click on `打开授权设置…` opens System Settings at `系统与 App 保护覆盖` in about 0.2 s and shows the `已打开「系统与 App 保护覆盖」页面…` note. The Hide page behaves the same (it was never affected by this bug).
+- **If a click still does nothing:** click once on the window title or background to make the window active, then click the button again. 1.2.1's `FirstClickWindow` is meant to let an inactive first click reach the button, but that path is not automated; activating the window first is the fallback. Then report the app version/build, macOS build, interface language, whether the Hide-page buttons work, and whether keyboard/`AXPress` activation works.
+- **If the Hide page works but the Spacing page does not**, you are on 1.2.0 or older — update to 1.2.1. (`AXPress` or keyboard activation working while real clicks fail is the signature of this hit-testing bug.)
+- **This is different from the 1.1.1 prompt-API delay** (the click took 8–10 s and opened System Settings at the General pane) and from the 1.2.0 removal of that prompt call. Both are fixed as well: 1.2.1's click opens the pane directly (~0.2 s).
+
 ## Accessibility permission: the app does not detect icon owners
 
 **Symptoms:** the amber permission card stays on the spacing/hide pages; the hide page never shows `已识别 N 个应用 · M 个菜单栏图标`; apps with several icons show no count; outside-Applications apps do not trigger a blocker.
 
-On macOS 27.3 the old "Open System Settings / Deny" prompt is no longer shown (`AXIsProcessTrustedWithOptions(prompt: true)` is suppressed), and the app is not added to the permission list automatically. The 1.1.0 card told users to turn on a per-app switch that does not exist for this list, so its buttons appeared dead. Version 1.1.1 shows the manual flow and gives visible feedback. Version 1.2.0 also removes the prompt call from the button's click path — 1.1.1 still made that call and could stall for ~8–10 s and open the wrong pane.
+On macOS 27.3 the old "Open System Settings / Deny" prompt is no longer shown (`AXIsProcessTrustedWithOptions(prompt: true)` is suppressed), and the app is not added to the permission list automatically. The 1.1.0 card told users to turn on a per-app switch that does not exist for this list, so its buttons appeared dead. Version 1.1.1 shows the manual flow and gives visible feedback. Version 1.2.0 also removes the prompt call from the button's click path — 1.1.1 still made that call and could stall for ~8–10 s and open the wrong pane. 1.2.0 still had a separate hit-testing bug on the Spacing page (real clicks swallowed by the decorative preview), fixed in 1.2.1 — see [Permission-card buttons do nothing on the Icon Spacing page](#permission-card-buttons-do-nothing-on-the-icon-spacing-page).
 
 **What to do on macOS 27.3**
 
 There is no per-app switch for this list. You add MenuBar Studio yourself under **System Settings → Privacy & Security → System & App Protection Override** (Simplified Chinese: **系统与 App 保护覆盖**) and choose **Override System Protections**:
 
-1. Press **打开授权设置…** on the card. It opens the permission pane directly. As of 1.2.0 it does not call the system prompt API or register a request, so the app may not appear under **最近请求 / Recently Requested** — use **选择 App…** if it is not listed. You can also open System Settings → Privacy & Security → System & App Protection Override manually.
+1. Press **打开授权设置…** on the card. It opens the permission pane directly. As of 1.2.0 it does not call the system prompt API or register a request, so the app may not appear under **最近请求 / Recently Requested** — use **选择 App…** if it is not listed. On 1.2.1 a real click at the button centre works on both the Spacing and Hide pages; if you are on 1.2.0 and clicks on the Spacing page do nothing, use the Hide page or update to 1.2.1 (see [above](#permission-card-buttons-do-nothing-on-the-icon-spacing-page)). You can also open System Settings → Privacy & Security → System & App Protection Override manually.
 2. Click **+** at the lower left of the app list.
 3. Choose **菜单栏工坊 / MenuBar Studio** under **最近请求 / Recently Requested**. If it is not there, choose **选择 App… / Choose App…**, open **应用程序 / Applications**, and choose **菜单栏工坊**.
 4. In the dialog choose **覆盖系统保护 / Override System Protections**. **Do not choose 选择 Apps / Choose Apps** — that grants only limited access. Confirm the **five warnings**, then **允许系统与 App 保护覆盖 / Allow System & App Protection Override**, enter your Mac password, and click **修改设置 / Modify Settings**.
@@ -60,7 +69,7 @@ There is no per-app switch for this list. You add MenuBar Studio yourself under 
 
 **What the card's buttons and feedback mean**
 
-- **打开授权设置…** — opens the pane directly (no prompt call, no request registration). The card confirms the click with `已打开「系统与 App 保护覆盖」页面。请按上方步骤点「+」添加「菜单栏工坊」，并选择「覆盖系统保护」；若列表里没有，点「选择 App…」从「应用程序」中选择。完成后回到本窗口，约 1–2 秒自动识别。` The click should bring System Settings to the `系统与 App 保护覆盖` pane within a second or two (1.2.0 measured ~1.7 s).
+- **打开授权设置…** — opens the pane directly (no prompt call, no request registration). The card confirms the click with `已打开「系统与 App 保护覆盖」页面。请按上方步骤点「+」添加「菜单栏工坊」，并选择「覆盖系统保护」；若列表里没有，点「选择 App…」从「应用程序」中选择。完成后回到本窗口，约 1–2 秒自动识别。` The click should bring System Settings to the `系统与 App 保护覆盖` pane within a second or two (1.2.1 real click: about 0.2 s; 1.2.0's `AXPress` check: ~1.7 s). On 1.2.0 a real click on the Spacing page did nothing — see [above](#permission-card-buttons-do-nothing-on-the-icon-spacing-page).
 - **重新检查** — always shows a visible answer (with a check time when no grant is seen). When the system still does not report the app as trusted, the card shows: `尚未检测到授权（HH:mm:ss 检查）。请在「隐私与安全性 → 系统与 App 保护覆盖」中点「+」添加「菜单栏工坊」，并在弹窗中选择「覆盖系统保护」；若误点了「选择 Apps」，请用「−」移除后重新添加。完成后会自动识别，也可再点「重新检查」。`
 - Returning to the app refreshes that timestamp (the app observes `NSApplication.didBecomeActiveNotification`), so it is clear the button worked even though nothing was granted yet.
 - Once permission is detected, the feedback reads `已检测到授权，正在读取这台 Mac 的菜单栏清单…` and the inventory loads; the card then disappears. If permission is later revoked, the card returns with `授权已失效；已回到推测模式。需要重新授权时请点「打开授权设置…」。`
@@ -72,8 +81,9 @@ There is no per-app switch for this list. You add MenuBar Studio yourself under 
 - **App not in Recently Requested:** 1.2.0 no longer registers a request, so expect it to be missing there — use **选择 App…** and pick `/Applications/MenuBar Studio.app` from Applications. Make sure the app you are granting is the copy that is running (not a second copy in `Downloads` or `dist/`).
 - **Five warnings / password:** the five confirmation dialogs and the Mac password are required by macOS for an override; the app never sees your password. If the password prompt was dismissed or authentication failed, start the **+** flow again.
 - **Still not detected after returning:** press **重新检查**, or quit and reopen MenuBar Studio. If you have just rebuilt or replaced the app, macOS may treat it as a new binary — remove the old entry with **−** and add the new build again (see below).
-- **打开授权设置… is slow or opens the General pane (1.1.1):** 1.1.1 still called the prompt API before opening Settings, which can block for ~8–10 s on macOS 27.3 and race the URL open. Update to 1.2.0, where the button only opens the pane. If the app window was inactive, the first click may only activate it — click again.
-- **You are still on 1.1.0:** its card had a `授权辅助功能…` button that relied on the old prompt and a `重新检查` that could be silent. Update to 1.2.0 for the direct-settings button, the numbered steps, the timestamped feedback and the click-timing fix.
+- **打开授权设置… is slow or opens the General pane (1.1.1):** 1.1.1 still called the prompt API before opening Settings, which can block for ~8–10 s on macOS 27.3 and race the URL open. Update to 1.2.1: 1.2.0 removed the prompt call, and 1.2.1 also fixes real clicks on the Spacing page. If the app window was inactive, click once to activate it and click again.
+- **The permission-card buttons on the Icon Spacing page do nothing (1.2.0):** the decorative preview intercepted real clicks; update to 1.2.1 — see [Permission-card buttons do nothing on the Icon Spacing page](#permission-card-buttons-do-nothing-on-the-icon-spacing-page).
+- **You are still on 1.1.0:** its card had a `授权辅助功能…` button that relied on the old prompt and a `重新检查` that could be silent. Update to 1.2.1 for the direct-settings button, the numbered steps, the timestamped feedback and the real-mouse click fix.
 - **Legacy reset command (optional):**
 
   ```bash
@@ -241,5 +251,5 @@ defaults read com.zta.MenuBarStudio 2>&1 | head
 ## Still stuck?
 
 - Re-read [Compatibility and limitations](../README.md#compatibility-and-limitations) in the README.
-- Search existing issues, then open a bug report using the repository's issue template. Include: app version/build, macOS version and build, chip, the interface language, whether Accessibility was granted, what your menu bar looks like (how many items, which multi-icon apps, anything outside `/Applications`), exact steps and what you saw, and the relevant bits of `defaults read com.zta.MenuBarStudio` and `defaults -currentHost read -globalDomain`. Redact anything personal.
+- Search existing issues, then open a bug report using the repository's issue template. Include: app version/build, macOS version and build, chip, the interface language, whether Accessibility was granted, whether real mouse clicks work on the Spacing page card and the Hide page card, what your menu bar looks like (how many items, which multi-icon apps, anything outside `/Applications`), exact steps and what you saw, and the relevant bits of `defaults read com.zta.MenuBarStudio` and `defaults -currentHost read -globalDomain`. Redact anything personal.
 - Security concerns: do not open a public issue; follow [SECURITY.md](../SECURITY.md).

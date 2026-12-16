@@ -8,9 +8,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 <!-- Record changes for the next release here. -->
 
+## [1.2.1] - 2026-12-17
+
+Fixes a hit-testing bug that swallowed real mouse clicks on the Icon Spacing page's permission card.
+
+### Fixed
+
+- **Real mouse clicks on the Icon Spacing page's permission buttons were intercepted by the decorative preview.** The `MenuBarPreview` strip below the card draws oversized blurred glow circles (320 / 280 / 220 px, blur 85–95) and a shadow. They were visually clipped by `.clipShape`, but the hit-test area still extended upward over the permission card and swallowed real mouse clicks on both `重新检查` and `打开授权设置…`. Verified with real system input: mouse-down/up reached the window with the app active and the window key, but no action ran; `AXPress` on the same buttons did run the action, and the Hide page (no preview) worked. `MenuBarPreview` is now marked `.allowsHitTesting(false)`; a real click on `重新检查` runs the action and shows the timestamped `尚未检测到授权…` feedback, and a real click on `打开授权设置…` opens System Settings on the `系统与 App 保护覆盖` pane (~0.2 s to the settings process; pane title confirmed once loaded, ~1.5–2.6 s) with the `已打开「系统与 App 保护覆盖」页面…` note visible.
+- **The "page opened" confirmation was overwritten by the activation notification from the same click.** `handleAppBecameActive` now ignores the `didBecomeActive` that follows a `.settingsOpened` state within ~1.2 s; the note stays on screen, and a later return from System Settings still produces a fresh `notTrusted` result.
+- **The first click on an inactive window could be consumed by activation.** The main window is now a `FirstClickWindow` (`NSWindow` subclass), which activates the app and makes the window key before dispatching an inactive `leftMouseDown`, so the same click can reach the button.
+
+### Changed
+
+- The Spacing page preview is explicitly non-hit-testing; the layout and appearance are unchanged (the 1.2.0 screenshots remain visually accurate).
+- The 1.2.0 prompt-API removal and all 1.2.0 localisation changes are kept.
+
 ## [1.2.0] - 2026-12-17
 
-Adds a five-language interface and removes the remaining delay from the Accessibility permission button.
+Adds a five-language interface and removes the blocking prompt-API delay from the Accessibility permission button. (Real mouse clicks on the Spacing page's permission card were still intercepted by a decorative preview and were fixed in 1.2.1.)
 
 ### Added
 
@@ -30,7 +45,7 @@ Adds a five-language interface and removes the remaining delay from the Accessib
 
 ### Fixed
 
-- **Permission primary button could stall for ~8–10 s and open the wrong pane.** 1.1.1 still called `AXIsProcessTrustedWithOptions(prompt: true)` before opening Settings. On macOS 27.3 that call can block for ~8–10 s and open System Settings at the General pane, so the Spacing page's `打开授权设置…` button could appear dead (the Hide page worked once the call was warm). 1.2.0's `beginGrantFlow()` only opens `x-apple.systempreferences:…Privacy_Accessibility`; the prompt API is no longer called. Verified: click → the `系统与App保护覆盖` pane in about 1.7 s.
+- **Permission primary button could stall for ~8–10 s and open the wrong pane.** 1.1.1 still called `AXIsProcessTrustedWithOptions(prompt: true)` before opening Settings. On macOS 27.3 that call can block for ~8–10 s and open System Settings at the General pane, so the Spacing page's `打开授权设置…` button could appear dead (the Hide page worked once the call was warm). 1.2.0's `beginGrantFlow()` only opens `x-apple.systempreferences:…Privacy_Accessibility`; the prompt API is no longer called, and direct pane opening was verified via the Accessibility action (`AXPress`) at about 1.7 s. **This did not yet make real mouse clicks on the Spacing page effective:** 1.2.0's verification used `AXPress`/window-directed automation, and real clicks were still swallowed by the `MenuBarPreview` hit-test area — a separate follow-up fixed in 1.2.1.
 - Localised dynamic feedback: re-check feedback created in one language now re-renders when the language changes, and hiding blockers are produced in the active language.
 
 ## [1.1.1] - 2026-12-17

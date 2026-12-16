@@ -24,6 +24,8 @@ body:
           required: true
         - label: "If Accessibility is not granted, I have tried the macOS 27.3 flow: System Settings → 系统与 App 保护覆盖 → + → (菜单栏工坊 or 选择 App…) → 覆盖系统保护 (not 选择 Apps) → warnings → password."
           required: false
+        - label: "On 1.2.1 or later, real mouse clicks (not only AXPress / keyboard) on the permission-card buttons work on both the Icon Spacing and Hide pages."
+          required: false
         - label: I have removed personal information from screenshots and diagnostic output.
           required: true
 
@@ -32,7 +34,7 @@ body:
     attributes:
       label: MenuBar Studio version and build
       description: Shown on the About page, or run the PlistBuddy command in docs/TROUBLESHOOTING.md.
-      placeholder: "1.2.0 (build 5)"
+      placeholder: "1.2.1 (build 6)"
     validations:
       required: true
 
@@ -167,7 +169,7 @@ body:
     id: tried
     attributes:
       label: What have you already tried?
-      description: "For example: granting Accessibility, moving the app to /Applications, 全部显示, quitting and reopening, restarting menu bar apps, clearing settings."
+      description: "For example: granting Accessibility, moving the app to /Applications, 全部显示, quitting and reopening, restarting menu bar apps, clicking the permission-card buttons with the mouse on both the Icon Spacing and Hide pages, clearing settings."
     validations:
       required: false
 

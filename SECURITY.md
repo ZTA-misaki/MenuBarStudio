@@ -6,7 +6,7 @@ MenuBar Studio is a local-only macOS utility that reads menu bar structure throu
 
 | Version | Supported |
 | --- | --- |
-| 1.2.x (current: 1.2.0) | Yes |
+| 1.2.x (current: 1.2.1) | Yes |
 | 1.1.x and earlier | No |
 
 Only the latest 1.2.x release receives fixes. Fixes are shipped in the next release; there are no backports to older versions. The app supports macOS 27 on Apple Silicon only.
@@ -33,7 +33,7 @@ Please act in good faith and only test against your own Mac and data, or with ex
 
 - **No network, no telemetry.** There is no networking code, no analytics, no crash reporting, no auto-update and no network entitlement. It cannot send the inventory or settings anywhere.
 - **Accessibility is the only permission requested.** It is used read-only, to read each running app's `AXExtrasMenuBar` for item counts and to check whether an app exposes an `AXRole` attribute. The app does not read window contents, keystrokes, screen contents or the clipboard. It does not request Screen Recording, Input Monitoring, Full Disk Access or Automation.
-- **Permission flow.** The app cannot grant itself Accessibility and never asks for the Mac password. On macOS 27.3 the user adds it under System Settings → Privacy & Security → **系统与 App 保护覆盖** (System & App Protection Override) with **+** and chooses **覆盖系统保护 / Override System Protections**; the app only opens that pane and reads the trust state with `AXIsProcessTrusted()`. Since 1.2.0 the primary button no longer calls `AXIsProcessTrustedWithOptions` (the prompt API is suppressed on 27.3, can block for ~8–10 s and does not add the app to the list) and does not register a request. The override confirmations and the Mac password are entered into macOS's own dialogs.
+- **Permission flow.** The app cannot grant itself Accessibility and never asks for the Mac password. On macOS 27.3 the user adds it under System Settings → Privacy & Security → **系统与 App 保护覆盖** (System & App Protection Override) with **+** and chooses **覆盖系统保护 / Override System Protections**; the app only opens that pane and reads the trust state with `AXIsProcessTrusted()`. Since 1.2.0 the primary button no longer calls `AXIsProcessTrustedWithOptions` (the prompt API is suppressed on 27.3, can block for ~8–10 s and does not add the app to the list) and does not register a request. The override confirmations and the Mac password are entered into macOS's own dialogs. 1.2.1 changes only hit testing and first-click handling on the permission card; it does not change TCC handling or data flows.
 - **Not sandboxed.** The hiding mechanism and cross-app Accessibility access require an unsandboxed process. There is no entitlements file.
 - **No third-party code or dependencies.** The app links system frameworks only. The complete implementation is in `Sources/`.
 - **Process execution.** The only helper process it runs is `/usr/bin/open` with arguments to relaunch apps it is restarting (`-g -a <path>`, falling back to `-g -b <bundle-id>`). It sends `SIGTERM` (and then `SIGKILL`) to the processes of participating menu bar apps that it is relaunching. It opens the Accessibility permission pane in System Settings when you press **打开授权设置…**.

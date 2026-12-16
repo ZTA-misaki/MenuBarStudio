@@ -1,6 +1,22 @@
 import AppKit
 import SwiftUI
 
+/// Main window subclass that activates itself *before* dispatching a mouse
+/// click. Without this, the first click on an inactive window is consumed by
+/// activation and does not press a button (SwiftUI controls decline the first
+/// mouse), which made the permission-card buttons look dead when the user
+/// returned from another app. Activating here keeps normal hit testing intact
+/// and lets the same click reach the button.
+final class FirstClickWindow: NSWindow {
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown, !NSApp.isActive {
+            NSApp.activate(ignoringOtherApps: true)
+            makeKey()
+        }
+        super.sendEvent(event)
+    }
+}
+
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
@@ -110,7 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let hosting = NSHostingView(rootView: root)
         hosting.frame = NSRect(x: 0, y: 0, width: 1040, height: 800)
 
-        let window = NSWindow(
+        let window = FirstClickWindow(
             contentRect: NSRect(x: 0, y: 0, width: 1040, height: 800),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,

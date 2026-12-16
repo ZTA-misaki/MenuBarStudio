@@ -13,28 +13,31 @@ MenuBar Studio (菜单栏工坊) is a small, local-first utility for macOS 27. I
 
 It is written in SwiftUI and AppKit, has no third-party dependencies, makes no network requests and collects no analytics. The project is open source under the [MIT License](LICENSE).
 
-> **Version 1.2.0.** The interface is available in Simplified Chinese, English, Japanese, Korean and Russian. This README is in English and [Simplified Chinese](README.zh-CN.md); the other docs are in English. See [CHANGELOG.md](CHANGELOG.md) for the full history.
+> **Version 1.2.1.** The interface is available in Simplified Chinese, English, Japanese, Korean and Russian. This README is in English and [Simplified Chinese](README.zh-CN.md); the other docs are in English. See [CHANGELOG.md](CHANGELOG.md) for the full history.
+
+## What's new in 1.2.1
+
+Version 1.2.1 fixes a hit-testing bug that made real mouse clicks on the **Icon Spacing** page's permission-card buttons do nothing in 1.2.0.
+
+- **The decorative preview no longer swallows clicks.** The preview strip below the card draws oversized blurred glow circles and a shadow. `.clipShape` clipped their drawing but not their hit-test area, which extended upward over the permission card and intercepted both buttons. The preview is now marked non-hit-testing (`.allowsHitTesting(false)`). The Hide page was unaffected (no preview), and `AXPress` worked even in 1.2.0 — which is why automation missed the bug.
+- **Verified with real mouse input.** On macOS 27.3 a real click on **重新检查** runs the action and shows the timestamped `尚未检测到授权（… 检查）` feedback; a real click on **打开授权设置…** opens System Settings on the `系统与 App 保护覆盖` pane (the settings process appears after ~0.2 s; the pane title is confirmed once it loads, ~1.5–2.6 s) and shows the `已打开「系统与 App 保护覆盖」页面…` note. The 1.2.0 removal of the blocking prompt API is kept.
+- **First click and sticky feedback.** A new `FirstClickWindow` activates the window before dispatching an inactive first mouse-down, so that click can reach the button. The `已打开…` note is no longer overwritten by the activation notification from the same click (it stays ~1.2 s; a later return from System Settings still shows a fresh `尚未检测到授权…` result).
 
 ## What's new in 1.2.0
 
-Version 1.2.0 adds a five-language interface and removes the last delay from the Accessibility button.
+Version 1.2.0 adds a five-language interface and removes the blocking prompt-API delay from the Accessibility button.
 
 - **Five languages.** The whole UI now speaks **简体中文, English, 日本語, 한국어 and Русский** (app names: 菜单栏工坊 / MenuBar Studio / メニューバー工房 / 메뉴바 스튜디오 / MenuBar Studio; see [the five-language comparison](docs/screenshots/languages.png)). On first launch the app picks the first supported language from your macOS preferred languages and falls back to Simplified Chinese; your choice is saved as `appLanguage` and restored next launch.
 - **One persistent switcher, top-right only.** A segmented control with a globe, a localised `语言设置 / Language Settings` label and all five native language names is pinned above every page. One click applies immediately — no restart — and switches the sidebar, pages, window title, menus, tooltips, system-item names, preview strip, permission card and dynamic status/feedback. It is the **only** language setting: there is no language entry in the sidebar (管理 lists only icon spacing and hide icons), no separate language page and no language menu item.
 - **Dynamic messages re-render.** Apply notes, permission feedback and hiding blockers are now derived from the current language instead of being stored as fixed strings: feedback produced in one language appears in the new language after a switch. In the non-Chinese languages, the macOS 27.3 system labels in the permission guide are shown in the interface language with the original Chinese label in parentheses (for Chinese macOS); the About → 权限与隐私 paragraph uses the target-language system names only.
-- **Accessibility button delay fixed.** 1.1.1 still called `AXIsProcessTrustedWithOptions(prompt: true)` before opening Settings. On macOS 27.3 that call can block for ~8–10 s and open the wrong (General) pane, so the Spacing page's **打开授权设置…** button could look dead. 1.2.0 removes the prompt call: the button only opens the `系统与 App 保护覆盖` pane directly (measured ~1.7 s to the correct pane).
+- **Accessibility prompt-API delay removed.** 1.1.1 still called `AXIsProcessTrustedWithOptions(prompt: true)` before opening Settings. On macOS 27.3 that call can block for ~8–10 s and open the wrong (General) pane. 1.2.0 removes the prompt call: the button only opens the `系统与 App 保护覆盖` pane directly. Direct opening was verified via the Accessibility action (`AXPress`) at about 1.7 s. **Real mouse clicks on the Spacing page were still intercepted by the preview's hit-test area in 1.2.0** — a separate bug, fixed in 1.2.1 (real click: ~0.2 s).
 - **Translation checks.** `Scripts/check_localization.py` validates the five 210-key tables (`Resources/Localization/*.json`): key parity with `zh-Hans`, placeholder parity, no empty values, no stray `%`, and no Han characters outside the parenthesised Chinese label references in 「…」 for en/ko/ru.
 
 ## What's new in 1.1.1
 
-macOS 27.3 changed how Accessibility is granted, and the 1.1.0 permission card assumed the old behaviour. Version 1.1.1 fixes the first-run permission flow:
+macOS 27.3 no longer shows the old Accessibility prompt and does not add the app to the permission list by itself, so the 1.1.0 card looked dead. Version 1.1.1 added the manual **+ → 覆盖系统保护** flow (not 选择 Apps), removed the separate Settings button and made **重新检查** always report a visible, timestamped result; **打开授权设置…** opens the right pane. A grant is noticed within about 1–2 s with no restart.
 
-- **The old system prompt is not shown on macOS 27.3.** `AXIsProcessTrustedWithOptions(prompt: true)` is now suppressed and no longer adds the app to the permission list by itself, so the 1.1.0 "授权辅助功能…" button appeared to do nothing and "重新检查" silently returned when trust was unchanged.
-- **The card now explains the real flow.** Accessibility is granted under **System Settings → Privacy & Security → System & App Protection Override** (Simplified Chinese: **系统与 App 保护覆盖**). There is no per-app switch: click **+**, choose 菜单栏工坊 (under Recently Requested, or **选择 App…**), then choose **覆盖系统保护 / Override System Protections** — not **选择 Apps / Choose Apps** — confirm the five warnings, allow the override, enter your Mac password and choose **修改设置 / Modify Settings**. The four steps are printed on the card.
-- **Two working buttons.** **打开授权设置…** opens the right System Settings pane; **重新检查** always gives a visible result in the card (timestamped when no grant is seen). Returning to the app refreshes that feedback, and a grant is noticed within about 1–2 s without a restart.
-- **Updated copy.** The About page's 权限与隐私 section now mentions the manual add + override flow.
-
-**Known issue in 1.1.1, fixed in 1.2.0:** the primary button still called the prompt API before opening Settings, which on macOS 27.3 could block for ~8–10 s and open the wrong pane. The complete instructions are in [First-run Accessibility permission](#first-run-accessibility-permission). The 1.1.0 and 1.1.1 changes are kept below for history.
+**Known issue in 1.1.1, fixed in 1.2.0 and completed in 1.2.1:** the primary button still called the blocking prompt API (~8–10 s, wrong General pane), and real mouse clicks on the Spacing card were still intercepted by the decorative preview until 1.2.1 — see [What's new in 1.2.1](#whats-new-in-121) and the complete instructions under [First-run Accessibility permission](#first-run-accessibility-permission). The 1.1.0 and 1.1.1 changes are kept below for history.
 
 ## What's new in 1.1.0
 
@@ -43,7 +46,6 @@ Version 1.1.0 is about working on Macs other than the one it was built on. The a
 - **Live, per-Mac discovery.** With Accessibility permission granted, a new `MenuBarInventory` scanner reads every running app's public `AXExtrasMenuBar` and learns which apps really own menu bar items on *this* Mac, including apps with several icons (counted per app), apps running from outside `/Applications`, and items whose process has no bundle ID.
 - **Safety blockers for hiding.** If hiding cannot be represented safely (the app itself is outside `/Applications`, a visible app runs from outside `/Applications`, an app outside `/Applications` has a menu bar that cannot be read, or an item has no identifiable owner), MenuBar Studio pauses hiding instead of risking icons you wanted to keep. It says why and retries automatically when the situation changes.
 - **More reliable spacing restarts.** Only third-party apps that actually own menu bar items are restarted, once per app, in parallel. Before relaunching, the app waits briefly (300 ms in `/Applications`, 1.4 s outside) in case launchd or a parent app has already respawned the app, so it does not start a duplicate; Apple's weather and input-menu agents are never restarted. Failures are reported, not hidden.
-- **A first-run Accessibility card** on both pages, with a re-check button. (The 1.1.0 card followed the older prompt-based grant flow; macOS 27.3 requires the manual add + override steps added in 1.1.1 — see [What's new in 1.1.1](#whats-new-in-111).)
 
 Without Accessibility, the app still runs in a **limited fallback mode** — see [First-run Accessibility permission](#first-run-accessibility-permission).
 
@@ -53,8 +55,7 @@ Without Accessibility, the app still runs in a **limited fallback mode** — see
 
 - **Five languages.** 简体中文 · English · 日本語 · 한국어 · Русский — all five native names are shown in the switcher; the active one uses the accent gradient. The app name is localised too (メニューバー工房 in Japanese, 메뉴바 스튜디오 in Korean).
 - **Top-right switcher only.** The globe + `语言设置 / Language Settings` segmented control is pinned above the Spacing, Hide and About pages and stays visible everywhere. There is **no** language entry in the sidebar, no separate language page and no language item in the app menu or menu bar menu; 管理 lists only 图标间距 and 隐藏图标.
-- **Instant and persistent.** One click switches everything in place (no restart; the page subtree is rebuilt) and saves `appLanguage`; the default is the first supported language from macOS preferred languages, else Simplified Chinese.
-- **What switches.** Window title, sidebar, page text, system-item names/details, preview strip sample data, permission card and feedback, menus, tooltips and all dynamic status notes. Labels quoted in this README are from the Chinese interface; app-owned labels are translated. In the non-Chinese languages, the permission guide shows macOS 27.3 system labels in that language with the original Chinese label in parentheses; the About → 权限与隐私 paragraph uses the target-language system names only.
+- **Instant, persistent and comprehensive.** One click switches everything in place — window title, sidebar, page text, system-item names/details, preview strip, permission card and feedback, menus, tooltips and all dynamic status notes — without a restart, and saves `appLanguage`. The default is the first supported language from macOS preferred languages, else Simplified Chinese. Labels quoted in this README are from the Chinese interface; app-owned labels are translated. In the non-Chinese languages, the permission guide shows macOS 27.3 system labels in that language with the original Chinese label in parentheses; the About → 权限与隐私 paragraph uses the target-language system names only.
 
 ### Icon spacing
 
@@ -82,13 +83,13 @@ Without Accessibility, the app still runs in a **limited fallback mode** — see
 
 ## Screenshots
 
-All screenshots were captured on macOS 27.3. `spacing.jpg`, `about.jpg` and `hide-permission.jpg` show version 1.2.0 (Chinese interface, with the top-right language switcher); `languages.png` shows the Spacing page in all five languages; `hide.jpg` and the menu bar comparison strips are earlier 1.0.x captures. In particular, `hide.jpg` shows the old app-list layout without the Accessibility card or per-app icon counts (see [First-run Accessibility permission](#first-run-accessibility-permission)).
+All screenshots were captured on macOS 27.3. `spacing.jpg`, `about.jpg` and `hide-permission.jpg` show the 1.2.0 layout (identical appearance in 1.2.1; Chinese interface, with the top-right language switcher); `languages.png` shows the Spacing page in all five languages (1.2.0); `hide.jpg` and the menu bar comparison strips are earlier 1.0.x captures. In particular, `hide.jpg` shows the old app-list layout without the Accessibility card or per-app icon counts (see [First-run Accessibility permission](#first-run-accessibility-permission)).
 
-**The top-right language switcher and the same page in all five languages (1.2.0):**
+**The top-right language switcher and the same page in all five languages (1.2.0; unchanged in 1.2.1):**
 
 ![The Spacing page in Simplified Chinese, English, Japanese, Korean and Russian](docs/screenshots/languages.png)
 
-**First run — the Accessibility permission card on the Hide page (1.2.0):**
+**First run — the Accessibility permission card on the Hide page (1.2.0 layout; unchanged in 1.2.1):**
 
 ![Accessibility permission card on the Hide page](docs/screenshots/hide-permission.jpg)
 
@@ -96,7 +97,7 @@ All screenshots were captured on macOS 27.3. `spacing.jpg`, `about.jpg` and `hid
 
 ![Hide icons page](docs/screenshots/hide.jpg)
 
-**About page (1.2.0):**
+**About page (1.2.0 layout; unchanged in 1.2.1):**
 
 ![About page](docs/screenshots/about.jpg)
 
@@ -171,7 +172,7 @@ Follow the four steps on the card:
 3. In the dialog choose **覆盖系统保护 / Override System Protections** — **not** **选择 Apps / Choose Apps** (that grants only limited access). Confirm the five warnings → **允许系统与 App 保护覆盖 / Allow System & App Protection Override** → enter your Mac password → **修改设置 / Modify Settings**.
 4. Return to the MenuBar Studio window. The grant is noticed within about 1–2 s, the inventory loads automatically, and no restart is needed.
 
-App-owned labels (buttons, card text, feedback) are translated into the current language. In the four non-Chinese languages the permission guide shows the macOS 27.3 system labels in that language with the original Chinese label in parentheses (for Chinese macOS); the About → 权限与隐私 paragraph uses the target-language system names only. The button opens the pane directly and does not call the system prompt API — see [What's new in 1.2.0](#whats-new-in-120).
+App-owned labels (buttons, card text, feedback) are translated into the current language. In the four non-Chinese languages the permission guide shows the macOS 27.3 system labels in that language with the original Chinese label in parentheses (for Chinese macOS); the About → 权限与隐私 paragraph uses the target-language system names only. The button opens the pane directly and does not call the system prompt API; real mouse clicks on the Spacing page card have reached the buttons since 1.2.1 — see [What's new in 1.2.1](#whats-new-in-121) and [What's new in 1.2.0](#whats-new-in-120).
 
 While permission is missing, the card keeps a feedback line: **重新检查** reports e.g. `尚未检测到授权（HH:mm:ss 检查）…`, and returning to the app refreshes it. If you accidentally chose **选择 Apps**, remove the entry with **−** and add it again with **覆盖系统保护**. Once the grant is detected, the card disappears and the Hide page shows `已识别 N 个应用 · M 个菜单栏图标`; the About page shows `辅助功能 已授权`. If permission is later revoked, the app returns to fallback mode and the card comes back. The first-run card on the Hide page is shown in [Screenshots](#screenshots) (`docs/screenshots/hide-permission.jpg`).
 
@@ -190,7 +191,7 @@ Grant Accessibility if you want the cross-app safety guarantees. If you prefer n
 - **Hiding** uses the macOS 27 menu bar visibility restriction — the mechanism behind assessment mode — exposed by the private framework `MenuBarClientCore.framework` (`MBAssessmentModeConfiguration` / `MBAssessmentModeAssertion`), loaded dynamically at runtime in `VisibilityShim.m`. MenuBar Studio passes the system item IDs `0..<64` minus the hidden ones, plus an allow-list of bundle IDs: all running apps, its own bundle, pinned apps, current candidates and the known system extras, minus the hidden bundles. The assertion is held only while the app runs; **全部显示** or quitting releases it.
 - **Safety** is evaluated before every activation. When any blocker applies, the app releases any existing assertion, keeps all icons visible, shows `隐藏暂未生效 · N 项待处理` with the reasons, and re-evaluates when hiding selections, running apps, the inventory or permission change. See [Compatibility and limitations](#compatibility-and-limitations) and [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md#hiding-is-paused-hidden-not-in-effect).
 - **Fallback mode** uses only `NSWorkspace.runningApplications`, each app's `Info.plist` and activation policy; it never consults a fixed list of app names.
-- **Languages** are five bundled JSON tables in `Resources/Localization/` (210 keys each, keyed by the original Simplified Chinese UI string; missing entries fall back to Chinese, then to the key). The top-right switcher updates `AppModel.language`, posts an AppKit notification for menus/title/tooltips and rebuilds the page subtree with `.id(model.language)`; dynamic notes are derived from the current language, so status produced before a switch re-renders. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#12-localization).
+- **Languages** are five bundled JSON tables in `Resources/Localization/` (210 keys each, keyed by the original Simplified Chinese UI string; missing entries fall back to Chinese, then to the key). The top-right switcher updates `AppModel.language`, posts an AppKit notification for menus/title/tooltips and rebuilds the page subtree with `.id(model.language)`; dynamic notes are derived from the current language, so status produced before a switch re-renders. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#11-localization).
 
 A fuller description — data model, pipeline, threading, timeouts, persistence keys and the negative-spacing research — is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -212,7 +213,7 @@ MenuBar Studio is intentionally narrow: one OS version, one architecture, two jo
 - **Spacing restarts apps.** Relaunching can briefly flicker the menu bar and re-initialise the app (for example a VPN client). Exclude an app from the chips, or turn off **自动应用**, if that matters to you.
 - **Apps outside `/Applications` need care.** With Accessibility granted, a visible app running from outside `/Applications` (including `~/Applications` and helpers in `Application Support`) pauses hiding with an explanation. Move it to `/Applications` and reopen, quit it, or explicitly mark it hidden. MenuBar Studio itself must run from `/Applications`. Hidden apps outside `/Applications` are allowed. If an app's menu bar cannot be read (Accessibility refused or timed out) and it runs outside `/Applications`, hiding pauses as well.
 - **Some apps cannot be inventoried.** Apps that refuse Accessibility are not listed as menu bar owners in the live inventory; use **添加其他应用…** to add them manually. Their icon count is unknown, and if they run outside `/Applications` they trigger a hiding blocker.
-- **Not every Mac has been tested.** The inventory and safety logic is designed for arbitrary Macs and was exercised with a simulated inventory snapshot; the live `AXExtrasMenuBar` scan itself could not be exercised end-to-end on the build machine because granting Accessibility on macOS 27.3 requires the user's Mac password and five confirmation dialogs, and the permission remained ungranted during testing. The 1.2.0 localisation pass switched through all five languages and checked the pages listed under [Verification](#verification); it did not inspect every page in every language exhaustively. The permission UI flow, fallback path and all live spacing, hiding and restart behaviour were verified on macOS 27.3. See [Verification](#verification) and [docs/TESTING.md](docs/TESTING.md) for exactly what was and was not exercised. No claim is made that results are identical on every Mac.
+- **Not every Mac has been tested.** The inventory and safety logic is designed for arbitrary Macs and was exercised with a simulated inventory snapshot; the live `AXExtrasMenuBar` scan itself could not be exercised end-to-end on the build machine because granting Accessibility on macOS 27.3 requires the user's Mac password and five confirmation dialogs, and the permission remained ungranted during testing. The 1.2.0 localisation pass switched through all five languages and checked the pages listed under [Verification](#verification); it did not inspect every page in every language exhaustively. The 1.2.1 real-mouse checks ran with the Spacing window active and key; the inactive-first-click path (`FirstClickWindow`) could not be automated here and is code-reviewed only. The permission UI flow, fallback path and all live spacing, hiding and restart behaviour were verified on macOS 27.3. See [Verification](#verification) and [docs/TESTING.md](docs/TESTING.md) for exactly what was and was not exercised. No claim is made that results are identical on every Mac.
 - **No automated test suite or CI.** Verification is manual; [docs/TESTING.md](docs/TESTING.md) is the checklist and evidence record.
 
 ## Privacy
@@ -228,9 +229,10 @@ MenuBar Studio is local-only by design.
 
 ## Verification
 
-Verified on one Apple Silicon Mac running macOS 27.3, with about 14 visible menu bar items (including multi-icon apps such as Stats and State), in fallback mode. Version 1.2.0 changes the Accessibility primary-button path and adds localisation; the spacing, probe, hiding and simulated-inventory evidence below was gathered on 1.1.0 builds, while the permission-card and click-timing checks were done on 1.2.0. Summary:
+Verified on one Apple Silicon Mac running macOS 27.3, with about 14 visible menu bar items (including multi-icon apps such as Stats and State), in fallback mode. Version 1.2.1 fixes real mouse clicks on the Spacing permission card; 1.2.0 added localisation and removed the prompt-API call; the spacing, probe, hiding and simulated-inventory evidence below was gathered on 1.1.0 builds, while the permission-card, localisation and click checks were done on 1.1.1–1.2.1. Summary:
 
-- **Permission button timing (1.2.0, live).** Clicking **打开授权设置…** now opens System Settings at the `系统与 App 保护覆盖` pane in about **1.7 s**, without calling the prompt API. The remaining 1.1.1 delay was traced to `AXIsProcessTrustedWithOptions(prompt: true)` before the URL open: reproduced, it could block for ~8–10 s and land on the General pane. **重新检查** feedback and the activation refresh still work.
+- **Real-mouse clicks (1.2.1, live).** With the Spacing window active and key, a real click at the centre of **重新检查** ran the action and showed the timestamped `尚未检测到授权（… 检查）` feedback; a real click on **打开授权设置…** ran the action, opened System Settings on the `系统与 App 保护覆盖` pane (settings process after ~0.2 s; pane title confirmed after loading, ~1.5–2.6 s), and showed the `已打开「系统与 App 保护覆盖」页面…` note (kept ~1.2 s; the activation notification did not overwrite it). The bug was the decorative preview's oversized glow/shadow hit area overlapping the card; `AXPress` bypassed it and the Hide page (no preview) was unaffected. Inactive-first-click is handled by `FirstClickWindow` but was not separately automated.
+- **Prompt-API delay (1.2.0, re-checked).** 1.2.0 removed `AXIsProcessTrustedWithOptions(prompt: true)` from the click path; direct pane opening was verified via the Accessibility action (`AXPress`) at about **1.7 s**. 1.1.1's prompt call could block ~8–10 s and open the General pane. Real mouse clicks on the Spacing page were still intercepted in 1.2.0 (separate hit-test bug, fixed in 1.2.1).
 - **Languages (1.2.0, live).** Switched 简体中文 → English → 日本語 → 한국어 → Русский → English through the top-right pills. Window title, sidebar, Spacing/Hide/About pages, system-item names, preview strip and permission card/feedback switched immediately without a restart; the switcher stayed visible on all three pages and `管理` listed only Spacing and Hide. Re-check feedback produced in Russian re-rendered in English after switching; English persisted across relaunch (`appLanguage=en`); fresh defaults fell back to Chinese on the zh test Mac. Not every page × language was inspected exhaustively.
 - **Translations.** `python3 Scripts/check_localization.py`: all five tables have 210/210 keys with identical key sets, matching placeholder multisets, no empty values, no stray `%`, and no Han characters outside the parenthesised Chinese label references in 「…」 for en/ko/ru.
 - **Permission flow (1.1.1, live).** UI automation and system logs confirmed that on macOS 27.3 the old prompt is suppressed (`display=forceShow` → `phase=notEntitled` → `phase=recentlyDenied via=bundle`) and the app is not added to the permission list by itself. **打开授权设置…** opens System Settings at the `系统与 App 保护覆盖` pane; **重新检查** shows a timestamped amber feedback line (`尚未检测到授权（HH:mm:ss 检查）…`); returning to the app refreshes that feedback. Actual granting — **+**, **覆盖系统保护**, five warnings, password — was not performed, so the grant transition and the live inventory remain unverified (see below).
@@ -250,6 +252,7 @@ Common problems and fixes are in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.
 
 - **Apps not appearing / permission card still visible** → on macOS 27.3 press **打开授权设置…** (opens the pane directly; it does not register a request), click **+** in **系统与 App 保护覆盖 / System & App Protection Override**, choose **菜单栏工坊** under Recently Requested or **选择 App… → 应用程序 → 菜单栏工坊**, then choose **覆盖系统保护 / Override System Protections** — not **选择 Apps** — confirm the five warnings, allow the override and enter your Mac password. Press **重新检查** for a fresh, visible result. If an app is missing or refuses Accessibility, add it with **添加其他应用…**.
 - **Want another language?** Use the globe + `语言设置` segmented control at the top right of every page. It switches immediately and saves `appLanguage`; there is no language entry in the sidebar, no language page and no language menu item.
+- **Permission-card buttons on the Icon Spacing page do nothing** → fixed in 1.2.1. The decorative preview below the card was swallowing real mouse clicks (the Hide page was unaffected; `AXPress` worked). On 1.2.1 a real click shows the feedback and opens the pane. If it still fails, click the window once to activate it and try again, and report app version, macOS build and whether the Hide page buttons work.
 - **`隐藏暂未生效 · N 项待处理`** → read the reason under the banner. Usually an app is running from outside `/Applications`; move it to `/Applications` and reopen, quit it, or mark it hidden. The app retries automatically once the state changes.
 - **`≪` appears** → lower the spacing or hide a few icons.
 - **Spacing seems to do nothing** → system icons do not change; Weather and the input menu are not restarted; check that the apps are not excluded, that auto-apply is on (or click **立即应用**), and that they run from `/Applications` in fallback mode.
@@ -292,7 +295,7 @@ It uses only the Python 3 standard library and exits non-zero on a mismatch. See
 ```
 MenuBarStudio/
 ├── Sources/
-│   ├── main.swift / AppDelegate.swift     # entry point, window, menu bar icon, app menu
+│   ├── main.swift / AppDelegate.swift     # entry point, FirstClickWindow, menu bar icon, app menu
 │   ├── Localization/
 │   │   └── Localization.swift             # AppLanguage, L10n JSON loader/fallback, t/f, String.localized
 │   ├── Models/

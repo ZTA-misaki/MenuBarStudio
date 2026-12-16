@@ -19,6 +19,7 @@
 - Accessibility state(s) tested: <!-- granted / fallback / both; on macOS 27.3, granted = added via + and 覆盖系统保护 (not 选择 Apps) -->
 - Run from `/Applications`? <!-- yes/no -->
 - Menu bar setup: <!-- rough icon count, multi-icon apps, any outside-Applications app, notch/external display -->
+- Real mouse clicks tested on the Spacing permission card? <!-- yes/no; not only AXPress. 1.2.0 automation missed the preview hit-test bug because AXPress bypasses hit testing -->
 
 Checks run:
 
@@ -27,7 +28,8 @@ Checks run:
 - [ ] Spacing: exclusion chips, auto-apply off + 立即应用, 恢复初始值
 - [ ] Hiding: system item(s), multi-icon app, combined selection, 全部显示, quit/relaunch re-apply
 - [ ] Both permission states (granted and fallback, including revoking at runtime if applicable)
-- [ ] Permission card (if the card or permission flow changed): 重新检查 shows timestamped feedback, 打开授权设置… opens the 27.3 pane within ~2 s (no prompt call / request registration in 1.2.0), and returning to the app refreshes the feedback
+- [ ] Permission card: real mouse clicks at the button centre on the **Icon Spacing** page (not only `AXPress`) run 重新检查 (timestamped feedback) and 打开授权设置… (opens the 27.3 pane within ~1 s, sticky `已打开…` note); the Hide page also works
+- [ ] Permission card (if the card or permission flow changed): 打开授权设置… opens the 27.3 pane without the prompt API or request registration; returning to the app refreshes the feedback; first click on an inactive window is considered
 - [ ] Outside-Applications blocker pauses hiding; handling/marking the app hidden lets it proceed (if applicable)
 - [ ] No regression in menu bar icon behaviour, persistence or About status
 - [ ] Localization (if any UI text changed): switched through the affected languages; dynamic feedback re-renders after a switch; switcher stays top-right only; all five tables pass `python3 Scripts/check_localization.py`
@@ -35,7 +37,7 @@ Checks run:
 
 Not tested / limitations:
 
-<!-- e.g. "Live AX inventory not testable on my machine because I could not grant Accessibility." -->
+<!-- e.g. "Live AX inventory not testable on my machine because I could not grant Accessibility." or "Inactive-window first click not automated." -->
 
 ## Screenshots / evidence
 
@@ -50,6 +52,7 @@ Not tested / limitations:
 - [ ] If hiding behaviour changed: blockers were re-checked and UI copy (hide page, banner, sidebar, About) updated; hiding never applies partially when blocked.
 - [ ] If spacing/restart behaviour changed: only real third-party owners are restarted, once per bundle, in parallel, with bounded waits and honest failure reporting; system agents are not restarted.
 - [ ] If UI strings changed: new keys added to all five `Resources/Localization/*.json` tables; native language names untranslated; macOS system labels follow the permission-guide rule; the top-right switcher remains the only language setting (no sidebar/page/menu entry).
+- [ ] If decorative/glow/overlay views were added or changed: they cannot intercept clicks (`.allowsHitTesting(false)` or equivalent); verified with real mouse input on the Spacing permission card.
 - [ ] New persisted keys are added to the persistence documentation and reset path; no item titles or inventory content persisted.
 - [ ] [CHANGELOG.md](../CHANGELOG.md) updated under `[Unreleased]`.
 - [ ] Docs updated: README(s), `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/TROUBLESHOOTING.md` as applicable.

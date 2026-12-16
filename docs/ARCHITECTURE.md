@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes how MenuBar Studio 1.2.0 is put together: the inventory that discovers menu bar owners on an arbitrary Mac, how candidate lists are derived, how spacing is applied and how hiding is activated (and paused) safely. It also records the negative-spacing research that shaped the slider range.
+This document describes how MenuBar Studio 1.2.1 is put together: the inventory that discovers menu bar owners on an arbitrary Mac, how candidate lists are derived, how spacing is applied and how hiding is activated (and paused) safely. It also records the negative-spacing research that shaped the slider range.
 
 The app is a single, non-sandboxed macOS 27 app bundle. It is built directly with `swiftc` and `clang` from `Sources/` (there is no Xcode project) and links only system frameworks: AppKit, SwiftUI, Combine, Foundation, ApplicationServices and Darwin. Hiding additionally loads a private system framework at runtime; see [Visibility](#7-visibility).
 
@@ -34,7 +34,7 @@ flowchart TD
     X["hiddenSystemIDs · hiddenSystemBundles · hiddenAppBundles"] --> V
 ```
 
-The diagram shows data flow for inventory, spacing and hiding; the UI language layer (§12) sits above the views and derives text for the current language.
+The diagram shows data flow for inventory, spacing and hiding; the UI language layer (§11) sits above the views and derives text for the current language.
 
 The main pieces:
 
@@ -127,11 +127,11 @@ The UI-facing candidate: `bundleID`, `name`, `icon`, `isRunning`, `iconCount` (f
 
 ### Derived state in `AppModel`
 
-- `language: AppLanguage` (`@Published`) and `currentTab: AppTab` — interface language and selected sidebar page; see [Localization](#12-localization).
+- `language: AppLanguage` (`@Published`) and `currentTab: AppTab` — interface language and selected sidebar page; see [Localization](#11-localization).
 - `hiddenCount` = `hiddenSystemIDs.count + hiddenSystemBundles.count + hiddenAppBundles.count`; `isHidingActive` = `hiddenCount > 0`. The count reflects selected entries, not icons.
 - `isVisibilityBlocked` — true when `visibilityPhase` is `.failed` (blockers, unavailable API or an activation error).
 - `inventorySummaryText` — `已识别 <thirdPartyAppCount> 个应用 · <thirdPartyVisibleItemCount> 个菜单栏图标` (localised via `tf`), only when trusted and a snapshot exists.
-- `pendingSpacingChange` — rounded slider values differ from the last applied values. `spacingSummaryText` is derived from `spacingPhase` and the structured `SpacingApplyNote`, not from a stored string (see [Localization](#12-localization)).
+- `pendingSpacingChange` — rounded slider values differ from the last applied values. `spacingSummaryText` is derived from `spacingPhase` and the structured `SpacingApplyNote`, not from a stored string (see [Localization](#11-localization)).
 - `spacingParticipantCandidates` / `participatingApps` / `spacingRestartBundleIDs` — see [Spacing](#6-spacing).
 
 ## 5. Inventory pipeline
@@ -371,14 +371,15 @@ While the assertion is active, macOS treats the menu bar as restricted: clicking
 
 ## 8. Accessibility permission
 
-### 8.1 What macOS 27.3 changed, and what 1.2.0 fixed
+### 8.1 What macOS 27.3 changed, and what 1.1.1–1.2.1 fixed
 
 On macOS 27.3, `AXIsProcessTrustedWithOptions(prompt: true)` no longer shows the old "Open System Settings / Deny" alert and no longer adds the app to the Accessibility list by itself. The system logs show `display=forceShow` → `phase=notEntitled` → `phase=recentlyDenied via=bundle`, but nothing visible happens. The permission list is **System Settings → Privacy & Security → System & App Protection Override** (Simplified Chinese: **系统与 App 保护覆盖**); the `Privacy_Accessibility` preference anchor opens it. There is no per-app switch: the user must click **+**, choose 菜单栏工坊 (from Recently Requested, or via Choose App… → Applications), and in the dialog choose **覆盖系统保护 / Override System Protections** — not **选择 Apps / Choose Apps**, which grants only limited access — then confirm the five warnings, allow the override, enter the Mac password and choose 修改设置. The app sees the new trust state within about 1–2 s, with no restart.
 
-Two revisions followed this discovery:
+Three revisions followed this discovery:
 
 - **1.1.1** replaced the old per-app-switch copy with the four-step manual flow, removed the separate `打开系统设置` button and made `重新检查` always report feedback. Its `beginGrantFlow()` still called `AXIsProcessTrustedWithOptions(prompt: true)` before opening the pane, however. On macOS 27.3 that call can block for ~8–10 s and open System Settings at the wrong (General) pane; cached state sometimes made it fast, so the 1.1.1 test passed while users saw the Spacing page's button appear dead (the Hide page worked once the call was warm). `重新检查` was also observed to work only when the app window was active — a first click on an inactive window may just activate it.
-- **1.2.0** removes the prompt call from the click path entirely: `beginGrantFlow()` only opens the permission pane. The app no longer registers an Accessibility request, so it may not appear under Recently Requested on macOS 27.3; the card tells the user to choose **选择 App… → 应用程序 → 菜单栏工坊** when it is not listed. A click opens the `系统与 App 保护覆盖` pane in about 1.7 s (measured on macOS 27.3).
+- **1.2.0** removes the prompt call from the click path entirely: `beginGrantFlow()` only opens the permission pane. The app no longer registers an Accessibility request, so it may not appear under Recently Requested on macOS 27.3; the card tells the user to choose **选择 App… → 应用程序 → 菜单栏工坊** when it is not listed. Direct opening was verified via the Accessibility action (`AXPress`) at about 1.7 s. **Real mouse clicks on the Spacing page were still intercepted in 1.2.0**, however — a separate hit-testing bug, not the prompt API — so the user-visible symptom was not fully fixed on that page until 1.2.1.
+- **1.2.1** fixes the real-click failure. The decorative `MenuBarPreview` below the card on the Spacing page draws oversized blurred glow circles (320 / 280 / 220 px, blur 85–95) and a shadow. `.clipShape` clipped the drawing but not the hit-test area, which extended upward over the permission card and swallowed real clicks on both buttons. `MenuBarPreview` now has `.allowsHitTesting(false)`. Verified with real system input: a click on `重新检查` runs the action and shows the timestamped `尚未检测到授权（… 检查）` feedback; a click on `打开授权设置…` opens System Settings at `系统与 App 保护覆盖` in about 0.2 s (settings process present after ~165 ms) and shows the `已打开「系统与 App 保护覆盖」页面…` note. The Hide page (no preview) was unaffected; `AXPress` bypassed hit testing and worked even in 1.2.0, which is why automation missed it. Details in [§8.5](#85-click-delivery-decorative-hit-testing-first-click-and-sticky-feedback).
 
 ### 8.2 `AccessibilityPermission`
 
@@ -401,7 +402,7 @@ Relevant published state:
 
 `AccessibilityCard` shows `accessibilityFeedbackText` when `hasAccessibilityFeedback` is true and shows a localised `正在扫描菜单栏…` spinner while `inventoryScanning` is true. Feedback timestamps use `HH:mm:ss` with the `zh_CN` locale.
 
-The feedback strings quoted below are the `zh-Hans` source text; they are localised like all other UI text (see [Localization](#12-localization)).
+The feedback strings quoted below are the `zh-Hans` source text; they are localised like all other UI text (see [Localization](#11-localization)).
 
 Button actions:
 
@@ -414,7 +415,7 @@ Button actions:
 Automatic detection:
 
 - A 1.5 s repeating `Timer` calls `checkAccessibilityStatus()`. It returns early when `isTrusted` equals `accessibilityTrusted`; when trust flips it updates `accessibilityTrusted` and feedback (`.scanning` on grant, `.revoked` on loss), refreshes the inventory or resets to fallback, and schedules a visibility re-apply if hiding is active. `.revoked` renders as `授权已失效；已回到推测模式。需要重新授权时请点「打开授权设置…」。`
-- `start()` also installs an observer for `NSApplication.didBecomeActiveNotification` → `handleAppBecameActive()`. When the user returns from System Settings this calls `checkAccessibilityStatus()`; if trust is still false and a check has happened before (`lastAccessibilityCheck != nil`), it refreshes `lastAccessibilityCheck` and sets `.notTrusted(Date())` (new timestamp). If the app is trusted but the inventory is missing and not currently scanning, it refreshes the inventory. This is what makes returning to the window visibly update the line.
+- `start()` also installs an observer for `NSApplication.didBecomeActiveNotification` → `handleAppBecameActive()`. When the user returns from System Settings this calls `checkAccessibilityStatus()`; if trust is still false and a check has happened before (`lastAccessibilityCheck != nil`), it normally refreshes `lastAccessibilityCheck` and sets `.notTrusted(Date())`. **Exception (1.2.1):** when the current feedback is `.settingsOpened` and the last check is less than 1.2 s old, the activation is assumed to come from the same click that opened Settings, so the “page opened” note is kept; a later return produces the fresh `.notTrusted` result. If the app is trusted but the inventory is missing and not currently scanning, it refreshes the inventory. This is what makes returning to the window visibly update the line.
 - `shutdown()` removes the activation observer along with the workspace observers.
 
 `resetInventoryForUntrusted()` is shared by the timer, the re-check button and the activation handler: bump `inventoryGeneration`, cancel a pending inventory task, set `inventory = nil`, `inventoryScanning = false`, rebuild fallback candidates, and schedule a visibility apply if hiding is active (only the own-location blocker can run then).
@@ -425,7 +426,15 @@ Because builds are ad-hoc signed, the grant is tied to the signed binary: rebuil
 
 ### 8.4 Untested path
 
-The 1.1.1 permission UI flow (pane opening, activation refresh, prompt-suppression logs) and the 1.2.0 click-timing fix (the pane opens at the correct page in ~1.7 s without the prompt API) were verified live on macOS 27.3. The actual grant (**+**, **覆盖系统保护**, five warnings, password) and the live `AXExtrasMenuBar` inventory were **not** exercised: granting requires the user's password and confirmation dialogs, and the permission remained ungranted during testing. See [TESTING.md](TESTING.md#6-accessibility-inventory-path-what-is-and-is-not-verified).
+The 1.1.1 permission UI flow (pane opening, activation refresh, prompt-suppression logs), the 1.2.0 prompt-API removal (direct pane opening via the Accessibility action `AXPress` at ~1.7 s) and the 1.2.1 real-mouse click fix (a real click opens the correct pane in ~0.2 s and shows the sticky `已打开…` note) were verified live on macOS 27.3. The actual grant (**+**, **覆盖系统保护**, five warnings, password) and the live `AXExtrasMenuBar` inventory were **not** exercised: granting requires the user's password and confirmation dialogs, and the permission remained ungranted during testing. The 1.2.1 real-click checks ran with the Spacing window active and key; the inactive-window first-click path (`FirstClickWindow`) was not separately automated. See [TESTING.md](TESTING.md#6-accessibility-inventory-path-what-is-and-is-not-verified) and [TESTING.md](TESTING.md#11-real-mouse-click-interception-v121-live).
+
+### 8.5 Click delivery: decorative hit-testing, first click and sticky feedback
+
+Three UI-level behaviours interact with the permission card and are easy to regress:
+
+- **Decorative overflow must not hit-test.** `MenuBarPreview` (`Sources/Views/SpacingPage.swift`) is a visual mock of the menu bar and is purely decorative. Its background draws blurred glow circles larger than its frame plus a shadow; SwiftUI's `.clipShape` clips the drawing but **not** the hit-test area, which overflowed upward over the permission card in 1.2.0 and swallowed real clicks on both buttons. The view is applied with `.allowsHitTesting(false)`. Any new decorative layer with oversized glows/shadows or overlays near controls must do the same. `AXPress`, keyboard activation and the Hide page (no preview) do not exercise this path, so UI checks must include **real mouse clicks** at the button centre on the Spacing page.
+- **First click on an inactive window.** SwiftUI controls can decline the mouse-down that merely activates a window. `FirstClickWindow` (in `Sources/AppDelegate.swift`) subclasses `NSWindow`: in `sendEvent(_:)`, if the event is a `leftMouseDown` and `NSApp.isActive` is false, it activates the app (`activate(ignoringOtherApps: true)`) and calls `makeKey()` before calling `super.sendEvent(event)`, so the same click can press the button. Normal hit testing is unchanged. This path was code-reviewed; the automated real-click checks ran with the Spacing window already active and key.
+- **Sticky "page opened" feedback.** Clicking `打开授权设置…` makes the window resign key; the resulting `didBecomeActive` would normally replace the `.settingsOpened` note with `.notTrusted`. In `handleAppBecameActive()`, if `accessibilityFeedback == .settingsOpened` and `lastAccessibilityCheck` is less than 1.2 s old, the activation is ignored and the note stays. After that window, or on any later return, the fresh `.notTrusted` result is shown. This only changes feedback display; `accessibilityTrusted`, the inventory and `lastAccessibilityCheck` are unchanged.
 
 ## 9. Persistence
 
@@ -461,7 +470,7 @@ These are global for the current user on this Mac, not scoped to the app bundle.
 ```
 Sources/
 ├── main.swift                    NSApplication bootstrap; creates AppDelegate on the main actor
-├── AppDelegate.swift             main menu, NSWindow + NSHostingView, NSStatusItem, AppKit language refresh
+├── AppDelegate.swift             FirstClickWindow (NSWindow subclass), main menu, NSWindow + NSHostingView, NSStatusItem, AppKit language refresh
 ├── Localization/
 │   └── Localization.swift        AppLanguage, L10n JSON loader/fallback, t/f, String.localized, language notification
 ├── Models/
@@ -479,7 +488,7 @@ Sources/
 └── Views/
     ├── RootView.swift             top bar with the language switcher, sidebar, page switching, status card
     ├── LanguageSwitcher.swift     the only language control: top-right five-language segmented switcher
-    ├── SpacingPage.swift          preview, sliders, apply card, participant chips
+    ├── SpacingPage.swift          preview (non-hit-testing), sliders, apply card, participant chips
     ├── HidePage.swift             system/extras/apps grids, picker sheet, banners, error rows
     ├── AccessibilityCard.swift    first-run Accessibility permission card
     ├── AboutPage.swift            version, features, how-it-works, live status
@@ -500,9 +509,9 @@ The status item uses the SF Symbol `slider.horizontal.3`. Left-click toggles the
 - **Localization resources.** `Resources/Localization/*.json` are copied into the bundle by `build.sh`; if the directory is missing the app still runs and falls back to keys. `Scripts/check_localization.py` (Python 3 standard library) validates key parity, placeholders, empty values, stray `%` and Han characters outside `「…」` for en/ko/ru; run it after editing a UI string or a translation.
 - The app is not sandboxed (the hiding mechanism and cross-app AX access would not work in a sandbox) and requests no TCC permissions other than Accessibility. It has no entitlements file.
 
-## 12. Localization
+## 11. Localization
 
-### 12.1 Languages, default and persistence
+### 11.1 Languages, default and persistence
 
 `AppLanguage` (`Sources/Localization/Localization.swift`) has five cases; the raw value is the JSON file name and the persisted value:
 
@@ -519,7 +528,7 @@ The status item uses the SF Symbol `slider.horizontal.3`. Left-click toggles the
 - **Default:** `defaultLanguage()` walks `Locale.preferredLanguages` and returns the first supported language (`zh*` → `.zhHans`, `en*`, `ja*`, `ko*`, `ru*`); if none matches it returns `.zhHans`.
 - **Persistence:** `AppModel.init` reads `UserDefaults.standard.string(forKey: "appLanguage")`; a valid raw value wins, otherwise the default is used. `setLanguage(_:)` writes the raw value back. The choice survives relaunch.
 
-### 12.2 Runtime tables and fallback
+### 11.2 Runtime tables and fallback
 
 - Translations are five JSON files in `Resources/Localization/`: `zh-Hans.json`, `en.json`, `ja.json`, `ko.json`, `ru.json` — **210 keys each**, keyed by the *original Simplified Chinese UI string* (e.g. `"隐藏图标"` → `"Hide Icons"`). `zh-Hans.json` maps the keys to the Chinese source text.
 - `Scripts/build.sh` copies the directory into `Contents/Resources/Localization`; `L10n.loadIfNeeded()` loads all tables from `Bundle.main` lazily, once. Missing files or invalid JSON leave that language without a table.
@@ -527,7 +536,7 @@ The status item uses the SF Symbol `slider.horizontal.3`. Left-click toggles the
 - Some keys became unused when the old language page was removed; they are kept in the tables (harmless). New UI strings must be added to all five tables.
 - `Scripts/check_localization.py` validates key-set parity with `zh-Hans`, printf placeholder parity, non-empty values, no stray `%`, and (for en/ko/ru) no Han characters outside `「…」`. It allows kanji in Japanese. It checks consistency, not translation quality.
 
-### 12.3 Switching and re-rendering
+### 11.3 Switching and re-rendering
 
 - **Placement.** `RootView` puts `LanguageSwitcher` in a `topBar` above the page content inside the main window, so it is visible on Spacing, Hide and About. It is the only language-settings control: the sidebar (`管理` lists only 图标间距 and 隐藏图标; About and Quit are below), the app menu, the menu bar menu and every page contain no language entry or language page. `LanguageSwitcher` shows a globe, the localised `语言设置` label and all five native names as pills; the active pill uses the accent gradient; a click calls `model.setLanguage(_:)`. `.help` and accessibility labels are localised as well.
 - `AppModel.language` is `@Published`; `RootView` applies `.id(model.language)` to the page content, so a language change rebuilds the whole page subtree, including views whose strings are produced with `"…".localized`. The sidebar and top bar re-render from the same published property.
@@ -535,7 +544,7 @@ The status item uses the SF Symbol `slider.horizontal.3`. Left-click toggles the
 - **AppKit side.** `AppDelegate` observes `.appLanguageDidChange` and calls `applyLanguageToAppKit()`: it rebuilds the main menu (app menu and window menu) using `.localized`, sets the window title, and rebuilds the status item image description and tooltip. The menu bar right-click menu is built on demand from localised strings (`L10n.f` for the hidden-count item). No language item is added to any menu.
 - `AppModel.currentTab` holds the selected sidebar page, so switching language does not leave the selected page. View-local state (e.g. the picker sheet) is reset when the page subtree is rebuilt by `.id`.
 
-### 12.4 Dynamic state is language-independent
+### 11.4 Dynamic state is language-independent
 
 Instead of storing formatted strings, `AppModel` keeps structured state and derives text from the active language:
 
@@ -545,21 +554,22 @@ Instead of storing formatted strings, `AppModel` keeps structured state and deri
 - `visibilityBlockers()` builds localised strings with `tf(...)` and `language.listSeparator`; `applyVisibilityNow` sets the failed phase to the localised blocker list. `VisibilityService` reports error strings; `AppModel.init` maps `.failed(message)` through `L10n.t` (the 1.1.1 `t("…")` mapping is kept), and a language change re-evaluates hiding while it is active.
 - `inventorySummaryText`, `spacingSummaryText`, count labels (`L10n.f`) and tile subtitles are computed in the views/`AppModel`, so the About page, sidebar badges, tiles and permission card all follow the current language.
 
-### 12.5 Coverage, label policy and limits
+### 11.5 Coverage, label policy and limits
 
 - **Covered:** window title, sidebar, Spacing/Hide/About pages, system-item names and details, preview-strip sample text (`拼` → A / あ / 한 / РУ; `周三 02:56` → Wed 02:56 / 水 02:56 / 수 02:56 / Ср 02:56), permission card/steps/feedback, apply notes, blockers, About copy, app menu, window menu, menu bar status menu and tooltips.
 - **System labels.** The macOS 27.3 System Settings names in the permission guide are shown **in the interface language**, with the original Chinese label in parentheses for Chinese macOS (e.g. English: `Privacy & Security → System & App Protection Override` (Chinese UI: `「隐私与安全性 → 系统与 App 保护覆盖」`), `Override System Protections` (「覆盖系统保护」)). App-owned labels (打开授权设置…, 重新检查, 语言设置, …) are translated normally. The About page's 权限与隐私 paragraph uses the target-language system names only, with no Chinese unless the interface language is Chinese.
 - **Validation:** `python3 Scripts/check_localization.py`; at 1.2.0 all five tables pass with 210/210 keys. en/ko/ru contain Han characters only inside `「…」` label references (Japanese may contain kanji). Technical tokens (`AXExtrasMenuBar`, `NSStatusItemSpacing`, `com.zta.MenuBarStudio`, …) are preserved.
 - **Limits:** five languages only (no RTL, no other locales); translations are static JSON, not `.strings`/`NSLocalizedString`; macOS system dialogs remain in the system language. The 1.2.0 localisation verification switched all five languages and checked the pages listed in [TESTING.md](TESTING.md#101-language-switching-live), but was not exhaustive across every page × language; `check_localization.py` does not judge translation quality and native-speaker review is welcome.
 
-## 13. Known constraints and untested paths
+## 12. Known constraints and untested paths
 
-- **Live Accessibility inventory is not end-to-end verified.** The build machine never granted Accessibility (on macOS 27.3, granting requires the user's Mac password and five confirmation dialogs; the permission remained ungranted; the earlier `tccutil reset` diagnosis did not help), so `MenuBarInventory.scan` against real apps, the 0.15/0.5 s timeout behaviour and the real unnameable/outside/unreadable detections were not exercised live. The 1.1.1 permission UI flow and the 1.2.0 click-timing fix (pane opens at the correct page in ~1.7 s without the prompt API) were verified live. The aggregation and safety logic was exercised with a simulated snapshot (test-only build, not shipped); see [TESTING.md](TESTING.md#6-accessibility-inventory-path-what-is-and-is-not-verified) for the checklist to run once permission is granted. Everything else (fallback discovery, spacing apply/restart, hiding, restore, persistence) was tested live on macOS 27.3.
+- **Live Accessibility inventory is not end-to-end verified.** The build machine never granted Accessibility (on macOS 27.3, granting requires the user's Mac password and five confirmation dialogs; the permission remained ungranted; the earlier `tccutil reset` diagnosis did not help), so `MenuBarInventory.scan` against real apps, the 0.15/0.5 s timeout behaviour and the real unnameable/outside/unreadable detections were not exercised live. The 1.1.1 permission UI flow, the 1.2.0 prompt-API removal (direct opening via the Accessibility action, ~1.7 s) and the 1.2.1 real-mouse click fix (real click → correct pane in ~0.2 s; sticky `已打开…` note) were verified live; the inactive-window first-click path (`FirstClickWindow`) was not separately automated. The aggregation and safety logic was exercised with a simulated snapshot (test-only build, not shipped); see [TESTING.md](TESTING.md#6-accessibility-inventory-path-what-is-and-is-not-verified) for the checklist to run once permission is granted. Everything else (fallback discovery, spacing apply/restart, hiding, restore, persistence) was tested live on macOS 27.3.
+- **Hit-testing regressions are invisible to Accessibility automation.** `AXPress` and keyboard activation bypass hit testing and the Hide page has no decorative preview, so 1.2.0's automated checks passed while real clicks on the Spacing card failed. Keep decorative overflow non-hit-testing (`.allowsHitTesting(false)`), and verify permission-card buttons with real mouse clicks on the Spacing page, not only assistive actions.
 - **One machine.** Results such as the overflow threshold (7 pt at ~14 icons) and the apply times (~1.1 s per step for 3 apps on the pre-grace sweep build; ~1.5 s for 4 apps on the final build) are measurements from one Apple Silicon Mac on macOS 27.3, not benchmarks or guarantees.
 - **Private API.** `MenuBarClientCore` and the `MBSystemItemIdentifier` values may change in a macOS update. Graceful degradation covers missing classes/selectors and activation errors; it cannot cover a future framework that accepts the call but interprets IDs differently.
 - **Refused-AX apps inside `/Applications`** are recorded in `unreadableApps` but never become candidates or owners, so they are not listed with an icon count and are not spacing participants. They can still be added with the picker and hidden — hiding is per bundle, so it does not need the item count — but the app cannot confirm how many icons they own, and if such an app runs outside `/Applications` it triggers a blocker instead.
 - **Cache staleness.** A non-running known bundle is never pruned, so the candidate list may keep an app that was closed long ago (if macOS can still resolve its URL). Stale entries are removed once the app is seen running, readable and without menu bar items, and only after a scan that found at least one owner. Temporarily unreadable apps are not pruned.
 - **Blockers are not polled.** Re-evaluation happens on the events listed in [7.4](#74-when-hiding-is-reevaluated). A filesystem move without an app relaunch is not observed.
-- **Screenshots.** `docs/screenshots/` mixes builds: `spacing.jpg`, `about.jpg` and `hide-permission.jpg` are 1.2.0 captures (Chinese UI with the top-right language switcher), `languages.png` is a five-language 1.2.0 montage, and `hide.jpg` plus the menu bar comparison strips are earlier 1.0.x captures (the old app list predates the Accessibility card and per-app counts).
+- **Screenshots.** `docs/screenshots/` mixes builds: `spacing.jpg`, `about.jpg` and `hide-permission.jpg` are 1.2.0 captures whose appearance is unchanged in 1.2.1 (Chinese UI with the top-right language switcher), `languages.png` is a five-language 1.2.0 montage, and `hide.jpg` plus the menu bar comparison strips are earlier 1.0.x captures (the old app list predates the Accessibility card and per-app counts).
 - **Localization is not exhaustively verified.** The 1.2.0 pass switched through all five languages and checked the window title, sidebar, Spacing/Hide/About, system-item names, preview strip, permission card/feedback, feedback re-rendering and persistence shown in [TESTING.md](TESTING.md#101-language-switching-live). Not every page × language combination was inspected, and translation quality was not reviewed by native speakers. Five languages only; no RTL.
 - **No automated tests or CI.** Verification is manual; [TESTING.md](TESTING.md) is the evidence record and checklist.
