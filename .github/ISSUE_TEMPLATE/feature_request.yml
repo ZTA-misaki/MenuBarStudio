@@ -1,0 +1,85 @@
+name: Feature request
+description: Suggest an improvement or a new capability for MenuBar Studio.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion. MenuBar Studio is intentionally small, so the best requests describe a concrete problem and fit the project's constraints:
+
+        - macOS 27 and Apple Silicon only.
+        - No third-party dependencies, no network access, no telemetry.
+        - Hiding works per app (or per built-in system item) through a private macOS allow-list mechanism; persistent hiding after quit and per-icon hiding inside one app are not possible with the current mechanism.
+        - The UI is currently Simplified Chinese only.
+
+        Please search existing issues first.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I have searched existing issues and discussions for this request.
+          required: true
+        - label: I understand the macOS 27, Apple Silicon and no-network/no-dependency constraints above.
+          required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Icon spacing
+        - Hide icons
+        - Accessibility inventory and discovery
+        - Menu bar icon or window
+        - Accessibility / permissions
+        - Build, installation or packaging
+        - Documentation
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and what gets in the way today? A concrete scenario is more useful than a general wish.
+      placeholder: |
+        When I ... I want to ... Today MenuBar Studio ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What would you like the app to do? Describe the behaviour you expect, including what should happen when Accessibility is not granted or a safety blocker is present, if relevant.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways to solve the problem, existing workarounds, or how other tools handle it.
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Mockups, related issues, your macOS version and menu bar layout if relevant. Remove personal information. Do not include security vulnerability details here.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: conduct
+    attributes:
+      label: Contribution expectations
+      options:
+        - label: I agree to follow the project's contribution guidelines and code of conduct expectations.
+          required: true

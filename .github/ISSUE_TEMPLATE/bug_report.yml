@@ -1,0 +1,160 @@
+name: Bug report
+description: Report a problem with MenuBar Studio on macOS 27 (Apple Silicon).
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem.
+
+        - MenuBar Studio supports **macOS 27 on Apple Silicon only**. Please check the [README](README.md#requirements) and [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) first.
+        - **Do not report security vulnerabilities here.** Follow [SECURITY.md](SECURITY.md) and use a private GitHub Security Advisory.
+        - Remove personal information from screenshots and diagnostic output before posting (menu bar app names, window titles, device names, account paths, serial numbers).
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I am running macOS 27 on Apple Silicon.
+          required: true
+        - label: I have read docs/TROUBLESHOOTING.md and searched existing issues for this problem.
+          required: true
+        - label: I have removed personal information from screenshots and diagnostic output.
+          required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: MenuBar Studio version and build
+      description: Shown on the About page, or run the PlistBuddy command in docs/TROUBLESHOOTING.md.
+      placeholder: "1.1.0 (build 3)"
+    validations:
+      required: true
+
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version and build
+      description: Output of `sw_vers` (ProductVersion and BuildVersion).
+      placeholder: "27.3 (26C62)"
+    validations:
+      required: true
+
+  - type: input
+    id: chip
+    attributes:
+      label: Chip
+      description: Apple Silicon model family only. Do not include serial numbers or hardware UUIDs.
+      placeholder: "Apple M-series (for example M5 Pro)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: accessibility
+    attributes:
+      label: Accessibility permission state
+      description: This changes which discovery and safety logic runs.
+      options:
+        - Granted (full inventory mode)
+        - Not granted (fallback mode)
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Icon spacing
+        - Hide icons
+        - Accessibility permission / inventory
+        - Hiding paused (隐藏暂未生效)
+        - Menu bar icon / window
+        - Build or installation
+        - Documentation
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: menubar-layout
+    attributes:
+      label: Menu bar layout
+      description: Roughly how many items are visible? Which apps have several icons? Does any menu bar app run from outside /Applications (including helpers in Application Support)? Any notch, external display or scaled resolution?
+      placeholder: |
+        - Visible items: about 14
+        - Multi-icon apps: Stats (7), State (2)
+        - Apps outside /Applications: none known
+        - Display setup: built-in display / external display / notch / scaled resolution
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Give the shortest sequence that shows the problem, starting from launching MenuBar Studio.
+      placeholder: |
+        1. Launch MenuBar Studio from /Applications
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      placeholder: What did you expect to happen, and why?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: What happened instead? Include any exact message shown in the app (for example 隐藏暂未生效 · 1 项待处理 or the reason text below it).
+      placeholder: What did you see? Does it reproduce every time? Does it reproduce after quitting and reopening the app?
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Relevant diagnostics
+      description: Paste only relevant, redacted lines from the commands in docs/TROUBLESHOOTING.md. Do not include secrets.
+      render: shell
+      placeholder: |
+        # defaults -currentHost read -globalDomain | grep -E 'NSStatusItem(Spacing|SelectionPadding)'
+        # defaults read com.zta.MenuBarStudio
+        # sw_vers
+    validations:
+      required: false
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or logs
+      description: Menu bar strips before/after or the relevant part of the app window help a lot. Redact personal information. Do not attach files from untrusted sources.
+    validations:
+      required: false
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you already tried?
+      description: "For example: granting Accessibility, moving the app to /Applications, 全部显示, quitting and reopening, restarting menu bar apps, clearing settings."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: conduct
+    attributes:
+      label: Contribution expectations
+      options:
+        - label: I agree to follow the project's contribution guidelines and code of conduct expectations.
+          required: true

@@ -1,0 +1,36 @@
+# Build outputs
+.build/
+dist/
+*.zip
+*.dmg
+*.pkg
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Xcode / Swift Package Manager (the project has no Xcode project today)
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# Python (tools/generate_icon.py)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors and local tooling
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.claude/
