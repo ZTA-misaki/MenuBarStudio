@@ -15,7 +15,7 @@
 - macOS version and build:
 - Chip (Apple Silicon):
 - App version/build tested:
-- Accessibility state(s) tested: <!-- granted / fallback / both -->
+- Accessibility state(s) tested: <!-- granted / fallback / both; on macOS 27.3, granted = added via + and 覆盖系统保护 (not 选择 Apps) -->
 - Run from `/Applications`? <!-- yes/no -->
 - Menu bar setup: <!-- rough icon count, multi-icon apps, any outside-Applications app, notch/external display -->
 
@@ -26,6 +26,7 @@ Checks run:
 - [ ] Spacing: exclusion chips, auto-apply off + 立即应用, 恢复初始值
 - [ ] Hiding: system item(s), multi-icon app, combined selection, 全部显示, quit/relaunch re-apply
 - [ ] Both permission states (granted and fallback, including revoking at runtime if applicable)
+- [ ] Permission card (if the card or permission flow changed): 重新检查 shows timestamped feedback, 打开授权设置… opens the 27.3 pane, and returning to the app refreshes the feedback
 - [ ] Outside-Applications blocker pauses hiding; handling/marking the app hidden lets it proceed (if applicable)
 - [ ] No regression in menu bar icon behaviour, persistence or About status
 - [ ] Test machine restored: spacing 0 / 0, all icons visible, test probes removed

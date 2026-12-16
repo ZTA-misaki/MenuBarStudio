@@ -6,7 +6,7 @@ MenuBar Studio is a local-only macOS utility that reads menu bar structure throu
 
 | Version | Supported |
 | --- | --- |
-| 1.1.x (current: 1.1.0) | Yes |
+| 1.1.x (current: 1.1.1) | Yes |
 | 1.0.x and earlier | No |
 
 Only the latest 1.1.x release receives fixes. Fixes are shipped in the next release; there are no backports to older versions. The app supports macOS 27 on Apple Silicon only.
@@ -33,13 +33,14 @@ Please act in good faith and only test against your own Mac and data, or with ex
 
 - **No network, no telemetry.** There is no networking code, no analytics, no crash reporting, no auto-update and no network entitlement. It cannot send the inventory or settings anywhere.
 - **Accessibility is the only permission requested.** It is used read-only, to read each running app's `AXExtrasMenuBar` for item counts and to check whether an app exposes an `AXRole` attribute. The app does not read window contents, keystrokes, screen contents or the clipboard. It does not request Screen Recording, Input Monitoring, Full Disk Access or Automation.
+- **Permission flow.** The app cannot grant itself Accessibility and never asks for the Mac password. On macOS 27.3 the user adds it under System Settings → Privacy & Security → **系统与 App 保护覆盖** (System & App Protection Override) with **+** and chooses **覆盖系统保护 / Override System Protections**; the app only registers the request via `AXIsProcessTrustedWithOptions`, opens that pane and reads the trust state. The override confirmations and the Mac password are entered into macOS's own dialogs.
 - **Not sandboxed.** The hiding mechanism and cross-app Accessibility access require an unsandboxed process. There is no entitlements file.
 - **No third-party code or dependencies.** The app links system frameworks only. The complete implementation is in `Sources/`.
-- **Process execution.** The only helper process it runs is `/usr/bin/open` with arguments to relaunch apps it is restarting (`-g -a <path>`, falling back to `-g -b <bundle-id>`). It sends `SIGTERM` (and then `SIGKILL`) to the processes of participating menu bar apps that it is relaunching. It opens a System Settings URL when you press the corresponding button.
+- **Process execution.** The only helper process it runs is `/usr/bin/open` with arguments to relaunch apps it is restarting (`-g -a <path>`, falling back to `-g -b <bundle-id>`). It sends `SIGTERM` (and then `SIGKILL`) to the processes of participating menu bar apps that it is relaunching. It opens the Accessibility permission pane in System Settings when you press **打开授权设置…**.
 - **Private API.** Hiding uses `MenuBarClientCore.framework` (`MBAssessmentModeConfiguration` / `MBAssessmentModeAssertion`) through runtime lookup, plus the undocumented `MBSystemItemIdentifier` numeric IDs. Availability is checked before activation; the framework is loaded from the system path. If it is missing or changed, hiding reports an error rather than crashing.
 - **Data stored locally.** App settings and caches are in `UserDefaults` for `com.zta.MenuBarStudio`: hidden sets (system IDs and bundle IDs), spacing exclusions, pinned apps, `autoApply`, initial spacing values, known menu bar bundle IDs and per-app item counts. Two host-level preferences (`NSStatusItemSpacing`, `NSStatusItemSelectionPadding`) are written in the per-user, per-host global domain. AppKit saves the window frame. Menu bar item titles and inventory contents are not persisted.
 - **State release.** The hiding assertion is held only by the running process. Quitting the app, pressing **全部显示**, or the process exiting releases it and restores hidden icons.
-- **Signing and distribution.** Builds are ad-hoc signed and not notarized; the app is not App Store eligible. Releases are built from this source; there is no automatic update channel. Because the signature is ad-hoc, replacing or rebuilding the app changes its code requirement; macOS may treat it as a new app and the Accessibility grant may need to be re-enabled.
+- **Signing and distribution.** Builds are ad-hoc signed and not notarized; the app is not App Store eligible. Releases are built from this source; there is no automatic update channel. Because the signature is ad-hoc, replacing or rebuilding the app changes its code requirement; macOS may treat it as a new app and the Accessibility grant may no longer apply, so the app may need to be added again under System & App Protection Override (macOS 27.3).
 
 ## Scope
 
@@ -63,9 +64,9 @@ Please act in good faith and only test against your own Mac and data, or with ex
 
 ## Risk notes and safer use
 
-- **Accessibility is powerful.** Grant it only if you are comfortable with the app reading other apps' `AXExtrasMenuBar`. The app is open source; read `Sources/` or build it yourself if you want assurance. You can revoke the permission at any time in System Settings; the app falls back to its limited heuristic mode.
+- **Accessibility is powerful.** Grant it only if you are comfortable with the app reading other apps' `AXExtrasMenuBar`. The app is open source; read `Sources/` or build it yourself if you want assurance. You can revoke the permission at any time: on macOS 27.3, remove the MenuBar Studio entry with the **−** button in System Settings → Privacy & Security → **系统与 App 保护覆盖** (System & App Protection Override; there is no per-app switch for this list). The app falls back to its limited heuristic mode.
 - **Download only from this repository's Releases**, and prefer building from source if you can. Releases are ad-hoc signed and not notarized, so verify what you download and where it came from. Do not disable Gatekeeper globally.
-- **Re-enable Accessibility after updating if macOS asks.** Builds are ad-hoc signed without a stable signing identity, so rebuilding from source or installing a new release can make macOS treat the app as a new one and show the Accessibility switch as off. Re-enable Menu Bar Studio in System Settings only for a build you trust, and remove stale duplicate entries with the − button.
+- **Re-add the app after updating if the permission card returns.** Builds are ad-hoc signed without a stable signing identity, so rebuilding from source or installing a new release can make macOS treat the app as a new one and the existing grant may no longer apply. On macOS 27.3, remove any stale entry with the **−** button and add the new build with **+** and **覆盖系统保护 / Override System Protections**. Only grant it to a build you trust.
 - **Keep the app in `/Applications`.** macOS 27 hides apps from other locations while hiding is active. MenuBar Studio pauses hiding when the app itself is outside `/Applications`, and blocks hiding when visible apps outside `/Applications` would be hidden unintentionally.
 - **Use "全部显示" or quit** to release the hiding assertion. Quitting always releases it; if the app crashes, the system releases it when the process exits.
 - **Review the release notes** and [CHANGELOG.md](CHANGELOG.md) before upgrading; a new macOS release may change the private API.

@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes how MenuBar Studio 1.1.0 is put together: the inventory that discovers menu bar owners on an arbitrary Mac, how candidate lists are derived, how spacing is applied and how hiding is activated (and paused) safely. It also records the negative-spacing research that shaped the slider range.
+This document describes how MenuBar Studio 1.1.1 is put together: the inventory that discovers menu bar owners on an arbitrary Mac, how candidate lists are derived, how spacing is applied and how hiding is activated (and paused) safely. It also records the negative-spacing research that shaped the slider range.
 
 The app is a single, non-sandboxed macOS 27 app bundle. It is built directly with `swiftc` and `clang` from `Sources/` (there is no Xcode project) and links only system frameworks: AppKit, SwiftUI, Combine, Foundation, ApplicationServices and Darwin. Hiding additionally loads a private system framework at runtime; see [Visibility](#7-visibility).
 
@@ -45,14 +45,14 @@ The main pieces:
 | `HostPreferences` | `Sources/Services/HostPreferences.swift` | `CFPreferences` access to the per-host global spacing keys |
 | `VisibilityService` | `Sources/Services/VisibilityService.swift` | Assertion lifecycle and state reporting |
 | `VisibilityShim` | `Sources/Services/VisibilityShim.h/.m` | Objective-C runtime bridge to the private framework |
-| `AccessibilityPermission` | `Sources/Services/AccessibilityPermission.swift` | `AXIsProcessTrusted`, prompt, System Settings deep link |
+| `AccessibilityPermission` | `Sources/Services/AccessibilityPermission.swift` | `AXIsProcessTrusted`, grant request, permission-pane URL |
 | `Shell` | `Sources/Services/Shell.swift` | Minimal timed `Process` helper (only `/usr/bin/open`) |
 | SwiftUI views | `Sources/Views/*.swift` | Spacing page, hide page, permission card, about page, shared components |
 | `AppDelegate` | `Sources/AppDelegate.swift` | Window, status item, app menu, app lifecycle |
 
 ## 3. Process lifecycle and threading
 
-`main.swift` enters `NSApplication` and creates `AppDelegate` on the main actor. `applicationDidFinishLaunching` sets the dark appearance, builds the menu, calls `AppModel.start()`, creates the main window (`NSHostingView<RootView>`) and the menu bar `NSStatusItem`, and shows the window. Closing the last window does not quit (`applicationShouldTerminateAfterLastWindowClosed` returns `false`); the app stays in the menu bar and Dock (`.regular` activation policy). `applicationWillTerminate` calls `AppModel.shutdown()`, which cancels pending tasks, removes workspace observers, invalidates the permission timer, persists settings and releases the hiding assertion.
+`main.swift` enters `NSApplication` and creates `AppDelegate` on the main actor. `applicationDidFinishLaunching` sets the dark appearance, builds the menu, calls `AppModel.start()`, creates the main window (`NSHostingView<RootView>`) and the menu bar `NSStatusItem`, and shows the window. Closing the last window does not quit (`applicationShouldTerminateAfterLastWindowClosed` returns `false`); the app stays in the menu bar and Dock (`.regular` activation policy). `applicationWillTerminate` calls `AppModel.shutdown()`, which cancels pending tasks, removes the workspace and activation observers, invalidates the permission timer, persists settings and releases the hiding assertion.
 
 `AppModel.start()` (idempotent through a `started` flag):
 
@@ -61,7 +61,8 @@ The main pieces:
 3. Reads Accessibility trust, refreshes the candidate list, and if trusted starts an inventory scan immediately.
 4. Installs a 1.5 s repeating `Timer` on the main run loop in `.common` mode to watch trust (`checkAccessibilityStatus`).
 5. Observes `NSWorkspace.didLaunchApplicationNotification` and `didTerminateApplicationNotification` on the main queue → `workspaceChanged()`.
-6. If hiding was active at the last quit, schedules a visibility apply 650 ms after launch (so saved hidden items re-apply).
+6. Observes `NSApplication.didBecomeActiveNotification` on the main queue → `handleAppBecameActive()`, which refreshes the permission check/feedback when the user returns from System Settings.
+7. If hiding was active at the last quit, schedules a visibility apply 650 ms after launch (so saved hidden items re-apply).
 
 ### Threads and timeouts
 
@@ -71,6 +72,7 @@ The main pieces:
 | Inventory scan (`MenuBarInventory.scan`) | `DispatchQueue.global(qos: .userInitiated)`, one `concurrentPerform` iteration per app | 0.15 s per app, then one retry at 0.5 s (worst case ≈ 0.65 s per app, in parallel; a scan is as slow as the slowest app) |
 | App relaunch (`SpacingService.apply`) | Swift `TaskGroup` (cooperative pool); each `restartApp` awaits `Task.sleep` and `NSWorkspace` checks | SIGTERM wait 2.0 s; SIGKILL wait 1.2 s; release pause 180 ms; respawn grace 300 ms in `/Applications` / 1.4 s outside; `open` timeout 12 s (via `Shell`); new-PID wait 10.0 s; settle 700 ms |
 | Permission polling | Main run loop timer | 1.5 s |
+| Permission check/feedback when returning to the app | `NSApplication.didBecomeActiveNotification` on the main queue → `Task { @MainActor }` | — |
 | Slider auto-apply debounce | Main-actor `Task` | 430 ms; releasing the slider applies immediately |
 | Visibility apply debounce | Main-actor `Task` | 140 ms default; 80 ms after an inventory scan changes blockers; 260/320 ms after workspace changes; 650 ms at launch |
 | Inventory refresh debounce after a workspace change | Main-actor `Task` | 450 ms |
@@ -361,20 +363,58 @@ While the assertion is active, macOS treats the menu bar as restricted: clicking
 
 ## 8. Accessibility permission
 
-Because builds are ad-hoc signed, the Accessibility grant is tied to the signed binary: rebuilding from source or replacing the app with a new release can make macOS treat it as a new app, with the Accessibility switch appearing off. Re-enable Menu Bar Studio in System Settings after such an update.
+### 8.1 What macOS 27.3 changed
 
-`AccessibilityPermission` is a thin wrapper:
+On macOS 27.3, `AXIsProcessTrustedWithOptions(prompt: true)` no longer shows the old "Open System Settings / Deny" alert and no longer adds the app to the Accessibility list by itself. The system logs show `display=forceShow` → `phase=notEntitled` → `phase=recentlyDenied via=bundle`, but nothing visible happens. The permission list is **System Settings → Privacy & Security → System & App Protection Override** (Simplified Chinese: **系统与 App 保护覆盖**); the `Privacy_Accessibility` preference anchor opens it. There is no per-app switch: the user must click **+**, choose 菜单栏工坊 (from Recently Requested, or via Choose App… → Applications), and in the dialog choose **覆盖系统保护 / Override System Protections** — not **选择 Apps / Choose Apps**, which grants only limited access — then confirm the five warnings, allow the override, enter the Mac password and choose 修改设置. The app sees the new trust state within about 1–2 s, with no restart.
+
+The 1.1.0 card assumed the earlier prompt/switch flow. In 1.1.1 the card prints the four steps, the primary button opens the pane directly, and both buttons give visible feedback.
+
+### 8.2 `AccessibilityPermission`
+
+`Sources/Services/AccessibilityPermission.swift`:
 
 - `isTrusted` → `AXIsProcessTrusted()`
-- `requestPrompt()` → `AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt: true])`
-- `openSettings()` → opens `x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility`
+- `settingsURL` → `x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility`
+- `openSettings()` → opens `settingsURL`
+- `beginGrantFlow()` → calls `AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt: true])` to register the request (so the app can appear under "Recently Requested"), then calls `openSettings()`. On macOS 27.3 the prompt call is suppressed; opening the pane is what actually lets the user grant access. On earlier systems the prompt may also appear.
 
-`AppModel` keeps `accessibilityTrusted` in sync by polling `isTrusted` every 1.5 s (`checkAccessibilityStatus`), not by relying on a notification (none is available). When trust flips:
+The app never modifies TCC itself and never asks for an administrator password; the override is performed by the user in System Settings.
 
-- **Granted:** `refreshInventory()`; the UI hides the permission card and shows counts/summary when the scan completes.
-- **Revoked:** bump `inventoryGeneration`, cancel a pending inventory task, set `inventory = nil`, `inventoryScanning = false`, `refreshCandidates()` (fallback), and re-apply visibility if hiding is active (the other blockers can no longer be checked).
+### 8.3 `AppModel` state and flow
 
-`Info.plist` contains `NSAccessibilityUsageDescription` explaining the read-only use of `AXExtrasMenuBar`; the same explanation appears on the first-run card (`AccessibilityCard.swift`). The permission itself is not required to launch, and revoking it does not crash the app.
+Relevant published state:
+
+- `accessibilityTrusted: Bool` — last observed `AXIsProcessTrusted()`.
+- `accessibilityFeedback: String` — the visible line under the card's buttons (initially empty). Not persisted.
+- `lastAccessibilityCheck: Date?` — set by the two card actions and by the activation handler. Not persisted.
+
+`AccessibilityCard` shows `accessibilityFeedback` whenever it is non-empty and shows a `正在扫描菜单栏…` spinner while `inventoryScanning` is true. Feedback timestamps use `HH:mm:ss` with the `zh_CN` locale.
+
+Button actions:
+
+- **打开授权设置…** → `beginAccessibilityGrantFlow()`: calls `AccessibilityPermission.beginGrantFlow()`, sets `lastAccessibilityCheck`, and sets the feedback to `已打开「系统与 App 保护覆盖」页面。请按上方步骤点「+」添加「菜单栏工坊」，并选择「覆盖系统保护 / Override System Protections」。完成后回到本窗口，约 1–2 秒自动识别。`
+- **重新检查** → `recheckAccessibility()`: never returns silently. It always sets `lastAccessibilityCheck` and a feedback string:
+  - trusted and previously untrusted → `accessibilityTrusted = true`, feedback `已检测到授权，正在读取这台 Mac 的菜单栏清单…`, `refreshInventory()`, and a visibility re-apply if hiding is active;
+  - trusted and already trusted → `已授权（HH:mm:ss 检查）。` and `refreshInventory()`;
+  - not trusted → resets inventory/candidates if trust was lost, and sets `尚未检测到授权（HH:mm:ss 检查）。请在「隐私与安全性 → 系统与 App 保护覆盖」中点「+」添加「菜单栏工坊」，并在弹窗中选择「覆盖系统保护」；若误点了「选择 Apps」，请用「−」移除后重新添加。完成后会自动识别，也可再点「重新检查」。`
+
+Automatic detection:
+
+- A 1.5 s repeating `Timer` calls `checkAccessibilityStatus()`. It returns early when `isTrusted` equals `accessibilityTrusted`; when trust flips it updates `accessibilityTrusted` and feedback:
+  - granted → feedback `已检测到授权，正在读取这台 Mac 的菜单栏清单…`, `refreshInventory()`, visibility re-apply if hiding is active;
+  - revoked → feedback `授权已失效；已回到推测模式。需要重新授权时请点「打开授权设置…」。`, then resets the inventory state and fallback candidates.
+- `start()` also installs an observer for `NSApplication.didBecomeActiveNotification` → `handleAppBecameActive()`. When the user returns from System Settings this calls `checkAccessibilityStatus()`; if trust is still false and a check has happened before (`lastAccessibilityCheck != nil`), it refreshes `lastAccessibilityCheck` and the timestamped "尚未检测到授权…" feedback. If the app is trusted but the inventory is missing and not currently scanning, it refreshes the inventory. This is what makes returning to the window visibly update the line.
+- `shutdown()` removes the activation observer along with the workspace observers.
+
+`resetInventoryForUntrusted()` is shared by the timer, the re-check button and the activation handler: bump `inventoryGeneration`, cancel a pending inventory task, set `inventory = nil`, `inventoryScanning = false`, rebuild fallback candidates, and schedule a visibility apply if hiding is active (only the own-location blocker can run then).
+
+`Info.plist` contains `NSAccessibilityUsageDescription` explaining the read-only use of `AXExtrasMenuBar`; the first-run card explains the same. The permission is not required to launch, and revoking it does not crash the app. The About page shows `辅助功能 已授权 / 未授权 / 扫描中…` and its 权限与隐私 row mentions the manual add + override flow.
+
+Because builds are ad-hoc signed, the grant is tied to the signed binary: rebuilding from source or replacing the app with a new release can make macOS treat it as a new app and the grant may no longer apply. Remove a stale entry with **−** and add the new build again with **+** and **覆盖系统保护**.
+
+### 8.4 Untested path
+
+The 1.1.1 permission UI flow (pane opening, timestamped feedback, activation refresh, prompt-suppression logs) was verified live on macOS 27.3. The actual grant (**+**, **覆盖系统保护**, five warnings, password) and the live `AXExtrasMenuBar` inventory were **not** exercised: granting requires the user's password and confirmation dialogs, and the permission remained ungranted during testing. See [TESTING.md](TESTING.md#6-accessibility-inventory-path-what-is-and-is-not-verified).
 
 ## 9. Persistence
 
@@ -414,7 +454,7 @@ Sources/
 │   ├── AppModel.swift            state, actions, inventory refresh, blockers, persistence
 │   └── SystemItem.swift          SystemItem.all (9 IDs) and SystemExtra.all (4 bundles)
 ├── Services/
-│   ├── AccessibilityPermission.swift   AX trust, prompt, Settings URL
+│   ├── AccessibilityPermission.swift   AX trust, grant request, permission-pane URL
 │   ├── HostPreferences.swift           CFPreferences get/set/remove for the host keys
 │   ├── MenuBarInventory.swift          descriptors, scan, AX reads, outside-Applications check
 │   ├── MenuBarAppDetector.swift        fallback heuristic, candidateApps, otherRunningApps
@@ -442,12 +482,12 @@ The status item uses the SF Symbol `slider.horizontal.3`. Left-click toggles the
 
 ## 11. Known constraints and untested paths
 
-- **Live Accessibility inventory is not end-to-end verified.** The build machine did not grant Accessibility, so `MenuBarInventory.scan` against real apps, the 0.15/0.5 s timeout behaviour and the real unnameable/outside/unreadable detections were not exercised live. The aggregation and safety logic was exercised with a simulated snapshot (test-only build, not shipped); see [TESTING.md](TESTING.md#6-accessibility-inventory-path-what-is-and-is-not-verified) for the checklist to run once permission is granted. Everything else (fallback discovery, spacing apply/restart, hiding, restore, persistence) was tested live on macOS 27.3.
+- **Live Accessibility inventory is not end-to-end verified.** The build machine never granted Accessibility (on macOS 27.3, granting requires the user's Mac password and five confirmation dialogs; the permission remained ungranted), so `MenuBarInventory.scan` against real apps, the 0.15/0.5 s timeout behaviour and the real unnameable/outside/unreadable detections were not exercised live. The 1.1.1 permission UI flow (pane opening, timestamped feedback, activation refresh, prompt-suppression logs) was verified live. The aggregation and safety logic was exercised with a simulated snapshot (test-only build, not shipped); see [TESTING.md](TESTING.md#6-accessibility-inventory-path-what-is-and-is-not-verified) for the checklist to run once permission is granted. Everything else (fallback discovery, spacing apply/restart, hiding, restore, persistence) was tested live on macOS 27.3.
 - **One machine.** Results such as the overflow threshold (7 pt at ~14 icons) and the apply times (~1.1 s per step for 3 apps on the pre-grace sweep build; ~1.5 s for 4 apps on the final build) are measurements from one Apple Silicon Mac on macOS 27.3, not benchmarks or guarantees.
 - **Private API.** `MenuBarClientCore` and the `MBSystemItemIdentifier` values may change in a macOS update. Graceful degradation covers missing classes/selectors and activation errors; it cannot cover a future framework that accepts the call but interprets IDs differently.
 - **Refused-AX apps inside `/Applications`** are recorded in `unreadableApps` but never become candidates or owners, so they are not listed with an icon count and are not spacing participants. They can still be added with the picker and hidden — hiding is per bundle, so it does not need the item count — but the app cannot confirm how many icons they own, and if such an app runs outside `/Applications` it triggers a blocker instead.
 - **Cache staleness.** A non-running known bundle is never pruned, so the candidate list may keep an app that was closed long ago (if macOS can still resolve its URL). Stale entries are removed once the app is seen running, readable and without menu bar items, and only after a scan that found at least one owner. Temporarily unreadable apps are not pruned.
 - **Blockers are not polled.** Re-evaluation happens on the events listed in [7.4](#74-when-hiding-is-reevaluated). A filesystem move without an app relaunch is not observed.
-- **Screenshots.** Images in `docs/screenshots/` were captured on macOS 27.3 before the 1.1.0 UI additions; they do not show the Accessibility card or per-app icon counts.
+- **Screenshots.** `docs/screenshots/` mixes builds: `spacing.jpg`, `about.jpg` and `hide-permission.jpg` are 1.1.1 captures; `hide.jpg` and the menu bar comparison strips are earlier 1.0.x captures (the old app list predates the Accessibility card and per-app counts).
 - **Localization.** UI strings are Simplified Chinese only; no localization layer exists.
 - **No automated tests or CI.** Verification is manual; [TESTING.md](TESTING.md) is the evidence record and checklist.

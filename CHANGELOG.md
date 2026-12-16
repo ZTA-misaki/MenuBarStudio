@@ -8,6 +8,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 <!-- Record changes for the next release here. -->
 
+## [1.1.1] - 2026-12-17
+
+Fixes the Accessibility permission flow on macOS 27.3, where the system no longer shows the old grant alert or adds the app to the permission list automatically.
+
+### Fixed
+
+- **Accessibility card buttons appeared to do nothing on macOS 27.3.** `AXIsProcessTrustedWithOptions(prompt: true)` is suppressed on 27.3 (logs: `display=forceShow` → `phase=notEntitled` → `phase=recentlyDenied via=bundle`), and the app is not added to the permission list by itself. The 1.1.0 `授权辅助功能…` button only called that prompt, and `重新检查` returned without feedback when trust was unchanged. The primary button is now `打开授权设置…`: it registers the request (so the app can appear under Recently Requested) and opens the permission pane directly. `重新检查` always gives visible feedback in the card (timestamped when no grant is seen), and returning to the app refreshes that feedback.
+- **Wrong or missing permission instructions on macOS 27.3.** The first-run card now shows the actual flow: in System Settings → Privacy & Security → **系统与 App 保护覆盖** (System & App Protection Override), click **+**, choose 菜单栏工坊 (Recently Requested, or 选择 App… → Applications), then choose **覆盖系统保护 / Override System Protections** — not **选择 Apps / Choose Apps** — confirm the five warnings, allow the override, enter the Mac password and click **修改设置 / Modify Settings**. The card also explains how to recover if 选择 Apps was chosen (remove the entry with **−** and re-add it).
+- **Silent re-check.** `重新检查` now always reports a visible result (e.g. `尚未检测到授权（HH:mm:ss 检查）…` or `已授权（HH:mm:ss 检查）。`) instead of returning early without visible feedback.
+
+### Changed
+
+- The About page's 权限与隐私 section now describes the macOS 27.3 manual add + 覆盖系统保护 flow.
+- The Accessibility card now has two buttons — `打开授权设置…` and `重新检查` — and the separate `打开系统设置` button was removed. The card shows the numbered four-step guide, a scanning indicator, and a persistent feedback line until a grant is detected.
+- Returning to the app (`NSApplication.didBecomeActiveNotification`) re-checks trust and refreshes the permission feedback. The 1.5 s trust poll and automatic inventory load remain.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added
@@ -29,6 +45,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Hiding is now released rather than applied when the allow-list cannot safely represent the visible menu bar items.
 - Updated UI copy on the spacing page, hide page, sidebar and About page to describe Accessibility and the new safety behaviour.
 - **Requires macOS 27.** `LSMinimumSystemVersion` is now `27.0` and the build target is `arm64-apple-macos27.0`; 1.0.x declared macOS 14.0 as the minimum in `Info.plist` (hiding already required macOS 27). The build script remains arm64-only.
+
+The Accessibility card in 1.1.0 followed the earlier prompt-based grant flow (a system alert plus a per-app switch, as it behaved on earlier macOS builds). macOS 27.3 requires the manual add + 覆盖系统保护 flow described in 1.1.1.
 
 ## [1.0.1] - 2026-12-17
 

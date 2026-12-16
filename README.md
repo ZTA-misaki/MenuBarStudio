@@ -13,7 +13,18 @@ MenuBar Studio (菜单栏工坊) is a small, local-first utility for macOS 27. I
 
 It is written in SwiftUI and AppKit, has no third-party dependencies, makes no network requests and collects no analytics. The project is open source under the [MIT License](LICENSE).
 
-> **Version 1.1.0.** The interface is currently Simplified Chinese only. See [CHANGELOG.md](CHANGELOG.md) for the full history.
+> **Version 1.1.1.** The interface is currently Simplified Chinese only. See [CHANGELOG.md](CHANGELOG.md) for the full history.
+
+## What's new in 1.1.1
+
+macOS 27.3 changed how Accessibility is granted, and the 1.1.0 permission card assumed the old behaviour. Version 1.1.1 fixes the first-run permission flow:
+
+- **The old system prompt is not shown on macOS 27.3.** `AXIsProcessTrustedWithOptions(prompt: true)` is now suppressed and no longer adds the app to the permission list by itself, so the 1.1.0 "授权辅助功能…" button appeared to do nothing and "重新检查" silently returned when trust was unchanged.
+- **The card now explains the real flow.** Accessibility is granted under **System Settings → Privacy & Security → System & App Protection Override** (Simplified Chinese: **系统与 App 保护覆盖**). There is no per-app switch: click **+**, choose 菜单栏工坊 (under Recently Requested, or **选择 App…**), then choose **覆盖系统保护 / Override System Protections** — not **选择 Apps / Choose Apps** — confirm the five warnings, allow the override, enter your Mac password and choose **修改设置 / Modify Settings**. The four steps are printed on the card.
+- **Two working buttons.** **打开授权设置…** registers the request and opens the right System Settings pane directly; **重新检查** always gives a visible result in the card (timestamped when no grant is seen). Returning to the app refreshes that feedback, and a grant is noticed within about 1–2 s without a restart.
+- **Updated copy.** The About page's 权限与隐私 section now mentions the manual add + override flow.
+
+The complete instructions are in [First-run Accessibility permission](#first-run-accessibility-permission). The 1.1.0 changes are kept below for history.
 
 ## What's new in 1.1.0
 
@@ -22,7 +33,7 @@ Version 1.1.0 is about working on Macs other than the one it was built on. The a
 - **Live, per-Mac discovery.** With Accessibility permission granted, a new `MenuBarInventory` scanner reads every running app's public `AXExtrasMenuBar` and learns which apps really own menu bar items on *this* Mac, including apps with several icons (counted per app), apps running from outside `/Applications`, and items whose process has no bundle ID.
 - **Safety blockers for hiding.** If hiding cannot be represented safely (the app itself is outside `/Applications`, a visible app runs from outside `/Applications`, an app outside `/Applications` has a menu bar that cannot be read, or an item has no identifiable owner), MenuBar Studio pauses hiding instead of risking icons you wanted to keep. It says why and retries automatically when the situation changes.
 - **More reliable spacing restarts.** Only third-party apps that actually own menu bar items are restarted, once per app, in parallel. Before relaunching, the app waits briefly (300 ms in `/Applications`, 1.4 s outside) in case launchd or a parent app has already respawned the app, so it does not start a duplicate; Apple's weather and input-menu agents are never restarted. Failures are reported, not hidden.
-- **A first-run Accessibility card** on both pages, with a system prompt, a "re-check" button and a shortcut to System Settings. Permission is detected within about 1.5 s; no restart is needed.
+- **A first-run Accessibility card** on both pages, with a re-check button. (The 1.1.0 card followed the older prompt-based grant flow; macOS 27.3 requires the manual add + override steps added in 1.1.1 — see [What's new in 1.1.1](#whats-new-in-111).)
 
 Without Accessibility, the app still runs in a **limited fallback mode** — see [First-run Accessibility permission](#first-run-accessibility-permission).
 
@@ -54,17 +65,17 @@ Without Accessibility, the app still runs in a **limited fallback mode** — see
 
 ## Screenshots
 
-All screenshots show the Simplified Chinese interface and were captured on macOS 27.3. `spacing.jpg`, `about.jpg` and `hide-permission.jpg` show version 1.1.0; `hide.jpg` and the menu bar comparison strips are earlier 1.0.x captures. In particular, `hide.jpg` shows the app-list layout without the 1.1.0 Accessibility card and per-app icon counts, which were added later (see [First-run Accessibility permission](#first-run-accessibility-permission)).
+All screenshots show the Simplified Chinese interface and were captured on macOS 27.3. `spacing.jpg`, `about.jpg` and `hide-permission.jpg` show version 1.1.1; `hide.jpg` and the menu bar comparison strips are earlier 1.0.x captures. In particular, `hide.jpg` shows the old app-list layout without the Accessibility card or per-app icon counts (see [First-run Accessibility permission](#first-run-accessibility-permission)).
 
-**First run — the Accessibility permission card on the Hide page (1.1.0):**
+**First run — the Accessibility permission card on the Hide page (1.1.1):**
 
 ![Accessibility permission card on the Hide page](docs/screenshots/hide-permission.jpg)
 
-**Hide icons page** — earlier 1.0.x capture showing the app list; 1.1.0 adds the permission card and per-app icon counts:
+**Hide icons page** — earlier 1.0.x capture showing the app list; the current app adds the permission card and per-app icon counts:
 
 ![Hide icons page](docs/screenshots/hide.jpg)
 
-**About page (1.1.0):**
+**About page (1.1.1):**
 
 ![About page](docs/screenshots/about.jpg)
 
@@ -121,21 +132,27 @@ See [Building from source](#building-from-source) for prerequisites, outputs and
 
 ## First-run Accessibility permission
 
-MenuBar Studio 1.1.0 uses macOS Accessibility to ask each running app for its **extras menu bar** (`AXExtrasMenuBar`) — the list of menu bar items that app publishes. This is the public API used by menu bar managers such as Ice and Thaw, and it is the only public way to find out which apps own menu bar items on an arbitrary Mac.
+MenuBar Studio uses macOS Accessibility to ask each running app for its **extras menu bar** (`AXExtrasMenuBar`) — the list of menu bar items that app publishes. This is the public API used by menu bar managers such as Ice and Thaw, and it is the only public way to find out which apps own menu bar items on an arbitrary Mac.
 
 **What is read:** only each running app's `AXExtrasMenuBar` and the number of children it has. When that attribute is missing, the app checks whether the app exposes an Accessibility role at all, to tell "has no menu bar" apart from "refuses Accessibility". MenuBar Studio never reads window contents, keystrokes, screen contents or the clipboard. The permission is used read-only.
 
 **Why it is needed:** to list the apps that actually own menu bar items on this Mac, count icons per app, restart only real owners when spacing changes, and detect the cases where hiding would affect icons you wanted to keep.
 
-**How to grant it:** on first launch, both the spacing and hide pages show an amber card — `开启「辅助功能」权限，自动识别这台 Mac 上的全部菜单栏应用` — with three buttons:
+**How to grant it (macOS 27.3):** macOS 27.3 no longer shows the old "Open System Settings / Deny" alert, and the app is not added to the permission list automatically. Accessibility is granted under **System Settings → Privacy & Security → System & App Protection Override** (Simplified Chinese: **系统与 App 保护覆盖**). There is no per-app switch for this list. On first launch, both the spacing and hide pages show an amber card — `开启「辅助功能」，自动识别这台 Mac 上的全部菜单栏应用` — with a numbered guide and two buttons:
 
-- **授权辅助功能…** — shows the system prompt (`AXIsProcessTrustedWithOptions`).
-- **重新检查** — checks trust immediately.
-- **打开系统设置** — opens `System Settings → Privacy & Security → Accessibility`.
+- **打开授权设置…** — registers the Accessibility request (so the app can appear under **Recently Requested**) and opens the permission pane directly.
+- **重新检查** — checks again and shows a visible result in the card (timestamped when no grant is seen).
 
-Enable **MenuBar Studio / 菜单栏工坊** in the list. If the app is not listed, use the **+** button in System Settings to add `/Applications/MenuBar Studio.app`. On the Simplified Chinese macOS 27.3 UI, the list may appear under the label **系统与 App 保护覆盖**, described as allowing apps to "控制整台 Mac 和所有 App". After granting, no restart is needed: a 1.5 s timer notices the change, scans the inventory and refreshes both pages. If permission is later revoked, the app returns to fallback mode within about 1.5 s. The same card on the Hide page is shown in [Screenshots](#screenshots) (`docs/screenshots/hide-permission.jpg`).
+Follow the four steps on the card:
 
-**Rebuilding or replacing the app.** Builds are ad-hoc signed, so macOS identifies the app by its ad-hoc code requirement. If you rebuild from source or install a new release over the old copy, macOS may treat it as a different app and the Accessibility switch may appear off — re-enable Menu Bar Studio in System Settings after updating (remove a stale duplicate entry with the − button if needed).
+1. Press **打开授权设置…**. In 「隐私与安全性 → 系统与 App 保护覆盖」, click **+** at the lower left of the list.
+2. Choose **菜单栏工坊 / MenuBar Studio** under **最近请求 / Recently Requested**. If it is not there, choose **选择 App… / Choose App…** and pick it from **应用程序 / Applications**.
+3. In the dialog choose **覆盖系统保护 / Override System Protections** — **not** **选择 Apps / Choose Apps** (that grants only limited access). Confirm the five warnings → **允许系统与 App 保护覆盖 / Allow System & App Protection Override** → enter your Mac password → **修改设置 / Modify Settings**.
+4. Return to the MenuBar Studio window. The grant is noticed within about 1–2 s, the inventory loads automatically, and no restart is needed.
+
+While permission is missing, the card keeps a feedback line: **重新检查** reports e.g. `尚未检测到授权（HH:mm:ss 检查）…`, and returning to the app refreshes it. If you accidentally chose **选择 Apps**, remove the entry with **−** and add it again with **覆盖系统保护**. Once the grant is detected, the card disappears and the Hide page shows `已识别 N 个应用 · M 个菜单栏图标`; the About page shows `辅助功能 已授权`. If permission is later revoked, the app returns to fallback mode and the card comes back. The first-run card on the Hide page is shown in [Screenshots](#screenshots) (`docs/screenshots/hide-permission.jpg`).
+
+**Rebuilding or replacing the app.** Builds are ad-hoc signed, so macOS identifies the app by its ad-hoc code requirement. If you rebuild from source or install a new release over the old copy, macOS may treat it as a different app and the existing grant may no longer apply. If the permission card returns, remove any stale **菜单栏工坊** entry with **−** and add the new build again with **+** and **覆盖系统保护** (or re-enable it, if your macOS build shows a switch).
 
 **Without Accessibility (limited fallback mode):** the app guesses candidates with a generic heuristic — running third-party apps in `/Applications` or `~/Applications` that declare `LSUIElement` or use the accessory activation policy. There are no hard-coded app names. The guess can be incomplete and can include background apps that have no visible icon (for example Mos on the test machine). Spacing and hiding still work, but:
 
@@ -158,8 +175,9 @@ A fuller description — data model, pipeline, threading, timeouts, persistence 
 MenuBar Studio is intentionally narrow: one OS version, one architecture, two jobs. Please read these before installing.
 
 - **macOS 27 only; Apple Silicon only.** Tested on macOS 27.3 on Apple Silicon. No Intel build, no support for older macOS.
+- **Accessibility is added manually on macOS 27.3.** The old system prompt is no longer shown and the app does not appear in the permission list until you add it. Go to **System Settings → Privacy & Security → System & App Protection Override** (**系统与 App 保护覆盖**), click **+**, choose **菜单栏工坊**, and choose **覆盖系统保护 / Override System Protections** — not **选择 Apps / Choose Apps**, which grants only limited access. See [First-run Accessibility permission](#first-run-accessibility-permission).
 - **Private, undocumented API.** Hiding depends on `MenuBarClientCore.framework` and on the numeric `MBSystemItemIdentifier` IDs. Apple may change or remove them in a future macOS release. The framework is loaded at runtime; if it or the expected classes/selectors are missing, hiding reports `当前 macOS 版本不支持菜单栏可见性接口（需要 macOS 27）` instead of crashing, and spacing still works. System item IDs may also map differently in a future release.
-- **Not notarized, ad-hoc signed, not App Store eligible.** The app is signed ad-hoc for local use. First launch after download may require the Gatekeeper steps above. Because the signature is ad-hoc, replacing or rebuilding the app may require re-enabling Accessibility (see [First-run Accessibility permission](#first-run-accessibility-permission)). There is no installer package, no update checker and no auto-update.
+- **Not notarized, ad-hoc signed, not App Store eligible.** The app is signed ad-hoc for local use. First launch after download may require the Gatekeeper steps above. Because the signature is ad-hoc, replacing or rebuilding the app may require granting Accessibility again (see [First-run Accessibility permission](#first-run-accessibility-permission)). There is no installer package, no update checker and no auto-update.
 - **The UI is currently Simplified Chinese only.** Source comments are in English. There is no localization framework yet.
 - **Hiding is per app, not per icon.** All icons of an app are hidden together; the 9 built-in system items and 4 system component groups can be selected individually. The `N 项` counters count selected entries, not icons.
 - **Hiding only lasts while MenuBar Studio runs.** There is no background agent; quitting restores every icon and system behaviour. Hidden selections are re-applied when you launch the app again.
@@ -170,7 +188,7 @@ MenuBar Studio is intentionally narrow: one OS version, one architecture, two jo
 - **Spacing restarts apps.** Relaunching can briefly flicker the menu bar and re-initialise the app (for example a VPN client). Exclude an app from the chips, or turn off **自动应用**, if that matters to you.
 - **Apps outside `/Applications` need care.** With Accessibility granted, a visible app running from outside `/Applications` (including `~/Applications` and helpers in `Application Support`) pauses hiding with an explanation. Move it to `/Applications` and reopen, quit it, or explicitly mark it hidden. MenuBar Studio itself must run from `/Applications`. Hidden apps outside `/Applications` are allowed. If an app's menu bar cannot be read (Accessibility refused or timed out) and it runs outside `/Applications`, hiding pauses as well.
 - **Some apps cannot be inventoried.** Apps that refuse Accessibility are not listed as menu bar owners in the live inventory; use **添加其他应用…** to add them manually. Their icon count is unknown, and if they run outside `/Applications` they trigger a hiding blocker.
-- **Not every Mac has been tested.** The inventory and safety logic is designed for arbitrary Macs and was exercised with a simulated inventory snapshot; the live `AXExtrasMenuBar` scan itself could not be exercised end-to-end on the build machine because granting Accessibility requires the user to flip the system switch. The fallback path and all live spacing, hiding and restart behaviour were verified on macOS 27.3. See [Verification](#verification) and [docs/TESTING.md](docs/TESTING.md) for exactly what was and was not exercised. No claim is made that results are identical on every Mac.
+- **Not every Mac has been tested.** The inventory and safety logic is designed for arbitrary Macs and was exercised with a simulated inventory snapshot; the live `AXExtrasMenuBar` scan itself could not be exercised end-to-end on the build machine because granting Accessibility on macOS 27.3 requires the user's Mac password and five confirmation dialogs, and the permission remained ungranted during testing. The 1.1.1 permission UI flow (opening the right pane, recheck feedback, refresh on app activation) and the fallback path plus all live spacing, hiding and restart behaviour were verified on macOS 27.3. See [Verification](#verification) and [docs/TESTING.md](docs/TESTING.md) for exactly what was and was not exercised. No claim is made that results are identical on every Mac.
 - **No automated test suite or CI.** Verification is manual; [docs/TESTING.md](docs/TESTING.md) is the checklist and evidence record.
 
 ## Privacy
@@ -181,27 +199,29 @@ MenuBar Studio is local-only by design.
 - **No screen recording, input monitoring or Full Disk Access.** Accessibility is the only permission the app requests. It is used read-only to read other apps' `AXExtrasMenuBar` and icon counts, and to check whether an app exposes an Accessibility role. The app never reads window contents, keystrokes, screen contents or the clipboard.
 - **Everything stays on this Mac.** The menu bar inventory is never uploaded or shared. Settings live in the app's `UserDefaults` (`com.zta.MenuBarStudio`): hidden system IDs and bundle IDs, spacing exclusions, pinned apps, `autoApply`, the initial values, and the cached bundle IDs and per-app item counts. Item titles are not stored. The app also writes the two host-level spacing preferences and (via AppKit) its window frame.
 - **Releasing control.** Quitting the app invalidates the hiding assertion and releases all hidden icons. "全部显示" does the same without quitting.
-- **What it runs.** The only helper process is `/usr/bin/open` (to relaunch apps), plus `SIGTERM`/`SIGKILL` to apps it is restarting. It opens System Settings when you press the corresponding button. There is no background daemon.
+- **What it runs.** The only helper process is `/usr/bin/open` (to relaunch apps), plus `SIGTERM`/`SIGKILL` to apps it is restarting. It opens the Accessibility permission pane in System Settings when you press **打开授权设置…**. The app cannot grant itself Accessibility. There is no background daemon.
 - **Your own review.** The code is small and has no third-party dependencies; `Sources/` is the complete implementation. Security notes are in [SECURITY.md](SECURITY.md); removing local data is covered in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md#restore-defaults-and-uninstall).
 
 ## Verification
 
-Verified on one Apple Silicon Mac running macOS 27.3, with about 14 visible menu bar items (including multi-icon apps such as Stats and State), in fallback mode. Summary:
+Verified on one Apple Silicon Mac running macOS 27.3, with about 14 visible menu bar items (including multi-icon apps such as Stats and State), in fallback mode. Version 1.1.1 changes only the Accessibility permission flow; the spacing, probe, hiding and simulated-inventory evidence below was gathered on 1.1.0 builds. Summary:
+
+- **Permission flow (1.1.1, live).** UI automation and system logs confirmed that on macOS 27.3 the old prompt is suppressed (`display=forceShow` → `phase=notEntitled` → `phase=recentlyDenied via=bundle`) and the app is not added to the permission list by itself. **打开授权设置…** opens System Settings at the `系统与 App 保护覆盖` pane; **重新检查** shows a timestamped amber feedback line (`尚未检测到授权（HH:mm:ss 检查）…`); returning to the app refreshes that feedback. Actual granting — **+**, **覆盖系统保护**, five warnings, password — was not performed, so the grant transition and the live inventory remain unverified (see below).
 
 - **Spacing 0 → 16 via the real UI.** All 17 steps applied to the 3 third-party owners in about 1.1 s each, with no failures (the sweep ran on a build before the final respawn grace was added; a final-build check with 4 participating apps measured about 1.5 s). In 3024 px-wide screenshots, the left edge of the fixed `RAM` label moved monotonically left at every step, from x = 1946 px at 0 pt to 1833 px at 16 pt: every step produced a distinct real layout. 0–6 pt kept all icons visible; 7 pt and above showed `≪`. (Threshold depends on the icon count.)
 - **Negative-spacing probe.** Fixed-width image-only status items responded linearly from −20 to +32 pt (center distance 28 / 44 / 52 px at −8 / 0 / +4); variable-length text items — what real apps use — measured 92 / 92 / 100 px: negative values are clamped to 0. This is why the slider starts at 0.
 - **Synthetic `Aurora Probe.app`** (LSUIElement, `/Applications`, 3 `NSStatusItem`s; removed afterwards): fallback listed it as one app; one spacing restart changed its PID while all 3 icons stayed; hiding it together with Stats removed all 3 icons; the hidden state survived later spacing restarts.
 - **Simulated inventory (test-only build, not shipped; deleted afterwards).** A snapshot with Stats = 7, State = 2, Clash = 1, a simulated outside-Applications app with 3 icons and an optional unnameable item verified count display and summary text, exclusion of a non-owner from spacing participants, spacing applying to 3 owners, the amber `隐藏暂未生效` blocker state and its messages, and that marking the outside app hidden lets hiding proceed.
 - **Live hiding and restarts (fallback mode).** Hiding system items, combined selections, multi-icon apps and manually added apps; restore-on-quit; re-apply on relaunch; spacing reset; menu bar icon behaviour — see [docs/TESTING.md](docs/TESTING.md#5-live-hide-reveal-and-restart-behaviour).
-- **Not live-verified:** the real `AXExtrasMenuBar` enumeration against third-party apps. Accessibility was not granted on the build machine (it requires the user to flip the system switch), so the scan's aggregation and safety logic was exercised with the simulated snapshot above rather than live. The AX scan follows the public API used by Ice/Thaw and handles timeouts and refused apps; [docs/TESTING.md](docs/TESTING.md#6-accessibility-inventory-path-what-is-and-is-not-verified) lists exactly what to check once you grant permission.
+- **Not live-verified:** the actual Accessibility grant and the real `AXExtrasMenuBar` enumeration against third-party apps. Granting on macOS 27.3 requires the user's Mac password and confirming five warnings; we did not change permissions, and the permission remained ungranted on the build machine. The simulated snapshot above exercised the aggregation and safety logic; the scan itself was not run against real apps. The AX scan follows the public API used by Ice/Thaw and handles timeouts and refused apps; [docs/TESTING.md](docs/TESTING.md#6-accessibility-inventory-path-what-is-and-is-not-verified) lists exactly what to check once you grant permission.
 
-Full evidence, tables, the mock approach, a repeatable manual checklist and cleanup commands are in **[docs/TESTING.md](docs/TESTING.md)**. The test machine was restored to 0 / 0 spacing, all icons visible, and the probe and mock builds were removed.
+Full evidence, tables, the mock approach, a repeatable manual checklist and cleanup commands are in **[docs/TESTING.md](docs/TESTING.md)**. The test machine was left at 0 / 0 spacing with all icons visible and Accessibility ungranted; the probe and mock builds were removed.
 
 ## Troubleshooting
 
 Common problems and fixes are in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Highlights:
 
-- **Apps not appearing / permission card still visible** → grant Accessibility using the card's buttons; on macOS 27.3 the list may be under `系统与 App 保护覆盖`. If an app is missing or refuses Accessibility, add it with **添加其他应用…**.
+- **Apps not appearing / permission card still visible** → on macOS 27.3 press **打开授权设置…**, click **+** in **系统与 App 保护覆盖 / System & App Protection Override**, choose **菜单栏工坊** (under Recently Requested, or **选择 App…**), then choose **覆盖系统保护 / Override System Protections** — not **选择 Apps** — confirm the five warnings, allow the override and enter your Mac password. Press **重新检查** for a fresh, visible result. If an app is missing or refuses Accessibility, add it with **添加其他应用…**.
 - **`隐藏暂未生效 · N 项待处理`** → read the reason under the banner. Usually an app is running from outside `/Applications`; move it to `/Applications` and reopen, quit it, or mark it hidden. The app retries automatically once the state changes.
 - **`≪` appears** → lower the spacing or hide a few icons.
 - **Spacing seems to do nothing** → system icons do not change; Weather and the input menu are not restarted; check that the apps are not excluded, that auto-apply is on (or click **立即应用**), and that they run from `/Applications` in fallback mode.
@@ -241,7 +261,7 @@ MenuBarStudio/
 │   │   ├── AppModel.swift                 # @MainActor state: spacing, hiding, inventory, persistence
 │   │   └── SystemItem.swift               # 9 system item IDs + 4 system component groups
 │   ├── Services/
-│   │   ├── AccessibilityPermission.swift  # AX trust check / prompt / Settings URL
+│   │   ├── AccessibilityPermission.swift  # AX trust check, grant request, permission pane URL
 │   │   ├── HostPreferences.swift          # CFPreferences access to the two host spacing keys
 │   │   ├── MenuBarAppDetector.swift       # candidates from the inventory; fallback heuristic
 │   │   ├── MenuBarInventory.swift         # parallel AXExtrasMenuBar scan + safety metadata

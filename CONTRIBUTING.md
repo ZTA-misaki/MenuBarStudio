@@ -29,7 +29,7 @@ open "dist/MenuBar Studio.app"
 
 **For testing hiding, install the app into `/Applications`.** macOS 27 hides apps running from elsewhere while hiding is active, and MenuBar Studio pauses hiding when it detects that it is not in `/Applications`. Running `dist/MenuBar Studio.app` directly is fine for spacing and UI work, but you will hit the own-app blocker as soon as you try to hide something.
 
-**Re-grant Accessibility after rebuilding.** Builds are ad-hoc signed, so macOS may treat a rebuilt binary as a new app; if the Accessibility switch is off after a rebuild, remove the stale entry and re-enable Menu Bar Studio in System Settings.
+**Re-add Accessibility after rebuilding.** Builds are ad-hoc signed, so macOS may treat a rebuilt binary as a new app and the existing grant may no longer apply. If the permission card returns after a rebuild, remove any stale entry with the **−** button and add the new build again under **系统与 App 保护覆盖** with **+ → 覆盖系统保护** (on macOS 27.3 there is no per-app switch for this list).
 
 **No CI, no automated tests.** There is no CI workflow and no unit-test target. You are responsible for running the relevant manual checks and saying what you ran. Do not commit `dist/`, `.build/` or zip artifacts.
 
@@ -51,7 +51,7 @@ open "dist/MenuBar Studio.app"
 | `Sources/Services/SpacingService.swift` | Host preference write, parallel relaunch with grace and settle |
 | `Sources/Services/HostPreferences.swift` | `CFPreferences` access to `NSStatusItemSpacing` / `NSStatusItemSelectionPadding` |
 | `Sources/Services/VisibilityService.swift` + `VisibilityShim.h/.m` | Hiding assertion lifecycle and the private-framework bridge |
-| `Sources/Services/AccessibilityPermission.swift`, `Shell.swift` | AX trust/prompt/Settings URL; timed `/usr/bin/open` helper |
+| `Sources/Services/AccessibilityPermission.swift`, `Shell.swift` | AX trust, grant request and permission-pane URL; timed `/usr/bin/open` helper |
 | `Sources/Views/*.swift` | SwiftUI pages and shared components |
 | `Sources/AppDelegate.swift` | Window, status item, menus, lifecycle |
 | `Resources/`, `Scripts/`, `tools/`, `docs/` | Bundle metadata and icons, build/install scripts, icon generator, documentation and screenshots |
@@ -96,14 +96,14 @@ For an explanation of how the pieces fit together (inventory pipeline, allow-lis
 There is no automated suite or CI. Before opening a PR, run the checks relevant to your change and describe them. [docs/TESTING.md](docs/TESTING.md) has the full evidence record and a repeatable checklist; the short version:
 
 - **Build and launch** from `/Applications` (use `./Scripts/install.sh`).
-- **Both permission states.** Test with Accessibility granted *and* revoked. Revoking at runtime should return to fallback within ~2 s; re-granting should load the inventory without a restart.
+- **Both permission states.** Test with Accessibility granted *and* not granted. On macOS 27.3, granting means adding the app under **系统与 App 保护覆盖** (System & App Protection Override) with **+ → 覆盖系统保护** (not 选择 Apps) — five warnings, allow, Mac password, 修改设置; revoking means removing the entry with **−**. Both should take effect within ~2 s without a restart. If you cannot perform the actual grant on your test machine, say so and at least check the card: **重新检查** must show a timestamped feedback line, **打开授权设置…** must open the correct pane, and returning to the app must refresh the feedback.
 - **Spacing:** change 0 / 6 / 16 pt through the UI; confirm the preference is written and the menu bar layout changes; check exclusion chips, auto-apply off + `立即应用`, `恢复初始值`, and the failure message when an app cannot be restarted.
 - **Hiding:** system items, a multi-icon app, combined selections, `全部显示`, quit/relaunch re-apply. With Accessibility granted: an app running outside `/Applications` should pause hiding and list the reason; marking that app hidden should let hiding proceed; an unnameable item should pause hiding with its message; clearing the cause should retry.
-- **Fresh-install path:** no stored settings, no Accessibility — the permission card should appear on both pages and the fallback list should be usable. If you can, also test a fresh Accessibility grant.
+- **Fresh-install path:** no stored settings, no Accessibility — the permission card should appear on both pages with the macOS 27.3 steps, both buttons should give visible feedback, and the fallback list should be usable. If you can, also perform a fresh grant via **+ → 覆盖系统保护** and confirm the inventory loads without a restart.
 - **No regressions** in the menu bar icon (left-click toggle, right-click menu), persistence, and the About page status.
 - **Leave the machine as you found it:** return spacing to 0 / 0, reveal all icons, quit the app, and remove any test probe. Cleanup commands are in [docs/TESTING.md](docs/TESTING.md#9-cleanup-and-reset).
 
-If you cannot test a path (for example, you cannot grant Accessibility on your test machine), say so explicitly in the PR. "Implemented and logic-reviewed, not live-tested" is acceptable when stated; claiming live verification you did not do is not. For Accessibility-inventory work, please add or update the checklist in `docs/TESTING.md` and describe what a maintainer should verify live.
+If you cannot test a path (for example, you cannot grant Accessibility on your test machine — on macOS 27.3 that requires the Mac password and five confirmation dialogs), say so explicitly in the PR. "Implemented and logic-reviewed, not live-tested" is acceptable when stated; claiming live verification you did not do is not. For Accessibility-inventory work, please add or update the checklist in `docs/TESTING.md` and describe what a maintainer should verify live.
 
 ## Bug reports
 

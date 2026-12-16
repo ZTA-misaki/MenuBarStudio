@@ -28,26 +28,52 @@ defaults read com.zta.MenuBarStudio
 pgrep -lf MenuBarStudio
 ```
 
-If the Accessibility switch is on but the app still says `辅助功能未授权`, make sure the copy you granted is the copy that is running (for example `/Applications/MenuBar Studio.app`, not also a copy in `Downloads`). See [Accessibility permission](#accessibility-permission-the-app-does-not-detect-icon-owners).
+If you have added MenuBar Studio to the permission list but the app still says `辅助功能未授权`, make sure the entry you added belongs to the copy that is running (for example `/Applications/MenuBar Studio.app`, not a second copy in `Downloads`), and that you chose **覆盖系统保护** rather than **选择 Apps**. See [Accessibility permission](#accessibility-permission-the-app-does-not-detect-icon-owners).
 
 ## Accessibility permission: the app does not detect icon owners
 
-**Symptoms:** the amber card `开启「辅助功能」权限，自动识别这台 Mac 上的全部菜单栏应用` stays on the spacing/hide pages; the hide page never shows `已识别 N 个应用 · M 个菜单栏图标`; apps with several icons show no count; outside-Applications apps do not trigger a blocker.
+**Symptoms:** the amber permission card stays on the spacing/hide pages; the hide page never shows `已识别 N 个应用 · M 个菜单栏图标`; apps with several icons show no count; outside-Applications apps do not trigger a blocker.
 
-**What to do**
+On macOS 27.3 the old "Open System Settings / Deny" prompt is no longer shown (`AXIsProcessTrustedWithOptions(prompt: true)` is suppressed), and the app is not added to the permission list automatically. The 1.1.0 card told users to turn on a per-app switch that does not exist for this list, so its buttons appeared dead. Version 1.1.1 shows the manual flow and gives visible feedback.
 
-1. Press **打开系统设置** on the card (or go to **System Settings → Privacy & Security → Accessibility / 系统设置 → 隐私与安全性 → 辅助功能**).
-2. Enable **MenuBar Studio** (shown as **菜单栏工坊**).
-   - If the app is not in the list, press the **+** button and add `/Applications/MenuBar Studio.app`, or press **授权辅助功能…** on the card to make macOS prompt for it.
-   - On the Simplified Chinese **macOS 27.3** UI the relevant list may be labelled **系统与 App 保护覆盖**, described as allowing apps to "控制整台 Mac 和所有 App". That is where Accessibility-style control is granted on that build.
-3. Return to MenuBar Studio. It checks trust every 1.5 s, so the card should disappear and the inventory should load within about 2 s — **no restart needed**. You can also press **重新检查**.
-4. If it still does not change: quit MenuBar Studio and reopen it. If needed, turn the switch off and on again, or remove the old entry with the **−** button and re-add the app.
+**What to do on macOS 27.3**
+
+There is no per-app switch for this list. You add MenuBar Studio yourself under **System Settings → Privacy & Security → System & App Protection Override** (Simplified Chinese: **系统与 App 保护覆盖**) and choose **Override System Protections**:
+
+1. Press **打开授权设置…** on the card. It registers the Accessibility request (so the app can appear under **最近请求 / Recently Requested**) and opens the permission pane directly. You can also open System Settings → Privacy & Security → System & App Protection Override manually.
+2. Click **+** at the lower left of the app list.
+3. Choose **菜单栏工坊 / MenuBar Studio** under **最近请求 / Recently Requested**. If it is not there, choose **选择 App… / Choose App…**, open **应用程序 / Applications**, and choose **菜单栏工坊**.
+4. In the dialog choose **覆盖系统保护 / Override System Protections**. **Do not choose 选择 Apps / Choose Apps** — that grants only limited access. Confirm the **five warnings**, then **允许系统与 App 保护覆盖 / Allow System & App Protection Override**, enter your Mac password, and click **修改设置 / Modify Settings**.
+5. Return to MenuBar Studio. It notices the grant within about 1–2 s (the 1.5 s timer plus a check when the app becomes active), the card disappears and the inventory loads — **no restart needed**. If it does not, press **重新检查** to get a timestamped result.
+
+**What the card's buttons and feedback mean**
+
+- **打开授权设置…** — registers the request and opens the pane. The card confirms it with `已打开「系统与 App 保护覆盖」页面。请按上方步骤点「+」添加「菜单栏工坊」，并选择「覆盖系统保护 / Override System Protections」。完成后回到本窗口，约 1–2 秒自动识别。`
+- **重新检查** — always shows a visible answer (with a check time when no grant is seen). When the system still does not report the app as trusted, the card shows: `尚未检测到授权（HH:mm:ss 检查）。请在「隐私与安全性 → 系统与 App 保护覆盖」中点「+」添加「菜单栏工坊」，并在弹窗中选择「覆盖系统保护」；若误点了「选择 Apps」，请用「−」移除后重新添加。完成后会自动识别，也可再点「重新检查」。`
+- Returning to the app refreshes that timestamp (the app observes `NSApplication.didBecomeActiveNotification`), so it is clear the button worked even though nothing was granted yet.
+- Once permission is detected, the feedback reads `已检测到授权，正在读取这台 Mac 的菜单栏清单…` and the inventory loads; the card then disappears. If permission is later revoked, the card returns with `授权已失效；已回到推测模式。需要重新授权时请点「打开授权设置…」。`
+- The line stays visible in the card until the grant is detected. It is informational; the rest of the window remains usable.
+
+**If it still does not work**
+
+- **Wrong choice in the dialog:** if you chose **选择 Apps** instead of **覆盖系统保护**, remove the MenuBar Studio entry with the **−** button and add it again, choosing **覆盖系统保护**. Limited access is not enough.
+- **App not in Recently Requested:** use **选择 App…** and pick `/Applications/MenuBar Studio.app` from Applications. Make sure the app you are granting is the copy that is running (not a second copy in `Downloads` or `dist/`).
+- **Five warnings / password:** the five confirmation dialogs and the Mac password are required by macOS for an override; the app never sees your password. If the password prompt was dismissed or authentication failed, start the **+** flow again.
+- **Still not detected after returning:** press **重新检查**, or quit and reopen MenuBar Studio. If you have just rebuilt or replaced the app, macOS may treat it as a new binary — remove the old entry with **−** and add the new build again (see below).
+- **You are still on 1.1.0:** its card had a `授权辅助功能…` button that relied on the old prompt and a `重新检查` that could be silent. Update to 1.1.1 for the direct-settings button, the numbered steps and the timestamped feedback.
+- **Legacy reset command (optional):**
+
+  ```bash
+  tccutil reset Accessibility com.zta.MenuBarStudio
+  ```
+
+  This clears a stale Accessibility grant for the bundle. During the macOS 27.3 diagnosis it did **not** make the old prompt reappear and it does not add the app to the list; after running it, use the **+ → 覆盖系统保护** flow above.
 
 **Other things that matter**
 
 - The app requests **only** Accessibility. It does not need Screen Recording, Input Monitoring, Full Disk Access or Automation; granting those will not help.
-- **After updating or rebuilding:** builds are ad-hoc signed. If you rebuild from source or install a new release over the old copy, macOS may treat the new binary as a different app and the Accessibility switch may appear off. Remove the old entry with the **−** button if there are duplicates, then re-enable Menu Bar Studio. Expect to re-grant after updates built from source.
-- If permission was refused earlier, macOS may not show the prompt again. Use **打开系统设置** and enable it manually.
+- **After updating or rebuilding:** builds are ad-hoc signed. If you rebuild from source or install a new release over the old copy, macOS may treat the new binary as a different app and the grant may no longer apply. Remove any stale entry with the **−** button, then add the new build again with **+** and **覆盖系统保护** (or re-enable it, if your macOS build shows a switch). Expect to re-grant after updates built from source.
+- The old "Open System Settings / Deny" prompt is not shown on macOS 27.3; do not wait for it. Use the card's **打开授权设置…** button and the **+** flow.
 - Granting the permission is optional. Without it the app runs in a limited fallback mode; see [The app list is empty or incomplete](#the-app-list-is-empty-or-incomplete).
 
 ## The app list is empty or incomplete
@@ -58,7 +84,7 @@ The app can only guess: running third-party apps located in `/Applications` or `
 
 - Make sure the app you are looking for is **running** and starts with a menu bar icon. Candidates refresh on launch/terminate events, when you open the picker, and when permission changes.
 - If the app is running but missing from the list, grant Accessibility, or add it manually: **添加其他应用…** → search → **添加并隐藏**. The picker lists running third-party apps (it excludes Apple's own apps and Finder).
-- Apps in `~/Applications` or `Application Support` are not in the fallback heuristic; they are the very reason v1.1.0 uses the inventory. Grant Accessibility for those.
+- Apps in `~/Applications` or `Application Support` are not in the fallback heuristic; they are the very reason the inventory was added in v1.1.0. Grant Accessibility for those.
 - If the app is listed but has no visible icon in the menu bar, it may simply have no status item. You can exclude it from spacing restarts with its chip.
 
 ### In trusted mode (Accessibility granted)
@@ -181,7 +207,7 @@ defaults -currentHost delete -globalDomain NSStatusItemSelectionPadding
 
 - Running menu bar apps only adopt the spacing change when they are relaunched; **sign out and back in** to be sure everything is back to system defaults.
 - `NSStatusItemSpacing` and `NSStatusItemSelectionPadding` are shared per-host preferences. Other menu bar tools on your Mac may write the same keys; deleting them resets the value for everyone (they fall back to the system default).
-- Apart from the app bundle, the system's Accessibility (TCC) entry and macOS's own window-frame preference, the only data MenuBar Studio stores is in the preferences listed above. If you want to remove the Accessibility grant as well, turn it off (or remove the entry) in **System Settings → Privacy & Security → Accessibility**.
+- Apart from the app bundle, the system's Accessibility (TCC) entry and macOS's own window-frame preference, the only data MenuBar Studio stores is in the preferences listed above. If you want to remove the Accessibility grant as well, remove the **菜单栏工坊** entry with the **−** button in **System Settings → Privacy & Security → System & App Protection Override** (**系统与 App 保护覆盖**); on macOS 27.3 there is no per-app switch for this list.
 
 To **uninstall** after resetting:
 

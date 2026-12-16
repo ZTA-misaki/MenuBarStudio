@@ -22,6 +22,8 @@ body:
           required: true
         - label: I have read docs/TROUBLESHOOTING.md and searched existing issues for this problem.
           required: true
+        - label: "If Accessibility is not granted, I have tried the macOS 27.3 flow: System Settings → 系统与 App 保护覆盖 → + → 覆盖系统保护 (not 选择 Apps) → warnings → password."
+          required: false
         - label: I have removed personal information from screenshots and diagnostic output.
           required: true
 
@@ -30,7 +32,7 @@ body:
     attributes:
       label: MenuBar Studio version and build
       description: Shown on the About page, or run the PlistBuddy command in docs/TROUBLESHOOTING.md.
-      placeholder: "1.1.0 (build 3)"
+      placeholder: "1.1.1 (build 4)"
     validations:
       required: true
 
@@ -56,10 +58,11 @@ body:
     id: accessibility
     attributes:
       label: Accessibility permission state
-      description: This changes which discovery and safety logic runs.
+      description: "This changes which discovery and safety logic runs. On macOS 27.3 the app is added manually under 系统与 App 保护覆盖 (System & App Protection Override) with + and 覆盖系统保护 — not 选择 Apps. If you have only chosen 选择 Apps, please say so in the description."
       options:
         - Granted (full inventory mode)
         - Not granted (fallback mode)
+        - Added with 选择 Apps / limited access only
         - Not sure
     validations:
       required: true

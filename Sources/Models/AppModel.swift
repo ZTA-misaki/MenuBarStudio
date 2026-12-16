@@ -48,6 +48,11 @@ final class AppModel: ObservableObject {
     /// Latest live inventory. `nil` until the first scan completes or while
     /// Accessibility is not granted.
     @Published private(set) var inventory: MenuBarInventorySnapshot?
+    /// Visible result of the card's buttons. "重新检查" used to return early
+    /// without changing anything when the trust state was unchanged, which
+    /// made it look like a dead button.
+    @Published private(set) var accessibilityFeedback: String = ""
+    @Published private(set) var lastAccessibilityCheck: Date?
 
     let visibilityAvailable: Bool
     private let visibility: VisibilityService
@@ -58,6 +63,7 @@ final class AppModel: ObservableObject {
     private var applyInFlight = false
     private var launchObserver: NSObjectProtocol?
     private var terminateObserver: NSObjectProtocol?
+    private var activationObserver: NSObjectProtocol?
     private var started = false
     private var knownItemCounts: [String: Int] = [:]
     /// Bundles observed as menu bar owners (or as fallback candidates). Kept
@@ -70,6 +76,13 @@ final class AppModel: ObservableObject {
     private var lastVisibilityBlockers: [String] = []
 
     private let ownBundleID = Bundle.main.bundleIdentifier ?? "com.zta.MenuBarStudio"
+
+    private static let feedbackTimeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.dateFormat = "HH:mm:ss"
+        return formatter
+    }()
 
     init() {
         visibility = VisibilityService()
@@ -265,6 +278,15 @@ final class AppModel: ObservableObject {
         ) { [weak self] _ in
             self?.workspaceChanged()
         }
+        activationObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.handleAppBecameActive()
+            }
+        }
 
         if isHidingActive {
             scheduleVisibilityApply(delay: 650_000_000)
@@ -286,6 +308,9 @@ final class AppModel: ObservableObject {
         }
         if let terminateObserver = terminateObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(terminateObserver)
+        }
+        if let activationObserver = activationObserver {
+            NotificationCenter.default.removeObserver(activationObserver)
         }
         persistAll()
         visibility.invalidate()
@@ -334,32 +359,88 @@ final class AppModel: ObservableObject {
 
     // MARK: Accessibility & live inventory
 
-    func requestAccessibility() {
-        AccessibilityPermission.requestPrompt()
-        checkAccessibilityStatus()
+    /// Primary card action. macOS 27.3 no longer shows the old system prompt
+    /// and does not add the app to the permission list by itself, so opening
+    /// the right pane (plus registering the request so the app can appear
+    /// under “Recently Requested”) is what actually lets the user grant it.
+    /// A visible note confirms that the click did something.
+    func beginAccessibilityGrantFlow() {
+        AccessibilityPermission.beginGrantFlow()
+        lastAccessibilityCheck = Date()
+        accessibilityFeedback = "已打开「系统与 App 保护覆盖」页面。请按上方步骤点「+」添加「菜单栏工坊」，并选择「覆盖系统保护 / Override System Protections」。完成后回到本窗口，约 1–2 秒自动识别。"
     }
 
     func openAccessibilitySettings() {
         AccessibilityPermission.openSettings()
     }
 
-    /// Called by the permission timer. Grants take effect without restarting
-    /// the app: trust flips, the inventory scans, candidates refresh.
+    /// The "Re-check" button must never look dead: it always updates a visible
+    /// note with the result and the time of the check, and refreshes the
+    /// inventory when access was granted.
+    func recheckAccessibility() {
+        let trusted = AccessibilityPermission.isTrusted
+        lastAccessibilityCheck = Date()
+        if trusted {
+            if !accessibilityTrusted {
+                accessibilityTrusted = true
+                accessibilityFeedback = "已检测到授权，正在读取这台 Mac 的菜单栏清单…"
+                refreshInventory()
+                if isHidingActive { scheduleVisibilityApply() }
+            } else {
+                accessibilityFeedback = "已授权（\(Self.feedbackTimeFormatter.string(from: Date())) 检查）。"
+                refreshInventory()
+            }
+        } else {
+            if accessibilityTrusted {
+                accessibilityTrusted = false
+                resetInventoryForUntrusted()
+            }
+            accessibilityFeedback = notTrustedFeedback()
+        }
+    }
+
+    /// Called by the permission timer and when the app becomes active again.
+    /// Grants take effect without restarting the app: trust flips, the
+    /// inventory scans, candidates refresh.
     func checkAccessibilityStatus() {
         let trusted = AccessibilityPermission.isTrusted
         guard trusted != accessibilityTrusted else { return }
         accessibilityTrusted = trusted
         if trusted {
+            accessibilityFeedback = "已检测到授权，正在读取这台 Mac 的菜单栏清单…"
             refreshInventory()
-        } else {
-            inventoryGeneration += 1
-            pendingInventoryTask?.cancel()
-            pendingInventoryTask = nil
-            inventoryScanning = false
-            inventory = nil
-            refreshCandidates()
             if isHidingActive { scheduleVisibilityApply() }
+        } else {
+            accessibilityFeedback = "授权已失效；已回到推测模式。需要重新授权时请点「打开授权设置…」。"
+            resetInventoryForUntrusted()
         }
+    }
+
+    private func resetInventoryForUntrusted() {
+        inventoryGeneration += 1
+        pendingInventoryTask?.cancel()
+        pendingInventoryTask = nil
+        inventoryScanning = false
+        inventory = nil
+        refreshCandidates()
+        if isHidingActive { scheduleVisibilityApply() }
+    }
+
+    private func handleAppBecameActive() {
+        let wasTrusted = accessibilityTrusted
+        checkAccessibilityStatus()
+        if accessibilityTrusted {
+            if !wasTrusted { return }
+            if inventory == nil && !inventoryScanning { refreshInventory() }
+        } else if lastAccessibilityCheck != nil {
+            // The user came back from System Settings; show a fresh result.
+            lastAccessibilityCheck = Date()
+            accessibilityFeedback = notTrustedFeedback()
+        }
+    }
+
+    private func notTrustedFeedback() -> String {
+        "尚未检测到授权（\(Self.feedbackTimeFormatter.string(from: Date())) 检查）。请在「隐私与安全性 → 系统与 App 保护覆盖」中点「+」添加「菜单栏工坊」，并在弹窗中选择「覆盖系统保护」；若误点了「选择 Apps」，请用「−」移除后重新添加。完成后会自动识别，也可再点「重新检查」。"
     }
 
     private func scheduleInventoryRefresh(delay: UInt64 = 450_000_000) {
