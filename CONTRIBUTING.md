@@ -18,6 +18,7 @@ By contributing, you agree that your contributions are licensed under the projec
 - macOS 27 on Apple Silicon (tested on macOS 27.3).
 - Xcode Command Line Tools: `xcode-select --install`. The build was tested with Swift 6.4.4 and Apple clang 21. No full Xcode installation or Xcode project is used.
 - Nothing else for the app itself: there are no third-party dependencies and no package manager.
+- Optional: Python 3 (standard library only) for `Scripts/check_localization.py`.
 - Optional, only for regenerating the icon: Python 3.9+, `numpy` (≥ 1.24), `Pillow` (≥ 10), and `iconutil` from the Command Line Tools. See [tools/README.md](tools/README.md).
 
 ```bash
@@ -35,26 +36,31 @@ open "dist/MenuBar Studio.app"
 
 ### Build details
 
-- `Scripts/build.sh` compiles `Sources/Services/VisibilityShim.m` with `clang -fobjc-arc -O2`, compiles all `Sources/**/*.swift` in sorted order with `swiftc -swift-version 5 -O -target arm64-apple-macos27.0 -import-objc-header Sources/Services/VisibilityShim.h`, links the object, copies `Resources/Info.plist` and icon files into the bundle, and ad-hoc signs it. It does not notarize.
+- `Scripts/build.sh` compiles `Sources/Services/VisibilityShim.m` with `clang -fobjc-arc -O2`, compiles all `Sources/**/*.swift` in sorted order with `swiftc -swift-version 5 -O -target arm64-apple-macos27.0 -import-objc-header Sources/Services/VisibilityShim.h`, links the object, copies `Resources/Info.plist`, icon files and `Resources/Localization/` (to `Contents/Resources/Localization`) into the bundle, and ad-hoc signs it. It does not notarize.
 - New `.swift` files under `Sources/` are picked up automatically. New resources are not: add explicit copy steps to `Scripts/build.sh` if you add one.
 - The SDK's `@State` is a Swift macro whose plugin is not shipped with the Command Line Tools. Views therefore store the underlying wrapper explicitly (`private var _foo = State<Bool>(wrappedValue: false)`) and expose a computed property. Do not introduce `@State`; it will not compile in the supported toolchain.
 - Regenerate the icon with `python3 tools/generate_icon.py --proof` (writes `Resources/Icon/*` and `tools/icon-proof.png`), then run `./Scripts/build.sh` again.
+- Validate translations with `python3 Scripts/check_localization.py` (all five `Resources/Localization/*.json` tables; exits non-zero on a key/placeholder problem).
 
 ## Code layout
 
 | Path | What lives there |
 | --- | --- |
-| `Sources/Models/AppModel.swift` | `@MainActor` app state: spacing sliders and phases, hidden sets, Accessibility state, inventory, candidates, blockers, persistence |
+| `Sources/Models/AppModel.swift` | `@MainActor` app state: language, spacing sliders and phases, hidden sets, Accessibility state, inventory, candidates, blockers, persistence |
+| `Sources/Localization/Localization.swift` | `AppLanguage`, `L10n` JSON tables/fallback, `t`/`f`, `String.localized`, `appLanguageDidChange` |
 | `Sources/Models/SystemItem.swift` | The 9 numeric system items and 4 system component groups (the only intentionally hard-coded app/ID data) |
 | `Sources/Services/MenuBarInventory.swift` | Parallel `AXExtrasMenuBar` scan, owner/unreadable/unnameable classification, outside-Applications check |
 | `Sources/Services/MenuBarAppDetector.swift` | Candidate lists from the inventory, fallback heuristic, picker list |
 | `Sources/Services/SpacingService.swift` | Host preference write, parallel relaunch with grace and settle |
 | `Sources/Services/HostPreferences.swift` | `CFPreferences` access to `NSStatusItemSpacing` / `NSStatusItemSelectionPadding` |
 | `Sources/Services/VisibilityService.swift` + `VisibilityShim.h/.m` | Hiding assertion lifecycle and the private-framework bridge |
-| `Sources/Services/AccessibilityPermission.swift`, `Shell.swift` | AX trust, grant request and permission-pane URL; timed `/usr/bin/open` helper |
+| `Sources/Services/AccessibilityPermission.swift`, `Shell.swift` | AX trust and permission-pane URL (opens the pane directly; no prompt API); timed `/usr/bin/open` helper |
 | `Sources/Views/*.swift` | SwiftUI pages and shared components |
+| `Sources/Views/LanguageSwitcher.swift` | The top-right five-language segmented switcher — the only language setting |
 | `Sources/AppDelegate.swift` | Window, status item, menus, lifecycle |
-| `Resources/`, `Scripts/`, `tools/`, `docs/` | Bundle metadata and icons, build/install scripts, icon generator, documentation and screenshots |
+| `Resources/Localization/*.json` | Translation tables: `zh-Hans`, `en`, `ja`, `ko`, `ru` (210 keys each, keyed by the original Chinese UI string) |
+| `Scripts/check_localization.py` | Validates key parity, placeholders, empty values, stray `%`, Han-outside-`「…」` for en/ko/ru |
+| `Resources/`, `Scripts/`, `tools/`, `docs/` | Bundle metadata, icons and translations; build/install/validation scripts; icon generator; documentation and screenshots |
 
 For an explanation of how the pieces fit together (inventory pipeline, allow-list, blockers, threading, timeouts, persistence keys), see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -64,7 +70,7 @@ For an explanation of how the pieces fit together (inventory pipeline, allow-lis
 
 - Swift 5 language mode (`-swift-version 5`), four-space indentation, LF line endings, UTF-8. ObjC and shell files follow the surrounding style. The repository has an `.editorconfig`.
 - No third-party dependencies, no networking, no telemetry, no update check. If you believe a new dependency is unavoidable, open an issue first and explain why the standard frameworks are not enough.
-- Source code comments are in English. UI strings are **Simplified Chinese** today; keep new user-facing strings in Simplified Chinese and match the existing tone (short, direct, actionable). Do not introduce an ad-hoc localization layer as part of an unrelated change.
+- Source code comments are in English. UI source strings are keyed by their **Simplified Chinese** text and translated through the existing `L10n` tables; keep the Chinese source tone short, direct and actionable, and add all five translations (see [Translations and localization](#translations-and-localization)). Do not introduce a second localisation mechanism.
 - Keep comments about *why* (constraints, platform quirks, safety), not line-by-line narration. Avoid TODOs without an issue reference.
 - Do not commit generated artefacts (`dist/`, `.build/`, zips) or personal paths.
 
@@ -86,20 +92,34 @@ For an explanation of how the pieces fit together (inventory pipeline, allow-lis
 
 **Persistence and UI**
 
-- New `UserDefaults` keys belong in `persistAll()` where applicable, must be listed in the persistence table in `docs/ARCHITECTURE.md`, and must be cleared by the reset instructions in `docs/TROUBLESHOOTING.md` (which delete the whole domain, so keys on `UserDefaults.standard` are covered automatically). Do not persist inventory snapshots, menu bar item titles or accessibility content.
+- New `UserDefaults` keys belong in `persistAll()` where applicable, must be listed in the persistence table in `docs/ARCHITECTURE.md`, and must be cleared by the reset instructions in `docs/TROUBLESHOOTING.md` (which delete the whole domain, so keys on `UserDefaults.standard` are covered automatically). The interface language is stored as `appLanguage` by `setLanguage`; it is local-only and is not sent anywhere. Do not persist inventory snapshots, menu bar item titles or accessibility content.
 - Reuse `Theme`, `Components` and existing accessibility identifiers; add an identifier for new interactive controls. Give new controls a clear accessibility label/value where the default is not descriptive.
-- Keep the window usable at its minimum size (940×660 content; 960×700 window) and do not break the two-page layout or the Simplified Chinese copy.
+- Keep the window usable at its minimum size (940×660 content; 960×700 window) and do not break the page layout or the localised copy (long Japanese/Russian strings; sidebar/brand labels use `lineLimit(1)` + `minimumScaleFactor`).
 - Do not change the bundle identifier (`com.zta.MenuBarStudio`) or the product name (`MenuBar Studio`); the display name is `菜单栏工坊`.
+
+## Translations and localization
+
+The app ships five interface languages: Simplified Chinese (`zh-Hans`), English (`en`), Japanese (`ja`), Korean (`ko`) and Russian (`ru`). Use the existing runtime localisation; do not add a second mechanism (no `.strings`/`NSLocalizedString`).
+
+- **Keys are the original Simplified Chinese UI strings.** `Resources/Localization/zh-Hans.json` maps each key to its Chinese text; `en.json`, `ja.json`, `ko.json`, `ru.json` hold translations keyed by the same strings (210 keys each at 1.2.0). Some keys are unused after the old language page was removed; keep or remove them from all five tables together.
+- **In code:** use `"…".localized` for literal UI strings, `model.t("…")` / `L10n.t("…")` without format arguments, and `model.tf("… %1$d …", n)` / `L10n.f` for format strings. Do not interpolate values into a key before lookup; use positional specifiers (`%1$d`, `%2$@`, …) so translations can reorder them. Do not hard-code user-visible strings outside the tables.
+- **Dynamic state is derived from the current language.** Do not store a formatted/localised string in state (status notes, feedback, blocker lists). Model the state structurally (see `SpacingApplyNote`, `SpacingPhase.failed(Int)`, `AccessibilityFeedback`) and compute text from `AppModel.language` / `L10n.current`, so switching language re-renders state produced earlier.
+- **Add every new UI string to all five tables** (key in `zh-Hans` + four translations) and run `python3 Scripts/check_localization.py`: key parity with `zh-Hans`, printf placeholder parity, non-empty values, no stray `%`, and no Han characters outside `「…」` for en/ko/ru (kanji is allowed in Japanese). `Scripts/build.sh` copies `Resources/Localization/` into the app bundle.
+- **Native names are never translated:** `简体中文`, `English`, `日本語`, `한국어`, `Русский` (`AppLanguage.nativeName`). The app name is a normal translated key (Japanese `メニューバー工房`, Korean `메뉴바 스튜디오`, English/Russian `MenuBar Studio`); the subtitle line stays `MenuBar Studio`.
+- **macOS 27.3 system labels.** In the permission guide, write the macOS settings label in the target language first and put the original Chinese label in parentheses inside `「…」` for Chinese macOS (for example `Privacy & Security → System & App Protection Override` (Chinese UI: `「隐私与安全性 → 系统与 App 保护覆盖」`), `Override System Protections` (「覆盖系统保护」)). This is the only place Han characters are allowed in en/ko/ru. The About → Permissions paragraph uses target-language system names only, with no Chinese in non-Chinese languages. App-owned labels (buttons, card text, feedback) are translated normally; technical identifiers (`AXExtrasMenuBar`, `NSStatusItemSpacing`, bundle IDs) are not.
+- **The top-right switcher is the only language control.** Do not add a language entry to the sidebar, a separate language page, or a language item to the app menu or status-bar menu; `管理` lists spacing and hiding only. Keep `LanguageSwitcher` pinned above every page and always visible. Switching must apply immediately without restart (`.id(model.language)` rebuilds the page content; `AppDelegate` rebuilds menus, window title and tooltip on `appLanguageDidChange`) and persist to `appLanguage`.
+- **Check:** run `python3 Scripts/check_localization.py`, switch through the affected languages, confirm dynamic feedback re-renders after switching, and look at long Japanese/Russian strings in the narrow sidebar/top bar. The script checks consistency, not translation quality; native-speaker review is welcome.
 
 ## Testing
 
 There is no automated suite or CI. Before opening a PR, run the checks relevant to your change and describe them. [docs/TESTING.md](docs/TESTING.md) has the full evidence record and a repeatable checklist; the short version:
 
 - **Build and launch** from `/Applications` (use `./Scripts/install.sh`).
-- **Both permission states.** Test with Accessibility granted *and* not granted. On macOS 27.3, granting means adding the app under **系统与 App 保护覆盖** (System & App Protection Override) with **+ → 覆盖系统保护** (not 选择 Apps) — five warnings, allow, Mac password, 修改设置; revoking means removing the entry with **−**. Both should take effect within ~2 s without a restart. If you cannot perform the actual grant on your test machine, say so and at least check the card: **重新检查** must show a timestamped feedback line, **打开授权设置…** must open the correct pane, and returning to the app must refresh the feedback.
+- **Both permission states.** Test with Accessibility granted *and* not granted. On macOS 27.3, granting means adding the app under **系统与 App 保护覆盖** (System & App Protection Override) with **+ → 覆盖系统保护** (not 选择 Apps) — five warnings, allow, Mac password, 修改设置; revoking means removing the entry with **−**. Both should take effect within ~2 s without a restart. If you cannot perform the actual grant on your test machine, say so and at least check the card: **重新检查** must show a timestamped feedback line, **打开授权设置…** must open the correct pane within about 2 s (1.2.0 no longer calls the prompt API or registers a request, so the app may not be listed under Recently Requested — use **选择 App…**), and returning to the app must refresh the feedback.
 - **Spacing:** change 0 / 6 / 16 pt through the UI; confirm the preference is written and the menu bar layout changes; check exclusion chips, auto-apply off + `立即应用`, `恢复初始值`, and the failure message when an app cannot be restarted.
 - **Hiding:** system items, a multi-icon app, combined selections, `全部显示`, quit/relaunch re-apply. With Accessibility granted: an app running outside `/Applications` should pause hiding and list the reason; marking that app hidden should let hiding proceed; an unnameable item should pause hiding with its message; clearing the cause should retry.
 - **Fresh-install path:** no stored settings, no Accessibility — the permission card should appear on both pages with the macOS 27.3 steps, both buttons should give visible feedback, and the fallback list should be usable. If you can, also perform a fresh grant via **+ → 覆盖系统保护** and confirm the inventory loads without a restart.
+- **Languages:** switch through all five languages with the top-right switcher and check the window title, sidebar, Spacing/Hide/About pages, system-item names, preview strip, permission card/feedback, menus and tooltips; check dynamic feedback re-renders after switching, that the top-right switcher stays visible on every page, that there is no language entry in the sidebar/page/menu, and that the choice persists across relaunch. Run `python3 Scripts/check_localization.py`. Do not claim a page × language review you did not do; native-speaker review is welcome.
 - **No regressions** in the menu bar icon (left-click toggle, right-click menu), persistence, and the About page status.
 - **Leave the machine as you found it:** return spacing to 0 / 0, reveal all icons, quit the app, and remove any test probe. Cleanup commands are in [docs/TESTING.md](docs/TESTING.md#9-cleanup-and-reset).
 
@@ -112,10 +132,11 @@ Open an issue with the **Bug report** form (`.github/ISSUE_TEMPLATE/bug_report.y
 - **App version and build** (About page, or `CFBundleShortVersionString` / `CFBundleVersion` from `Info.plist`).
 - **macOS version and build** — the output of `sw_vers` (for example `27.3`, build `26C62`).
 - **Chip** — Apple Silicon model family; no serial numbers or other identifiers.
-- **Accessibility permission state** — granted or not. This changes which discovery and blocker logic runs.
+- **Interface language** — 简体中文 / English / 日本語 / 한국어 / Русский (the bug may be specific to one translation or layout).
+- **Accessibility permission state** — granted or not (or added with **选择 Apps** only). On macOS 27.3, granted means added under 系统与 App 保护覆盖 with **+ → 覆盖系统保护**; this changes which discovery and blocker logic runs.
 - **Your menu bar layout** — roughly how many items are visible, which apps have several icons, whether any menu bar app runs outside `/Applications` (including helpers in `Application Support`), and whether you use a notch, an external display or a scaled resolution.
 - **Steps to reproduce**, expected behaviour and what actually happened. Note whether it reproduces after quitting and reopening the app, and in both permission states if possible.
-- **Evidence** — menu bar screenshots (before/after), the exact error text shown in the app, and relevant lines from `defaults read com.zta.MenuBarStudio` and `defaults -currentHost read -globalDomain | grep -E 'NSStatusItem(Spacing|SelectionPadding)'`.
+- **Evidence** — menu bar screenshots (before/after), the exact error text shown in the app (in the interface language you used), and relevant lines from `defaults read com.zta.MenuBarStudio` (including `appLanguage`) and `defaults -currentHost read -globalDomain | grep -E 'NSStatusItem(Spacing|SelectionPadding)'`.
 - **What you already tried** from [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
 Redact personal information from screenshots and `defaults` output before posting — menu bar names, window titles, device names and account paths can be identifying. Do not include secrets. For security issues, use [SECURITY.md](SECURITY.md) instead of a public issue.
@@ -133,8 +154,9 @@ Use the **Feature request** form. Describe the problem you are trying to solve a
   - You ran the relevant manual checks and list them in the PR description, including the macOS build, chip, and whether Accessibility was granted or fallback for each.
   - [CHANGELOG.md](CHANGELOG.md) has an entry under `[Unreleased]` for user-visible changes (Added / Changed / Fixed / Security, following Keep a Changelog).
   - Affected docs are updated: README(s), `docs/ARCHITECTURE.md` for design or persistence changes, `docs/TESTING.md` for evidence/checklist changes, `docs/TROUBLESHOOTING.md` for new failure modes.
+  - UI-string/translation changes: all five `Resources/Localization/*.json` tables are in sync, `python3 Scripts/check_localization.py` passes, and the top-right switcher remains the only language control.
   - No `dist/`, `.build/`, zip or personal files are included; `git status` shows only intended files.
-- If the change affects the UI, include before/after screenshots captured on macOS 27.3 with the Simplified Chinese UI. Update files under `docs/screenshots/` if you are refreshing them; keep them free of personal information. Do not edit `.github/ISSUE_TEMPLATE/**` to route around the forms.
+- If the change affects the UI, include before/after screenshots captured on macOS 27.3 — the default Simplified Chinese UI and any language whose copy/layout changed. Update files under `docs/screenshots/` if you are refreshing them; keep them free of personal information. Do not edit `.github/ISSUE_TEMPLATE/**` to route around the forms.
 - The PR template lists the same checklist. In the description, call out risk, limitations and anything you could not test.
 - Maintainers review for correctness, safety and scope. Review may request changes, a smaller diff, or additional manual evidence. There is no CLA; contributions are accepted under the MIT License.
 
@@ -142,7 +164,7 @@ Use the **Feature request** form. Describe the problem you are trying to solve a
 
 1. Move `[Unreleased]` entries into a dated version section in `CHANGELOG.md`.
 2. Bump `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`; keep `LSMinimumSystemVersion` at `27.0` unless support changes.
-3. `./Scripts/build.sh`, verify with `codesign --verify --deep --strict --verbose=2 "dist/MenuBar Studio.app"`, run the checklist in [docs/TESTING.md](docs/TESTING.md), and restore the test machine.
+3. `python3 Scripts/check_localization.py`, `./Scripts/build.sh`, verify with `codesign --verify --deep --strict --verbose=2 "dist/MenuBar Studio.app"`, run the checklist in [docs/TESTING.md](docs/TESTING.md), and restore the test machine.
 4. Zip `MenuBar Studio.app` and attach it to a GitHub Release with the changelog excerpt. Do not commit the zip. Note in the release that builds are ad-hoc signed and not notarized.
 
 ## Code of conduct

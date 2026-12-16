@@ -104,8 +104,8 @@ struct GradientSlider: View {
         }
         .frame(height: 30)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(label.isEmpty ? "滑块" : label))
-        .accessibilityValue(Text("\(Int(value.rounded())) 点"))
+        .accessibilityLabel(Text(label.isEmpty ? "滑块".localized : label))
+        .accessibilityValue(Text(L10n.f("%1$d 点", Int(value.rounded()))))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment:

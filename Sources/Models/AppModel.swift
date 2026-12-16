@@ -6,13 +6,49 @@ enum SpacingPhase: Equatable {
     case idle
     case applying
     case applied
-    case failed(String)
+    /// Number of apps that could not be relaunched.
+    case failed(Int)
+}
+
+/// Result of the last spacing apply, kept structured so the summary can be
+/// rendered in whichever language is active now rather than the language that
+/// was active when the apply finished.
+enum SpacingApplyNote: Equatable {
+    case hint
+    case current
+    case initial
+    case applying
+    case restarted(count: Int, duration: Double)
+    case savedForNextLaunch
+    case savedNoApps
+    case manualRetry
+}
+
+/// Visible state of the Accessibility permission card. Text is derived from
+/// this and the current `language`, so switching language re-renders feedback
+/// that was produced before the switch.
+enum AccessibilityFeedback: Equatable {
+    case none
+    case settingsOpened
+    case scanning
+    case grantedCheck(Date)
+    case notTrusted(Date)
+    case revoked
 }
 
 /// The single source of truth for the app: spacing preferences, the visible
 /// preview values, hidden icon sets and the running-app candidates.
 @MainActor
 final class AppModel: ObservableObject {
+    // MARK: Language & navigation
+
+    /// Interface language. Changing it is immediate: all views rebuild via
+    /// `.id(model.language)` in RootView and all dynamic notes are derived from
+    /// the current language instead of stored as fixed strings.
+    @Published var language: AppLanguage = .zhHans
+    /// The selected sidebar page (spacing / hide / about).
+    @Published var currentTab: AppTab = .spacing
+
     // MARK: Spacing
 
     @Published var spacing: Double = 0
@@ -23,7 +59,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var appliedSpacing: Int = 0
     @Published private(set) var appliedPadding: Int = 0
     @Published private(set) var spacingPhase: SpacingPhase = .idle
-    @Published private(set) var lastApplyNote: String = "拖动滑块，松开后自动应用"
+    private var applyNote: SpacingApplyNote = .hint
     @Published private(set) var spacingExcludedBundles: Set<String> = []
 
     // MARK: Hidden icons
@@ -51,7 +87,7 @@ final class AppModel: ObservableObject {
     /// Visible result of the card's buttons. "重新检查" used to return early
     /// without changing anything when the trust state was unchanged, which
     /// made it look like a dead button.
-    @Published private(set) var accessibilityFeedback: String = ""
+    @Published private(set) var accessibilityFeedback: AccessibilityFeedback = .none
     @Published private(set) var lastAccessibilityCheck: Date?
 
     let visibilityAvailable: Bool
@@ -87,14 +123,57 @@ final class AppModel: ObservableObject {
     init() {
         visibility = VisibilityService()
         visibilityAvailable = visibility.isAvailable
+        if let raw = UserDefaults.standard.string(forKey: "appLanguage"),
+           let stored = AppLanguage(rawValue: raw) {
+            language = stored
+        } else {
+            language = AppLanguage.defaultLanguage()
+        }
+        L10n.current = language
         visibility.onStateChange = { [weak self] state in
+            let mapped: VisibilityState
+            if case .failed(let message) = state {
+                mapped = .failed(L10n.t(message, language: self?.language ?? L10n.current))
+            } else {
+                mapped = state
+            }
             if Thread.isMainThread {
-                self?.visibilityPhase = state
+                self?.visibilityPhase = mapped
             } else {
                 DispatchQueue.main.async {
-                    self?.visibilityPhase = state
+                    self?.visibilityPhase = mapped
                 }
             }
+        }
+    }
+
+    // MARK: Localization helpers
+
+    /// Localized string for the current interface language.
+    func t(_ key: String) -> String {
+        L10n.t(key, language: language)
+    }
+
+    /// Localized format string with positional arguments.
+    func tf(_ key: String, _ args: CVarArg...) -> String {
+        let format = L10n.t(key, language: language)
+        guard !args.isEmpty else { return format }
+        return String(format: format, locale: Locale(identifier: language.localeIdentifier), arguments: args)
+    }
+
+    /// Switches the interface language and persists it. Dynamic state
+    /// (hiding blockers, permission feedback, apply notes) is derived from
+    /// `language`, so the whole window updates in place without a restart.
+    func setLanguage(_ newLanguage: AppLanguage) {
+        guard newLanguage != language else { return }
+        L10n.current = newLanguage
+        language = newLanguage
+        defaults.set(newLanguage.rawValue, forKey: "appLanguage")
+        NotificationCenter.default.post(name: .appLanguageDidChange, object: nil)
+        if isHidingActive {
+            // Recomputes blocker messages (and any apply error) in the new
+            // language. When hiding is healthy this re-activates quickly.
+            applyVisibilityNow()
         }
     }
 
@@ -117,7 +196,7 @@ final class AppModel: ObservableObject {
     /// Accessibility is granted.
     var inventorySummaryText: String? {
         guard accessibilityTrusted, let inventory = inventory else { return nil }
-        return "已识别 \(inventory.thirdPartyAppCount) 个应用 · \(inventory.thirdPartyVisibleItemCount) 个菜单栏图标"
+        return tf("已识别 %1$d 个应用 · %2$d 个菜单栏图标", inventory.thirdPartyAppCount, inventory.thirdPartyVisibleItemCount)
     }
 
     var pendingSpacingChange: Bool {
@@ -164,17 +243,55 @@ final class AppModel: ObservableObject {
     var spacingSummaryText: String {
         switch spacingPhase {
         case .applying:
-            return "正在让菜单栏应用采用新间距…"
+            return t("正在让菜单栏应用采用新间距…")
         case .applied:
-            return lastApplyNote
-        case .failed(let message):
-            return message
+            return applyNoteText
+        case .failed(let count):
+            return tf("已写入设置，但 %1$d 个应用未能自动重启", count)
         case .idle:
             if pendingSpacingChange {
-                return autoApply ? "即将自动应用…" : "有未应用的更改，点击「立即应用」生效"
+                return autoApply ? t("即将自动应用…") : t("有未应用的更改，点击「立即应用」生效")
             }
-            return "当前间距已生效"
+            return t("当前间距已生效")
         }
+    }
+
+    private var applyNoteText: String {
+        switch applyNote {
+        case .hint: return t("拖动滑块，松开后自动应用")
+        case .current: return t("当前间距已生效")
+        case .initial: return t("已是初始间距")
+        case .applying: return t("正在应用…")
+        case .restarted(let count, let duration):
+            return tf("已应用到 %1$d 个应用 · 用时 %2$@ 秒", count, String(format: "%.1f", duration))
+        case .savedForNextLaunch: return t("已保存设置，应用下次启动时生效")
+        case .savedNoApps: return t("已保存设置 · 当前没有需要重启的菜单栏应用")
+        case .manualRetry: return t("可手动重新打开这些应用，或在下次调节时重试")
+        }
+    }
+
+    /// Derived text for the permission card's feedback line. Never stored as
+    /// a fixed string, so changing language re-renders the same state in the
+    /// new language.
+    var accessibilityFeedbackText: String {
+        switch accessibilityFeedback {
+        case .none:
+            return ""
+        case .settingsOpened:
+            return t("已打开「系统与 App 保护覆盖」页面。请按上方步骤点「+」添加「菜单栏工坊」，并选择「覆盖系统保护」；若列表里没有，点「选择 App…」从「应用程序」中选择。完成后回到本窗口，约 1–2 秒自动识别。")
+        case .scanning:
+            return t("已检测到授权，正在读取这台 Mac 的菜单栏清单…")
+        case .grantedCheck(let date):
+            return tf("已授权（%1$@ 检查）。", Self.feedbackTimeFormatter.string(from: date))
+        case .notTrusted(let date):
+            return tf("尚未检测到授权（%1$@ 检查）。请在「隐私与安全性 → 系统与 App 保护覆盖」中点「+」添加「菜单栏工坊」，并在弹窗中选择「覆盖系统保护」；若误点了「选择 Apps」，请用「−」移除后重新添加。完成后会自动识别，也可再点「重新检查」。", Self.feedbackTimeFormatter.string(from: date))
+        case .revoked:
+            return t("授权已失效；已回到推测模式。需要重新授权时请点「打开授权设置…」。")
+        }
+    }
+
+    var hasAccessibilityFeedback: Bool {
+        accessibilityFeedback != .none
     }
 
     var isSpacingBusy: Bool { spacingPhase == .applying }
@@ -290,7 +407,7 @@ final class AppModel: ObservableObject {
 
         if isHidingActive {
             scheduleVisibilityApply(delay: 650_000_000)
-            lastApplyNote = "拖动滑块，松开后自动应用"
+            applyNote = .hint
         }
         if isSpacingBusy {
             spacingPhase = .idle
@@ -367,7 +484,7 @@ final class AppModel: ObservableObject {
     func beginAccessibilityGrantFlow() {
         AccessibilityPermission.beginGrantFlow()
         lastAccessibilityCheck = Date()
-        accessibilityFeedback = "已打开「系统与 App 保护覆盖」页面。请按上方步骤点「+」添加「菜单栏工坊」，并选择「覆盖系统保护 / Override System Protections」。完成后回到本窗口，约 1–2 秒自动识别。"
+        accessibilityFeedback = .settingsOpened
     }
 
     func openAccessibilitySettings() {
@@ -383,11 +500,11 @@ final class AppModel: ObservableObject {
         if trusted {
             if !accessibilityTrusted {
                 accessibilityTrusted = true
-                accessibilityFeedback = "已检测到授权，正在读取这台 Mac 的菜单栏清单…"
+                accessibilityFeedback = .scanning
                 refreshInventory()
                 if isHidingActive { scheduleVisibilityApply() }
             } else {
-                accessibilityFeedback = "已授权（\(Self.feedbackTimeFormatter.string(from: Date())) 检查）。"
+                accessibilityFeedback = .grantedCheck(Date())
                 refreshInventory()
             }
         } else {
@@ -395,7 +512,7 @@ final class AppModel: ObservableObject {
                 accessibilityTrusted = false
                 resetInventoryForUntrusted()
             }
-            accessibilityFeedback = notTrustedFeedback()
+            accessibilityFeedback = .notTrusted(Date())
         }
     }
 
@@ -407,11 +524,11 @@ final class AppModel: ObservableObject {
         guard trusted != accessibilityTrusted else { return }
         accessibilityTrusted = trusted
         if trusted {
-            accessibilityFeedback = "已检测到授权，正在读取这台 Mac 的菜单栏清单…"
+            accessibilityFeedback = .scanning
             refreshInventory()
             if isHidingActive { scheduleVisibilityApply() }
         } else {
-            accessibilityFeedback = "授权已失效；已回到推测模式。需要重新授权时请点「打开授权设置…」。"
+            accessibilityFeedback = .revoked
             resetInventoryForUntrusted()
         }
     }
@@ -435,12 +552,8 @@ final class AppModel: ObservableObject {
         } else if lastAccessibilityCheck != nil {
             // The user came back from System Settings; show a fresh result.
             lastAccessibilityCheck = Date()
-            accessibilityFeedback = notTrustedFeedback()
+            accessibilityFeedback = .notTrusted(Date())
         }
-    }
-
-    private func notTrustedFeedback() -> String {
-        "尚未检测到授权（\(Self.feedbackTimeFormatter.string(from: Date())) 检查）。请在「隐私与安全性 → 系统与 App 保护覆盖」中点「+」添加「菜单栏工坊」，并在弹窗中选择「覆盖系统保护」；若误点了「选择 Apps」，请用「−」移除后重新添加。完成后会自动识别，也可再点「重新检查」。"
     }
 
     private func scheduleInventoryRefresh(delay: UInt64 = 450_000_000) {
@@ -593,7 +706,7 @@ final class AppModel: ObservableObject {
             spacingPhase = .idle
         } else {
             spacingPhase = .applied
-            lastApplyNote = "已是初始间距"
+            applyNote = .initial
         }
     }
 
@@ -627,14 +740,14 @@ final class AppModel: ObservableObject {
 
         if !force && matchesApplied && defaultsMatch {
             spacingPhase = .applied
-            lastApplyNote = "当前间距已生效"
+            applyNote = .current
             return
         }
         if applyInFlight { return }
 
         applyInFlight = true
         spacingPhase = .applying
-        lastApplyNote = "正在应用…"
+        applyNote = .applying
 
         let targetBundles = spacingRestartBundleIDs
 
@@ -652,15 +765,15 @@ final class AppModel: ObservableObject {
             if result.failed.isEmpty {
                 self.spacingPhase = .applied
                 if result.restarted.isEmpty {
-                    self.lastApplyNote = result.skipped.count == targetBundles.count && !targetBundles.isEmpty
-                        ? "已保存设置，应用下次启动时生效"
-                        : "已保存设置 · 当前没有需要重启的菜单栏应用"
+                    self.applyNote = result.skipped.count == targetBundles.count && !targetBundles.isEmpty
+                        ? .savedForNextLaunch
+                        : .savedNoApps
                 } else {
-                    self.lastApplyNote = "已应用到 \(result.restarted.count) 个应用 · 用时 \(String(format: "%.1f", result.duration)) 秒"
+                    self.applyNote = .restarted(count: result.restarted.count, duration: result.duration)
                 }
             } else {
-                self.spacingPhase = .failed("已写入设置，但 \(result.failed.count) 个应用未能自动重启")
-                self.lastApplyNote = "可手动重新打开这些应用，或在下次调节时重试"
+                self.spacingPhase = .failed(result.failed.count)
+                self.applyNote = .manualRetry
             }
 
             if self.pendingSpacingChange {
@@ -742,7 +855,10 @@ final class AppModel: ObservableObject {
         let bundleHidden = hiddenSystemBundles.union(hiddenAppBundles)
 
         if MenuBarInventory.isOutsideApplications(Bundle.main.bundleURL) {
-            blockers.append("「菜单栏工坊」当前不在 Applications 文件夹中。隐藏生效时 macOS 会把应用自己的菜单栏图标也一起隐藏，请先把它移到「应用程序」文件夹并重新打开。")
+            blockers.append(tf(
+                "「%1$@」当前不在 Applications 文件夹中。隐藏生效时 macOS 会把应用自己的菜单栏图标也一起隐藏，请先把它移到「应用程序」文件夹并重新打开。",
+                t("菜单栏工坊")
+            ))
         }
 
         guard accessibilityTrusted, let inventory = inventory else {
@@ -750,8 +866,11 @@ final class AppModel: ObservableObject {
         }
 
         if inventory.unnameableItemCount > 0 {
-            let names = Array(inventory.unnameableProcessNames.prefix(3)).joined(separator: "、")
-            blockers.append("发现 \(inventory.unnameableItemCount) 个无法识别所属应用的菜单栏图标（\(names)）。它们无法被允许保留，为避免误隐藏，已暂停隐藏；退出这些进程后会自动重试。")
+            let names = Array(inventory.unnameableProcessNames.prefix(3)).joined(separator: language.listSeparator)
+            blockers.append(tf(
+                "发现 %1$d 个无法识别所属应用的菜单栏图标（%2$@）。它们无法被允许保留，为避免误隐藏，已暂停隐藏；退出这些进程后会自动重试。",
+                inventory.unnameableItemCount, names
+            ))
         }
 
         let visibleOutside = inventory.owners.filter { owner in
@@ -761,8 +880,11 @@ final class AppModel: ObservableObject {
             return owner.runsOutsideApplicationsFolder
         }
         if !visibleOutside.isEmpty {
-            let names = visibleOutside.map { $0.name }.joined(separator: "、")
-            blockers.append("这些应用不在 Applications 文件夹中：\(names)。macOS 在隐藏生效时会强制隐藏它们。请把它们移到「应用程序」后重新打开，或先将它们设为隐藏。")
+            let names = visibleOutside.map { $0.name }.joined(separator: language.listSeparator)
+            blockers.append(tf(
+                "这些应用不在 Applications 文件夹中：%1$@。macOS 在隐藏生效时会强制隐藏它们。请把它们移到「应用程序」后重新打开，或先将它们设为隐藏。",
+                names
+            ))
         }
 
         let unreadableOutside = inventory.unreadableApps.filter { owner in
@@ -772,8 +894,11 @@ final class AppModel: ObservableObject {
             return owner.runsOutsideApplicationsFolder
         }
         if !unreadableOutside.isEmpty {
-            let names = unreadableOutside.map { $0.name }.joined(separator: "、")
-            blockers.append("无法读取这些应用的菜单栏内容，且它们不在 Applications 文件夹中：\(names)。为避免误隐藏，已暂停隐藏；请退出它们或授予其辅助功能访问后重试。")
+            let names = unreadableOutside.map { $0.name }.joined(separator: language.listSeparator)
+            blockers.append(tf(
+                "无法读取这些应用的菜单栏内容，且它们不在 Applications 文件夹中：%1$@。为避免误隐藏，已暂停隐藏；请退出它们或授予其辅助功能访问后重试。",
+                names
+            ))
         }
 
         return blockers
@@ -802,7 +927,7 @@ final class AppModel: ObservableObject {
             return
         }
         guard visibilityAvailable else {
-            visibilityPhase = .failed("当前 macOS 版本不支持菜单栏可见性接口（需要 macOS 27）")
+            visibilityPhase = .failed(t("当前 macOS 版本不支持菜单栏可见性接口（需要 macOS 27）"))
             return
         }
 

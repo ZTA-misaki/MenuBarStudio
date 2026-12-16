@@ -6,10 +6,10 @@ MenuBar Studio is a local-only macOS utility that reads menu bar structure throu
 
 | Version | Supported |
 | --- | --- |
-| 1.1.x (current: 1.1.1) | Yes |
-| 1.0.x and earlier | No |
+| 1.2.x (current: 1.2.0) | Yes |
+| 1.1.x and earlier | No |
 
-Only the latest 1.1.x release receives fixes. Fixes are shipped in the next release; there are no backports to older versions. The app supports macOS 27 on Apple Silicon only.
+Only the latest 1.2.x release receives fixes. Fixes are shipped in the next release; there are no backports to older versions. The app supports macOS 27 on Apple Silicon only.
 
 ## Reporting a vulnerability
 
@@ -33,12 +33,13 @@ Please act in good faith and only test against your own Mac and data, or with ex
 
 - **No network, no telemetry.** There is no networking code, no analytics, no crash reporting, no auto-update and no network entitlement. It cannot send the inventory or settings anywhere.
 - **Accessibility is the only permission requested.** It is used read-only, to read each running app's `AXExtrasMenuBar` for item counts and to check whether an app exposes an `AXRole` attribute. The app does not read window contents, keystrokes, screen contents or the clipboard. It does not request Screen Recording, Input Monitoring, Full Disk Access or Automation.
-- **Permission flow.** The app cannot grant itself Accessibility and never asks for the Mac password. On macOS 27.3 the user adds it under System Settings → Privacy & Security → **系统与 App 保护覆盖** (System & App Protection Override) with **+** and chooses **覆盖系统保护 / Override System Protections**; the app only registers the request via `AXIsProcessTrustedWithOptions`, opens that pane and reads the trust state. The override confirmations and the Mac password are entered into macOS's own dialogs.
+- **Permission flow.** The app cannot grant itself Accessibility and never asks for the Mac password. On macOS 27.3 the user adds it under System Settings → Privacy & Security → **系统与 App 保护覆盖** (System & App Protection Override) with **+** and chooses **覆盖系统保护 / Override System Protections**; the app only opens that pane and reads the trust state with `AXIsProcessTrusted()`. Since 1.2.0 the primary button no longer calls `AXIsProcessTrustedWithOptions` (the prompt API is suppressed on 27.3, can block for ~8–10 s and does not add the app to the list) and does not register a request. The override confirmations and the Mac password are entered into macOS's own dialogs.
 - **Not sandboxed.** The hiding mechanism and cross-app Accessibility access require an unsandboxed process. There is no entitlements file.
 - **No third-party code or dependencies.** The app links system frameworks only. The complete implementation is in `Sources/`.
 - **Process execution.** The only helper process it runs is `/usr/bin/open` with arguments to relaunch apps it is restarting (`-g -a <path>`, falling back to `-g -b <bundle-id>`). It sends `SIGTERM` (and then `SIGKILL`) to the processes of participating menu bar apps that it is relaunching. It opens the Accessibility permission pane in System Settings when you press **打开授权设置…**.
 - **Private API.** Hiding uses `MenuBarClientCore.framework` (`MBAssessmentModeConfiguration` / `MBAssessmentModeAssertion`) through runtime lookup, plus the undocumented `MBSystemItemIdentifier` numeric IDs. Availability is checked before activation; the framework is loaded from the system path. If it is missing or changed, hiding reports an error rather than crashing.
-- **Data stored locally.** App settings and caches are in `UserDefaults` for `com.zta.MenuBarStudio`: hidden sets (system IDs and bundle IDs), spacing exclusions, pinned apps, `autoApply`, initial spacing values, known menu bar bundle IDs and per-app item counts. Two host-level preferences (`NSStatusItemSpacing`, `NSStatusItemSelectionPadding`) are written in the per-user, per-host global domain. AppKit saves the window frame. Menu bar item titles and inventory contents are not persisted.
+- **Data stored locally.** App settings and caches are in `UserDefaults` for `com.zta.MenuBarStudio`: hidden sets (system IDs and bundle IDs), spacing exclusions, pinned apps, `autoApply`, initial spacing values, known menu bar bundle IDs and per-app item counts, and the interface language (`appLanguage`). Two host-level preferences (`NSStatusItemSpacing`, `NSStatusItemSelectionPadding`) are written in the per-user, per-host global domain. AppKit saves the window frame. Menu bar item titles and inventory contents are not persisted.
+- **Localisation data.** The five interface translation tables are JSON files bundled in `Resources/Localization` and loaded from the app's own bundle; there is no remote content, translation service or network lookup. The UI text and the selected language never leave the Mac.
 - **State release.** The hiding assertion is held only by the running process. Quitting the app, pressing **全部显示**, or the process exiting releases it and restores hidden icons.
 - **Signing and distribution.** Builds are ad-hoc signed and not notarized; the app is not App Store eligible. Releases are built from this source; there is no automatic update channel. Because the signature is ad-hoc, replacing or rebuilding the app changes its code requirement; macOS may treat it as a new app and the Accessibility grant may no longer apply, so the app may need to be added again under System & App Protection Override (macOS 27.3).
 
@@ -70,7 +71,7 @@ Please act in good faith and only test against your own Mac and data, or with ex
 - **Keep the app in `/Applications`.** macOS 27 hides apps from other locations while hiding is active. MenuBar Studio pauses hiding when the app itself is outside `/Applications`, and blocks hiding when visible apps outside `/Applications` would be hidden unintentionally.
 - **Use "全部显示" or quit** to release the hiding assertion. Quitting always releases it; if the app crashes, the system releases it when the process exits.
 - **Review the release notes** and [CHANGELOG.md](CHANGELOG.md) before upgrading; a new macOS release may change the private API.
-- **Uninstall** by quitting the app, removing `/Applications/MenuBar Studio.app`, deleting `defaults delete com.zta.MenuBarStudio`, and removing the host spacing keys and the Accessibility entry if you no longer want them. Commands are in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md#restore-defaults-and-uninstall).
+- **Uninstall** by quitting the app, removing `/Applications/MenuBar Studio.app`, deleting `defaults delete com.zta.MenuBarStudio` (which also clears the saved interface language, `appLanguage`), and removing the host spacing keys and the Accessibility entry if you no longer want them. Commands are in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md#restore-defaults-and-uninstall).
 - **No secrets in the repository.** The project does not accept credentials, tokens, signing identities or notarization profiles in issues, PRs or commits.
 
 ## Disclosure

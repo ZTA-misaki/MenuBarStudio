@@ -30,7 +30,7 @@ struct HidePage: View {
                     footerNote
                 }
                 .padding(.horizontal, 28)
-                .padding(.top, 28)
+                .padding(.top, 14)
                 .padding(.bottom, 24)
                 .frame(maxWidth: 860, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -58,24 +58,24 @@ struct HidePage: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 5) {
-                Text("隐藏图标")
+                Text("隐藏图标".localized)
                     .font(.system(size: 29, weight: .bold, design: .rounded))
                     .foregroundStyle(Theme.textPrimary)
-                Text("点一下开关，让图标立即从菜单栏消失；再次点击即可恢复。")
+                Text("点一下开关，让图标立即从菜单栏消失；再次点击即可恢复。".localized)
                     .font(.system(size: 12.5))
                     .foregroundStyle(Theme.textSecondary)
             }
             Spacer(minLength: 12)
             if model.isVisibilityBlocked {
-                PillLabel(text: "\(model.hiddenCount) 项待生效", symbol: "exclamationmark.triangle.fill", color: Theme.amber)
+                PillLabel(text: L10n.f("%1$d 项待生效", model.hiddenCount), symbol: "exclamationmark.triangle.fill", color: Theme.amber)
             } else if model.isHidingActive {
                 PillLabel(
-                    text: "已隐藏 \(model.hiddenCount) 项",
+                    text: L10n.f("已隐藏 %1$d 项", model.hiddenCount),
                     symbol: "eye.slash.fill",
                     color: Theme.accentB
                 )
             } else {
-                PillLabel(text: "全部可见", symbol: "eye.fill", color: Theme.textSecondary)
+                PillLabel(text: "全部可见".localized, symbol: "eye.fill", color: Theme.textSecondary)
             }
         }
     }
@@ -90,13 +90,13 @@ struct HidePage: View {
         let accentB = blocked ? Theme.amber : Theme.accentB
         let icon = blocked ? "exclamationmark.triangle.fill" : (active ? "eye.slash.fill" : "eye.fill")
         let title = blocked
-            ? "隐藏暂未生效 · \(model.hiddenCount) 项待处理"
-            : (active ? "已隐藏 \(model.hiddenCount) 个菜单栏项目" : "所有图标都在菜单栏上")
+            ? L10n.f("隐藏暂未生效 · %1$d 项待处理", model.hiddenCount)
+            : (active ? L10n.f("已隐藏 %1$d 个菜单栏项目", model.hiddenCount) : "所有图标都在菜单栏上".localized)
         let message: String = blocked
-            ? "当前所有图标仍然可见。请先处理下方提示；处理完成后会自动重试隐藏。"
+            ? "当前所有图标仍然可见。请先处理下方提示；处理完成后会自动重试隐藏。".localized
             : (active
-                ? "隐藏已立即生效。退出「菜单栏工坊」会自动恢复全部图标与系统行为。"
-                : "从下方选择想隐藏的系统图标或应用，点一下立即生效。")
+                ? "隐藏已立即生效。退出「菜单栏工坊」会自动恢复全部图标与系统行为。".localized
+                : "从下方选择想隐藏的系统图标或应用，点一下立即生效。".localized)
         return HStack(spacing: 14) {
             ZStack {
                 Circle()
@@ -140,7 +140,7 @@ struct HidePage: View {
                     HStack(spacing: 5) {
                         Image(systemName: "arrow.counterclockwise")
                             .font(.system(size: 11, weight: .semibold))
-                        Text("全部显示")
+                        Text("全部显示".localized)
                     }
                 }
                 .buttonStyle(SoftButtonStyle())
@@ -190,12 +190,12 @@ struct HidePage: View {
 
     private var systemSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionCaption(title: "系统图标", detail: "macOS 自带的菜单栏项目")
+            SectionCaption(title: "系统图标".localized, detail: "macOS 自带的菜单栏项目".localized)
             LazyVGrid(columns: threeColumns, spacing: 10) {
                 ForEach(SystemItem.all) { item in
                     HideTile(
-                        name: item.name,
-                        detail: item.detail,
+                        name: item.name.localized,
+                        detail: item.detail.localized,
                         symbol: item.symbol,
                         tint: Color(hex: item.tintHex),
                         isHidden: model.isSystemHidden(item.id),
@@ -210,12 +210,12 @@ struct HidePage: View {
 
     private var extrasSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionCaption(title: "更多系统组件", detail: "按应用包隐藏，仅在其出现于菜单栏时可见")
+            SectionCaption(title: "更多系统组件".localized, detail: "按应用包隐藏，仅在其出现于菜单栏时可见".localized)
             LazyVGrid(columns: twoColumns, spacing: 10) {
                 ForEach(SystemExtra.all) { extra in
                     HideTile(
-                        name: extra.name,
-                        detail: extra.detail,
+                        name: extra.name.localized,
+                        detail: extra.detail.localized,
                         symbol: extra.symbol,
                         tint: Color(hex: extra.tintHex),
                         isHidden: model.isSystemExtraHidden(extra.bundleID),
@@ -230,7 +230,7 @@ struct HidePage: View {
 
     private var appsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionCaption(title: "应用", detail: model.inventorySummaryText.map { "\($0) · 隐藏会作用于该应用的全部图标" } ?? "隐藏会作用于该应用的全部菜单栏图标")
+            SectionCaption(title: "应用".localized, detail: model.inventorySummaryText.map { L10n.f("%1$@ · 隐藏会作用于该应用的全部图标", $0) } ?? "隐藏会作用于该应用的全部菜单栏图标".localized)
             LazyVGrid(columns: twoColumns, spacing: 10) {
                 ForEach(model.candidates) { app in
                     AppHideTile(
@@ -255,8 +255,8 @@ struct HidePage: View {
                 .foregroundStyle(Theme.textTertiary)
                 .padding(.top, 1)
             VStack(alignment: .leading, spacing: 3) {
-                Text("隐藏通过 macOS 27 的菜单栏可见性限制实现，仅在「菜单栏工坊」运行时生效；退出应用后会自动恢复所有图标。")
-                Text("隐藏期间，系统时钟的「通知中心」点击与麦克风/相机指示可能受影响。同一应用的多个菜单栏图标会一起隐藏。\n授权辅助功能后，应用列表与图标数量来自实时识别；位于 Applications 之外的应用会被 macOS 在隐藏时强制隐藏，因此本应用会先暂停隐藏并提示你处理。")
+                Text("隐藏通过 macOS 27 的菜单栏可见性限制实现，仅在「菜单栏工坊」运行时生效；退出应用后会自动恢复所有图标。".localized)
+                Text("隐藏期间，系统时钟的「通知中心」点击与麦克风/相机指示可能受影响。同一应用的多个菜单栏图标会一起隐藏。\n授权辅助功能后，应用列表与图标数量来自实时识别；位于 Applications 之外的应用会被 macOS 在隐藏时强制隐藏，因此本应用会先暂停隐藏并提示你处理。".localized)
             }
             .font(.system(size: 10.5))
             .foregroundStyle(Theme.textTertiary)
@@ -308,7 +308,7 @@ struct HideTile: View {
                         .font(.system(size: 12.5, weight: .semibold))
                         .foregroundStyle(isHidden ? Theme.textSecondary : Theme.textPrimary)
                         .lineLimit(1)
-                    Text(isHidden ? "已隐藏" : detail)
+                    Text(isHidden ? "已隐藏".localized : detail)
                         .font(.system(size: 10))
                         .foregroundStyle(isHidden ? Theme.accentB.opacity(0.95) : Theme.textTertiary)
                         .lineLimit(1)
@@ -344,8 +344,8 @@ struct HideTile: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .accessibilityIdentifier(identifier)
-        .accessibilityLabel("\(name)，\(isHidden ? "已隐藏" : "显示中")")
-        .accessibilityValue(isHidden ? "已隐藏" : "显示中")
+        .accessibilityLabel("\(name)，\(isHidden ? "已隐藏".localized : "显示中".localized)")
+        .accessibilityValue(isHidden ? "已隐藏".localized : "显示中".localized)
     }
 }
 
@@ -361,18 +361,18 @@ struct AppHideTile: View {
     }
 
     private var subtitle: String {
-        let countText = app.iconCount > 0 ? "\(app.iconCount) 个图标" : "全部图标"
-        let outsideText = app.isOutsideApplications ? "不在 Applications · " : ""
+        let countText = app.iconCount > 0 ? L10n.f("%1$d 个图标", app.iconCount) : "全部图标".localized
+        let outsideText = app.isOutsideApplications ? "不在 Applications · ".localized : ""
         if isHidden {
             if app.isRunning {
-                return app.iconCount > 0 ? "已隐藏 · \(countText)" : "已隐藏 · 退出后恢复"
+                return app.iconCount > 0 ? L10n.f("已隐藏 · %1$@", countText) : "已隐藏 · 退出后恢复".localized
             }
-            return app.iconCount > 0 ? "已隐藏 · 启动后生效（\(countText)）" : "已隐藏 · 启动后生效"
+            return app.iconCount > 0 ? L10n.f("已隐藏 · 启动后生效（%1$@）", countText) : "已隐藏 · 启动后生效".localized
         }
         if app.isRunning {
-            return app.iconCount > 0 ? "\(outsideText)运行中 · \(countText)" : "\(outsideText)运行中 · 隐藏全部图标"
+            return app.iconCount > 0 ? L10n.f("%1$@运行中 · %2$@", outsideText, countText) : L10n.f("%1$@运行中 · 隐藏全部图标", outsideText)
         }
-        return app.iconCount > 0 ? "未运行 · 上次识别到 \(countText)" : "未运行 · 启动后生效"
+        return app.iconCount > 0 ? L10n.f("未运行 · 上次识别到 %1$@", countText) : "未运行 · 启动后生效".localized
     }
 
     private var subtitleColor: Color {
@@ -441,12 +441,16 @@ struct AppHideTile: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .accessibilityIdentifier("hide-app-\(app.bundleID)")
-        .accessibilityLabel("\(app.name)，\(app.iconCount > 0 ? "\(app.iconCount) 个图标，" : "")\(isHidden ? "已隐藏" : "显示中")")
-        .accessibilityValue(isHidden ? "已隐藏" : "显示中")
+        .accessibilityLabel(
+            "\(app.name)，"
+                + (app.iconCount > 0 ? L10n.f("%1$d 个图标，", app.iconCount) : "")
+                + (isHidden ? "已隐藏".localized : "显示中".localized)
+        )
+        .accessibilityValue(isHidden ? "已隐藏".localized : "显示中".localized)
         .help(
             app.isOutsideApplications
-                ? "该应用不在 Applications 文件夹中。隐藏生效时 macOS 会强制隐藏它：可以先将它设为隐藏，或把它移到「应用程序」后重新打开。"
-                : (app.iconCount > 1 ? "该应用发布了 \(app.iconCount) 个菜单栏图标，隐藏时会一起隐藏。" : "")
+                ? "该应用不在 Applications 文件夹中。隐藏生效时 macOS 会强制隐藏它：可以先将它设为隐藏，或把它移到「应用程序」后重新打开。".localized
+                : (app.iconCount > 1 ? L10n.f("该应用发布了 %1$d 个菜单栏图标，隐藏时会一起隐藏。", app.iconCount) : "")
         )
     }
 }
@@ -474,10 +478,10 @@ struct AddAppTile: View {
                         .foregroundStyle(Theme.textSecondary)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("添加其他应用…")
+                    Text("添加其他应用…".localized)
                         .font(.system(size: 12.5, weight: .semibold))
                         .foregroundStyle(Theme.textSecondary)
-                    Text("从正在运行的应用中选择")
+                    Text("从正在运行的应用中选择".localized)
                         .font(.system(size: 10))
                         .foregroundStyle(Theme.textTertiary)
                 }
@@ -546,10 +550,10 @@ struct AppPickerSheet: View {
             VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("添加要隐藏的应用")
+                    Text("添加要隐藏的应用".localized)
                         .font(.system(size: 20, weight: .bold, design: .rounded))
                         .foregroundStyle(Theme.textPrimary)
-                    Text("选择一个正在运行的应用，它会被加入列表并立即隐藏。")
+                    Text("选择一个正在运行的应用，它会被加入列表并立即隐藏。".localized)
                         .font(.system(size: 11.5))
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -567,7 +571,7 @@ struct AppPickerSheet: View {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(Theme.textTertiary)
-                TextField("搜索应用名称或 Bundle ID", text: _query.projectedValue)
+                TextField("搜索应用名称或 Bundle ID".localized, text: _query.projectedValue)
                     .textFieldStyle(.plain)
                     .font(.system(size: 12.5))
                     .foregroundStyle(Theme.textPrimary)
@@ -583,10 +587,10 @@ struct AppPickerSheet: View {
                     Image(systemName: "sparkles")
                         .font(.system(size: 22, weight: .medium))
                         .foregroundStyle(Theme.textTertiary)
-                    Text("没有找到更多可添加的应用")
+                    Text("没有找到更多可添加的应用".localized)
                         .font(.system(size: 12.5, weight: .semibold))
                         .foregroundStyle(Theme.textSecondary)
-                    Text("若目标应用尚未运行，请先启动它，再回到这里添加。")
+                    Text("若目标应用尚未运行，请先启动它，再回到这里添加。".localized)
                         .font(.system(size: 11))
                         .foregroundStyle(Theme.textTertiary)
                 }
@@ -617,7 +621,7 @@ struct AppPickerSheet: View {
                                     HStack(spacing: 4) {
                                         Image(systemName: "eye.slash.fill")
                                             .font(.system(size: 9.5, weight: .semibold))
-                                        Text("添加并隐藏")
+                                        Text("添加并隐藏".localized)
                                     }
                                 }
                                 .buttonStyle(SoftButtonStyle())
@@ -636,7 +640,7 @@ struct AppPickerSheet: View {
             HStack(spacing: 5) {
                 Image(systemName: "info.circle")
                     .font(.system(size: 9.5, weight: .semibold))
-                Text("同一个应用的多个菜单栏图标会一起隐藏；退出「菜单栏工坊」后自动恢复。")
+                Text("同一个应用的多个菜单栏图标会一起隐藏；退出「菜单栏工坊」后自动恢复。".localized)
                     .font(.system(size: 10))
             }
             .foregroundStyle(Theme.textTertiary)

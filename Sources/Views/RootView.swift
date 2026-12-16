@@ -11,14 +11,6 @@ enum AppTab: String, CaseIterable, Identifiable {
 
 struct RootView: View {
     @EnvironmentObject var model: AppModel
-    // NOTE: In this SDK `@State` is a Swift macro whose compiler plugin is not
-    // shipped with the Command Line Tools. SwiftUI's underlying `State`
-    // property wrapper is still available, so we store it explicitly.
-    private var _tab = State<AppTab>(wrappedValue: .spacing)
-    private var tab: AppTab {
-        get { _tab.wrappedValue }
-        nonmutating set { _tab.wrappedValue = newValue }
-    }
 
     var body: some View {
         ZStack {
@@ -30,12 +22,27 @@ struct RootView: View {
                     .fill(Color.white.opacity(0.065))
                     .frame(width: 1)
                     .ignoresSafeArea()
-                content
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                VStack(spacing: 0) {
+                    topBar
+                    content
+                        .id(model.language)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
         }
         .frame(minWidth: 940, minHeight: 660)
         .preferredColorScheme(.dark)
+    }
+
+    /// Persistent language switcher: stays pinned above every page, including
+    /// the language settings page, so switching is always one click away.
+    private var topBar: some View {
+        HStack(spacing: 10) {
+            Spacer(minLength: 0)
+            LanguageSwitcher()
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 16)
     }
 
     // MARK: Sidebar
@@ -46,9 +53,11 @@ struct RootView: View {
                 BrandMark(size: 42)
                     .shadow(color: Theme.accentA.opacity(0.45), radius: 12, x: 0, y: 5)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("菜单栏工坊")
+                    Text("菜单栏工坊".localized)
                         .font(.system(size: 16.5, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.70)
                     Text("MenuBar Studio")
                         .font(.system(size: 10, weight: .medium))
                         .tracking(0.5)
@@ -59,7 +68,7 @@ struct RootView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
 
-            Text("管理")
+            Text("管理".localized)
                 .font(.system(size: 10, weight: .semibold))
                 .tracking(1.4)
                 .foregroundStyle(Theme.textTertiary)
@@ -68,20 +77,21 @@ struct RootView: View {
 
             VStack(spacing: 6) {
                 SidebarItem(
-                    title: "图标间距",
+                    title: "图标间距".localized,
                     symbol: "arrow.left.and.right",
-                    isSelected: tab == .spacing,
+                    isSelected: model.currentTab == .spacing,
                     badge: "\(Int(model.spacing)) pt",
                     identifier: "nav-spacing"
-                ) { tab = .spacing }
+                ) { model.currentTab = .spacing }
 
                 SidebarItem(
-                    title: "隐藏图标",
+                    title: "隐藏图标".localized,
                     symbol: "eye.slash.fill",
-                    isSelected: tab == .hide,
+                    isSelected: model.currentTab == .hide,
                     badge: model.hiddenCount > 0 ? "\(model.hiddenCount)" : nil,
                     identifier: "nav-hide"
-                ) { tab = .hide }
+                ) { model.currentTab = .hide }
+
             }
             .padding(.horizontal, 12)
 
@@ -98,11 +108,11 @@ struct RootView: View {
 
             VStack(spacing: 2) {
                 SidebarItem(
-                    title: "关于",
+                    title: "关于".localized,
                     symbol: "info.circle.fill",
-                    isSelected: tab == .about,
+                    isSelected: model.currentTab == .about,
                     identifier: "nav-about"
-                ) { tab = .about }
+                ) { model.currentTab = .about }
 
                 Button {
                     NSApp.terminate(nil)
@@ -111,7 +121,7 @@ struct RootView: View {
                         Image(systemName: "power")
                             .font(.system(size: 13, weight: .semibold))
                             .frame(width: 20)
-                        Text("退出应用")
+                        Text("退出应用".localized)
                             .font(.system(size: 13, weight: .medium))
                         Spacer(minLength: 0)
                     }
@@ -122,7 +132,7 @@ struct RootView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("quit-app")
-                .help("退出后自动恢复所有被隐藏的图标")
+                .help("退出后自动恢复所有被隐藏的图标".localized)
             }
             .padding(.horizontal, 12)
             .padding(.top, 8)
@@ -136,12 +146,12 @@ struct RootView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 7) {
                 StatusDot(color: model.isVisibilityBlocked ? Theme.amber : (model.isHidingActive ? Theme.green : Color.white.opacity(0.32)), size: 6)
-                Text(model.isVisibilityBlocked ? "隐藏未生效" : (model.isHidingActive ? "隐藏生效中" : "全部图标可见"))
+                Text(model.isVisibilityBlocked ? "隐藏未生效".localized : (model.isHidingActive ? "隐藏生效中".localized : "全部图标可见".localized))
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                 Spacer(minLength: 0)
                 if model.isHidingActive {
-                    Text(model.isVisibilityBlocked ? "\(model.hiddenCount) 项待生效" : "\(model.hiddenCount) 项")
+                    Text(model.isVisibilityBlocked ? L10n.f("%1$d 项待生效", model.hiddenCount) : L10n.f("%1$d 项", model.hiddenCount))
                         .font(.system(size: 10.5, weight: .semibold, design: .rounded))
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -149,8 +159,8 @@ struct RootView: View {
 
             Text(
                 model.isVisibilityBlocked
-                    ? "部分项目暂不能安全隐藏；请到「隐藏图标」页查看原因，处理后会重试。"
-                    : (model.isHidingActive ? "退出应用会自动恢复全部图标与系统行为。" : "在「隐藏图标」中挑选不想看到的菜单栏项目。")
+                    ? "部分项目暂不能安全隐藏；请到「隐藏图标」页查看原因，处理后会重试。".localized
+                    : (model.isHidingActive ? "退出应用会自动恢复全部图标与系统行为。".localized : "在「隐藏图标」中挑选不想看到的菜单栏项目。".localized)
             )
                 .font(.system(size: 10.5))
                 .foregroundStyle(Theme.textTertiary)
@@ -164,7 +174,7 @@ struct RootView: View {
                     HStack(spacing: 5) {
                         Image(systemName: "arrow.counterclockwise")
                             .font(.system(size: 10, weight: .semibold))
-                        Text("全部恢复显示")
+                        Text("全部恢复显示".localized)
                             .font(.system(size: 11, weight: .semibold))
                     }
                     .foregroundStyle(Theme.textPrimary)
@@ -204,7 +214,7 @@ struct RootView: View {
 
     @ViewBuilder
     private var content: some View {
-        switch tab {
+        switch model.currentTab {
         case .spacing:
             SpacingPage()
         case .hide:
@@ -239,6 +249,8 @@ struct SidebarItem: View {
                 Text(title)
                     .font(.system(size: 13, weight: isSelected ? .semibold : .medium))
                     .foregroundStyle(isSelected ? Color.white : Theme.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.72)
                 Spacer(minLength: 0)
                 if let badge = badge {
                     Text(badge)

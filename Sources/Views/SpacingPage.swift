@@ -17,7 +17,7 @@ struct SpacingPage: View {
                 footnote
             }
             .padding(.horizontal, 28)
-            .padding(.top, 26)
+            .padding(.top, 12)
             .padding(.bottom, 22)
             .frame(maxWidth: 860, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -29,10 +29,10 @@ struct SpacingPage: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 5) {
-                Text("图标间距")
+                Text("图标间距".localized)
                     .font(.system(size: 29, weight: .bold, design: .rounded))
                     .foregroundStyle(Theme.textPrimary)
-                Text("拖动滑块，实时调整第三方菜单栏图标之间的空隙。")
+                Text("拖动滑块，实时调整第三方菜单栏图标之间的空隙。".localized)
                     .font(.system(size: 12.5))
                     .foregroundStyle(Theme.textSecondary)
             }
@@ -41,7 +41,7 @@ struct SpacingPage: View {
                 Circle()
                     .fill(Theme.green)
                     .frame(width: 6, height: 6)
-                Text("拖动即预览")
+                Text("拖动即预览".localized)
                     .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
             }
@@ -72,11 +72,11 @@ struct SpacingPage: View {
                         Image(systemName: "arrow.left.and.right")
                             .font(.system(size: 11, weight: .bold))
                             .foregroundStyle(Theme.accentA)
-                        Text("图标间距")
+                        Text("图标间距".localized)
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                     }
-                    Text("图标之间的空隙。数值越大，排列越舒展。")
+                    Text("图标之间的空隙。数值越大，排列越舒展。".localized)
                         .font(.system(size: 11.5))
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -100,7 +100,7 @@ struct SpacingPage: View {
                 range: 0...16,
                 step: 1,
                 colors: [Theme.accentA, Theme.accentB],
-                label: "图标间距"
+                label: "图标间距".localized
             ) { editing in
                 if !editing {
                     model.endSliderEditing()
@@ -120,11 +120,11 @@ struct SpacingPage: View {
                         Image(systemName: "rectangle.dashed")
                             .font(.system(size: 11, weight: .bold))
                             .foregroundStyle(Theme.accentC)
-                        Text("选中边距")
+                        Text("选中边距".localized)
                             .font(.system(size: 13.5, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                     }
-                    Text("图标选中或悬停区域的留白，也会让图标之间更宽松。")
+                    Text("图标选中或悬停区域的留白，也会让图标之间更宽松。".localized)
                         .font(.system(size: 11.5))
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -148,7 +148,7 @@ struct SpacingPage: View {
                 range: 0...16,
                 step: 1,
                 colors: [Theme.accentC, Theme.accentA],
-                label: "选中边距"
+                label: "选中边距".localized
             ) { editing in
                 if !editing {
                     model.endSliderEditing()
@@ -195,13 +195,13 @@ struct SpacingPage: View {
                     }
                     Spacer(minLength: 8)
                     HStack(spacing: 8) {
-                        Button("恢复初始值") {
+                        Button("恢复初始值".localized) {
                             model.resetSpacingToInitial()
                         }
                         .buttonStyle(SoftButtonStyle())
                         .disabled(isAtInitial)
                         .opacity(isAtInitial ? 0.45 : 1)
-                        .help("恢复为首次打开应用时的间距（\(model.initialSpacing) pt / \(model.initialPadding) pt）")
+                .help(L10n.f("恢复为首次打开应用时的间距（%1$d pt / %2$d pt）", model.initialSpacing, model.initialPadding))
                         .accessibilityIdentifier("reset-spacing")
 
                         Button {
@@ -214,7 +214,7 @@ struct SpacingPage: View {
                                         .scaleEffect(0.72)
                                         .frame(width: 11, height: 11)
                                 }
-                                Text(model.isSpacingBusy ? "应用中…" : "立即应用")
+                                Text(model.isSpacingBusy ? "应用中…".localized : "立即应用".localized)
                             }
                         }
                         .buttonStyle(AccentButtonStyle())
@@ -227,7 +227,7 @@ struct SpacingPage: View {
                 Rectangle().fill(Color.white.opacity(0.065)).frame(height: 1)
 
                 HStack(spacing: 9) {
-                    Text("自动应用")
+                    Text("自动应用".localized)
                         .font(.system(size: 12.5, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     Button {
@@ -237,9 +237,9 @@ struct SpacingPage: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("auto-apply-toggle")
-                    .accessibilityLabel("自动应用")
-                    .accessibilityValue(model.autoApply ? "已开启" : "已关闭")
-                    Text(model.autoApply ? "松开滑块后自动让菜单栏生效" : "手动点击「立即应用」后生效")
+                    .accessibilityLabel("自动应用".localized)
+                    .accessibilityValue(model.autoApply ? "已开启".localized : "已关闭".localized)
+                    Text(model.autoApply ? "松开滑块后自动让菜单栏生效".localized : "手动点击「立即应用」后生效".localized)
                         .font(.system(size: 11))
                         .foregroundStyle(Theme.textTertiary)
                     Spacer(minLength: 0)
@@ -247,16 +247,16 @@ struct SpacingPage: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 6) {
-                        Text("随间距重启的应用")
+                        Text("随间距重启的应用".localized)
                             .font(.system(size: 11.5, weight: .semibold))
                             .foregroundStyle(Theme.textSecondary)
-                        Text("点击可排除，避免重启某个应用")
+                        Text("点击可排除，避免重启某个应用".localized)
                             .font(.system(size: 10.5))
                             .foregroundStyle(Theme.textTertiary)
                     }
 
                     if model.spacingParticipantCandidates.isEmpty {
-                        Text("未检测到正在运行的第三方菜单栏应用。")
+                        Text("未检测到正在运行的第三方菜单栏应用。".localized)
                             .font(.system(size: 11))
                             .foregroundStyle(Theme.textTertiary)
                     } else {
@@ -283,10 +283,10 @@ struct SpacingPage: View {
 
     private var statusTitle: String {
         switch model.spacingPhase {
-        case .applying: return "正在应用新间距"
-        case .applied: return "间距已就绪"
-        case .failed: return "部分应用未生效"
-        case .idle: return model.pendingSpacingChange ? "有未应用的更改" : "间距已就绪"
+        case .applying: return "正在应用新间距".localized
+        case .applied: return "间距已就绪".localized
+        case .failed: return "部分应用未生效".localized
+        case .idle: return model.pendingSpacingChange ? "有未应用的更改".localized : "间距已就绪".localized
         }
     }
 
@@ -333,7 +333,7 @@ struct SpacingPage: View {
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(Theme.textTertiary)
                 .padding(.top, 1)
-            Text("macOS 27 起，系统自带图标（Wi‑Fi、电池、控制中心、时钟等）的间距由系统固定；天气与输入法菜单由系统托管，不会随调节自动重启。本页调节作用于第三方应用图标；应用列表来自实时的菜单栏清单（需辅助功能权限，未授权时仅按运行状态推测）。间距设置会被系统记住；重启应用或重新登录后依然生效。\n图标很多时，间距过大可能让菜单栏出现「≪」折叠指示——减小间距或先在「隐藏图标」里收起几个图标即可。")
+            Text("macOS 27 起，系统自带图标（Wi‑Fi、电池、控制中心、时钟等）的间距由系统固定；天气与输入法菜单由系统托管，不会随调节自动重启。本页调节作用于第三方应用图标；应用列表来自实时的菜单栏清单（需辅助功能权限，未授权时仅按运行状态推测）。间距设置会被系统记住；重启应用或重新登录后依然生效。\n图标很多时，间距过大可能让菜单栏出现「≪」折叠指示——减小间距或先在「隐藏图标」里收起几个图标即可。".localized)
                 .font(.system(size: 10.5))
                 .foregroundStyle(Theme.textTertiary)
                 .lineSpacing(2)
@@ -367,7 +367,7 @@ struct AppChip: View {
                     Text("×\(app.iconCount)")
                         .font(.system(size: 10, weight: .semibold, design: .rounded))
                         .foregroundStyle(included ? Theme.accentA.opacity(0.95) : Theme.textTertiary)
-                        .help("该应用当前发布了 \(app.iconCount) 个菜单栏图标，会一起重启")
+                        .help(L10n.f("该应用当前发布了 %1$d 个菜单栏图标，会一起重启", app.iconCount))
                 }
                 Image(systemName: included ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 10.5, weight: .semibold))
@@ -388,11 +388,15 @@ struct AppChip: View {
         .buttonStyle(.plain)
         .onHover { _hovering.wrappedValue = $0 }
         .help(
-            (included ? "点击后不再重启 \(app.name)" : "点击后让 \(app.name) 参与间距生效")
-                + (app.iconCount > 1 ? "（共 \(app.iconCount) 个菜单栏图标，一起重启）" : "")
+            (included ? L10n.f("点击后不再重启 %1$@", app.name) : L10n.f("点击后让 %1$@ 参与间距生效", app.name))
+                + (app.iconCount > 1 ? L10n.f("（共 %1$d 个菜单栏图标，一起重启）", app.iconCount) : "")
         )
         .accessibilityIdentifier("spacing-chip-\(app.bundleID)")
-        .accessibilityLabel("\(app.name)，\(app.iconCount > 0 ? "\(app.iconCount) 个图标，" : "")\(included ? "参与间距生效" : "不参与间距生效")")
+        .accessibilityLabel(
+            "\(app.name)，"
+                + (app.iconCount > 0 ? L10n.f("%1$d 个图标，", app.iconCount) : "")
+                + (included ? "参与间距生效".localized : "不参与间距生效".localized)
+        )
     }
 }
 
@@ -423,7 +427,7 @@ struct MenuBarPreview: View {
         PreviewSample(symbol: "thermometer.medium", text: "46°"),
         PreviewSample(symbol: "cat.fill"),
         PreviewSample(symbol: "cloud.sun.fill", text: "0°C"),
-        PreviewSample(text: "拼", isGlyph: true),
+        PreviewSample(text: "拼".localized, isGlyph: true),
     ]
 
     var body: some View {
@@ -476,7 +480,7 @@ struct MenuBarPreview: View {
         )
         .shadow(color: Color.black.opacity(0.32), radius: 22, x: 0, y: 12)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("菜单栏实时预览，当前间距 \(Int(spacing)) 点，选中边距 \(Int(padding)) 点"))
+        .accessibilityLabel(Text(L10n.f("菜单栏实时预览，当前间距 %1$d 点，选中边距 %2$d 点", Int(spacing), Int(padding))))
     }
 
     private var menuBarRow: some View {
@@ -485,16 +489,16 @@ struct MenuBarPreview: View {
                 Image(systemName: "apple.logo")
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.95))
-                Text("菜单栏工坊")
+                Text("菜单栏工坊".localized)
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.94))
-                Text("文件")
+                Text("文件".localized)
                     .font(.system(size: 11))
                     .foregroundStyle(.white.opacity(0.68))
-                Text("编辑")
+                Text("编辑".localized)
                     .font(.system(size: 11))
                     .foregroundStyle(.white.opacity(0.68))
-                Text("显示")
+                Text("显示".localized)
                     .font(.system(size: 11))
                     .foregroundStyle(.white.opacity(0.68))
             }
@@ -508,7 +512,7 @@ struct MenuBarPreview: View {
                 Image(systemName: "battery.75").font(.system(size: 13.5, weight: .medium))
                 Image(systemName: "wifi").font(.system(size: 12, weight: .semibold))
                 Image(systemName: "switch.2").font(.system(size: 12, weight: .semibold))
-                Text("周三 02:56").font(.system(size: 10.5, weight: .medium))
+                Text("周三 02:56".localized).font(.system(size: 10.5, weight: .medium))
             }
             .foregroundStyle(.white.opacity(0.92))
             .padding(.leading, 14)
@@ -555,7 +559,7 @@ struct MenuBarPreview: View {
         HStack(spacing: 8) {
             HStack(spacing: 5) {
                 StatusDot(color: Theme.green, size: 5)
-                Text("实时预览")
+                Text("实时预览".localized)
                     .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.90))
             }
@@ -566,7 +570,7 @@ struct MenuBarPreview: View {
 
             HStack(spacing: 5) {
                 Circle().fill(Theme.accentA).frame(width: 5, height: 5)
-                Text("第三方图标随滑块变化")
+                Text("第三方图标随滑块变化".localized)
                     .font(.system(size: 10.5))
                     .foregroundStyle(.white.opacity(0.62))
             }
@@ -577,7 +581,7 @@ struct MenuBarPreview: View {
             Image(systemName: "lock.fill")
                 .font(.system(size: 8.5, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.45))
-            Text("系统图标间距由 macOS 固定")
+            Text("系统图标间距由 macOS 固定".localized)
                 .font(.system(size: 10.5))
                 .foregroundStyle(.white.opacity(0.55))
         }

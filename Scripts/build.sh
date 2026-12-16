@@ -45,6 +45,11 @@ if [ -f "$ROOT/Resources/Icon/AppIcon-512.png" ]; then
   cp "$ROOT/Resources/Icon/AppIcon-512.png" "$APP/Contents/Resources/AppIcon-512.png"
 fi
 
+if [ -d "$ROOT/Resources/Localization" ]; then
+  rm -rf "$APP/Contents/Resources/Localization"
+  cp -R "$ROOT/Resources/Localization" "$APP/Contents/Resources/Localization"
+fi
+
 echo "==> Ad-hoc signing…"
 codesign --force --deep --sign - --timestamp=none "$APP" >/dev/null 2>&1 || {
   echo "!! codesign failed; continuing with unsigned bundle"

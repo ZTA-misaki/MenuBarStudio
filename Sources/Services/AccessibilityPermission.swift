@@ -12,9 +12,13 @@ import ApplicationServices
 /// the list automatically. Instead the user adds the app under
 /// System Settings → Privacy & Security → System & App Protection Override
 /// (`系统与 App 保护覆盖` in the Simplified Chinese UI) and chooses
-/// "Override System Protections". We therefore register an AX request (so the
-/// app appears under "Recently Requested" where available) and open that pane
-/// directly instead of relying on the old prompt.
+/// "Override System Protections". We therefore open that pane directly.
+///
+/// Do NOT call `AXIsProcessTrustedWithOptions(prompt: true)` in the click
+/// path here: on macOS 27.3 it no longer shows a prompt but can block the
+/// caller for ~8–10 seconds and opens System Settings at the wrong (General)
+/// pane, which made the click look dead and raced the direct open below.
+/// The user can pick the app via "+" → "Choose App…" in the permission pane.
 enum AccessibilityPermission {
     static var isTrusted: Bool {
         AXIsProcessTrusted()
@@ -22,16 +26,9 @@ enum AccessibilityPermission {
 
     static let settingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
 
-    /// Registers an Accessibility request with TCC and opens the permission
-    /// pane. On macOS 27.3 the prompt is suppressed (a documented system
-    /// change), so opening the pane is what actually lets the user grant it;
-    /// the request call still helps the app show up under “Recently
-    /// Requested” in the pane's + menu. On earlier systems the prompt may also
-    /// appear.
+    /// Opens the permission pane directly. Kept synchronous and cheap so the
+    /// button reacts immediately on every page.
     static func beginGrantFlow() {
-        let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-        let options = [key: true] as CFDictionary
-        _ = AXIsProcessTrustedWithOptions(options)
         openSettings()
     }
 

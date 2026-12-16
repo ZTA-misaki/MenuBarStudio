@@ -8,7 +8,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 <!-- Record changes for the next release here. -->
 
+## [1.2.0] - 2026-12-17
+
+Adds a five-language interface and removes the remaining delay from the Accessibility permission button.
+
+### Added
+
+- **Five interface languages:** Simplified Chinese (`zh-Hans`), English (`en`), Japanese (`ja`), Korean (`ko`) and Russian (`ru`), selectable at any time. App names are localised too (菜单栏工坊 / MenuBar Studio / メニューバー工房 / 메뉴바 스튜디오 / MenuBar Studio).
+- **Persistent top-right language switcher.** A segmented control (globe + localised `语言设置 / Language Settings` label + all five native language names, active pill in the accent gradient) is pinned above every page and stays visible on Spacing, Hide and About. One click applies immediately without a restart and saves the choice. It is the only language-setting area: there is no language entry in the sidebar, no separate language page, and no language item in the app menu or menu bar menu.
+- **Localization infrastructure.** `Sources/Localization/Localization.swift` (`AppLanguage`, `L10n.t/f`, `L10n.current`, `String.localized`) with five JSON tables in `Resources/Localization/` (210 keys each, keyed by the original Simplified Chinese UI string; missing keys fall back to Chinese, then the key). `Scripts/build.sh` copies the tables into `Contents/Resources/Localization`. The default language is the first supported one in macOS preferred languages, else Simplified Chinese; the choice is stored in `appLanguage` and restored on launch.
+- **Whole-UI coverage:** window title, sidebar, page text, system-item names and details, preview-strip sample text, permission card and feedback, menus, status-bar menu, tooltips and dynamic notes. In the non-Chinese languages the permission guide shows the macOS 27.3 system labels in the interface language, with the original Chinese label in parentheses for Chinese macOS; the About → 权限与隐私 paragraph uses the target-language system names only. App-owned labels remain normally localised.
+- **Language-independent dynamic state:** spacing apply notes (`SpacingApplyNote`), `SpacingPhase.failed(Int)`, permission feedback (`AccessibilityFeedback`) and hiding blockers are derived from the current language instead of stored as fixed strings, so state produced before a switch re-renders in the new language. Changing language re-runs the visibility evaluation when hiding is active; AppKit menus, window title and status-item tooltip refresh via the `appLanguageDidChange` notification.
+- **`Scripts/check_localization.py`** validates the five tables: key-set parity with `zh-Hans`, printf placeholder parity, no empty values, no stray `%`, and no Han characters outside the parenthesised Chinese label references in 「…」 for en/ko/ru.
+
+### Changed
+
+- The About page and version display follow the selected language; its 权限与隐私 copy describes the macOS 27.3 flow.
+- `打开授权设置…` feedback (`.settingsOpened`) now matches the shortened click path and points to `选择 App…` when the app is not listed under Recently Requested.
+- The primary permission button no longer registers an Accessibility request; the app may not appear under Recently Requested on macOS 27.3. Use **+** → **选择 App…** if it is not listed.
+- Build output now includes `Contents/Resources/Localization`; `Scripts/check_localization.py` added.
+
+### Fixed
+
+- **Permission primary button could stall for ~8–10 s and open the wrong pane.** 1.1.1 still called `AXIsProcessTrustedWithOptions(prompt: true)` before opening Settings. On macOS 27.3 that call can block for ~8–10 s and open System Settings at the General pane, so the Spacing page's `打开授权设置…` button could appear dead (the Hide page worked once the call was warm). 1.2.0's `beginGrantFlow()` only opens `x-apple.systempreferences:…Privacy_Accessibility`; the prompt API is no longer called. Verified: click → the `系统与App保护覆盖` pane in about 1.7 s.
+- Localised dynamic feedback: re-check feedback created in one language now re-renders when the language changes, and hiding blockers are produced in the active language.
+
 ## [1.1.1] - 2026-12-17
+
+> **Superseded detail:** the 1.1.1 notes below say `打开授权设置…` "registers the request". 1.1.1 still called `AXIsProcessTrustedWithOptions(prompt: true)` before opening the pane; on macOS 27.3 that could block for ~8–10 s and open the wrong pane. 1.2.0 removes the prompt call and only opens the pane directly.
 
 Fixes the Accessibility permission flow on macOS 27.3, where the system no longer shows the old grant alert or adds the app to the permission list automatically.
 

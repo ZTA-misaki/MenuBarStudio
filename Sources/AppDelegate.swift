@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var window: NSWindow?
     private var statusItem: NSStatusItem?
+    private var languageObserver: NSObjectProtocol?
 
     // MARK: Lifecycle
 
@@ -18,9 +19,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setupStatusItem()
         showWindow()
         NSApp.activate(ignoringOtherApps: true)
+        languageObserver = NotificationCenter.default.addObserver(
+            forName: .appLanguageDidChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.applyLanguageToAppKit()
+            }
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        if let languageObserver = languageObserver {
+            NotificationCenter.default.removeObserver(languageObserver)
+        }
         model.shutdown()
     }
 
@@ -42,30 +55,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         mainMenu.addItem(appMenuItem)
         let appMenu = NSMenu()
         appMenu.addItem(
-            withTitle: "关于菜单栏工坊",
+            withTitle: "关于菜单栏工坊".localized,
             action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
             keyEquivalent: ""
         )
         appMenu.addItem(.separator())
         appMenu.addItem(
-            withTitle: "隐藏菜单栏工坊",
+            withTitle: "隐藏菜单栏工坊".localized,
             action: #selector(NSApplication.hide(_:)),
             keyEquivalent: "h"
         )
         let hideOthers = appMenu.addItem(
-            withTitle: "隐藏其他",
+            withTitle: "隐藏其他".localized,
             action: #selector(NSApplication.hideOtherApplications(_:)),
             keyEquivalent: "h"
         )
         hideOthers.keyEquivalentModifierMask = [.command, .option]
         appMenu.addItem(
-            withTitle: "全部显示",
+            withTitle: "全部显示".localized,
             action: #selector(NSApplication.unhideAllApplications(_:)),
             keyEquivalent: ""
         )
         appMenu.addItem(.separator())
         appMenu.addItem(
-            withTitle: "退出菜单栏工坊",
+            withTitle: "退出菜单栏工坊".localized,
             action: #selector(NSApplication.terminate(_:)),
             keyEquivalent: "q"
         )
@@ -73,14 +86,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let windowMenuItem = NSMenuItem()
         mainMenu.addItem(windowMenuItem)
-        let windowMenu = NSMenu(title: "窗口")
+        let windowMenu = NSMenu(title: "窗口".localized)
         windowMenu.addItem(
-            withTitle: "关闭窗口",
+            withTitle: "关闭窗口".localized,
             action: #selector(NSWindow.performClose(_:)),
             keyEquivalent: "w"
         )
         windowMenu.addItem(
-            withTitle: "最小化",
+            withTitle: "最小化".localized,
             action: #selector(NSWindow.performMiniaturize(_:)),
             keyEquivalent: "m"
         )
@@ -103,7 +116,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             backing: .buffered,
             defer: false
         )
-        window.title = "菜单栏工坊"
+        window.title = "菜单栏工坊".localized
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.titlebarSeparatorStyle = .none
@@ -155,18 +168,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Rebuild everything AppKit owns (main menu, window title, status item
+    /// tooltip/description) after a language switch. SwiftUI pages re-render
+    /// on their own via `AppModel.language`.
+    private func applyLanguageToAppKit() {
+        setupMainMenu()
+        window?.title = "菜单栏工坊".localized
+        if let button = statusItem?.button {
+            let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
+            let image = NSImage(
+                systemSymbolName: "slider.horizontal.3",
+                accessibilityDescription: "菜单栏工坊".localized
+            )?.withSymbolConfiguration(config)
+            image?.isTemplate = true
+            button.image = image
+            button.toolTip = "菜单栏工坊".localized
+        }
+    }
+
     // MARK: Status item
 
     private func setupStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = item.button {
             let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
-            let image = NSImage(systemSymbolName: "slider.horizontal.3", accessibilityDescription: "菜单栏工坊")?
+            let image = NSImage(systemSymbolName: "slider.horizontal.3", accessibilityDescription: "菜单栏工坊".localized)?
                 .withSymbolConfiguration(config)
             image?.isTemplate = true
             button.image = image
             button.imagePosition = .imageOnly
-            button.toolTip = "菜单栏工坊"
+            button.toolTip = "菜单栏工坊".localized
             button.target = self
             button.action = #selector(statusItemClicked(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -184,13 +215,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func presentStatusMenu(from sender: NSStatusBarButton) {
         let menu = NSMenu()
-        let open = NSMenuItem(title: "打开菜单栏工坊", action: #selector(menuOpen), keyEquivalent: "")
+        let open = NSMenuItem(title: "打开菜单栏工坊".localized, action: #selector(menuOpen), keyEquivalent: "")
         open.target = self
         menu.addItem(open)
 
         if model.isHidingActive {
             let reveal = NSMenuItem(
-                title: "恢复全部隐藏图标（\(model.hiddenCount)）",
+                title: L10n.f("恢复全部隐藏图标（%1$d）", model.hiddenCount),
                 action: #selector(menuReveal),
                 keyEquivalent: ""
             )
@@ -199,7 +230,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "退出菜单栏工坊", action: #selector(menuQuit), keyEquivalent: "")
+        let quit = NSMenuItem(title: "退出菜单栏工坊".localized, action: #selector(menuQuit), keyEquivalent: "")
         quit.target = self
         menu.addItem(quit)
 
