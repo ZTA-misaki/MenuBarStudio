@@ -13,6 +13,7 @@ body:
         - No third-party dependencies, no network access, no telemetry.
         - Hiding works per app (or per built-in system item) through a private macOS allow-list mechanism; persistent hiding after quit and per-icon hiding inside one app are not possible.
         - The UI is available in Simplified Chinese, English, Japanese, Korean and Russian; the top-right switcher is the only language control. Non-Chinese permission cards are fully localised with real macOS 27.3 labels and contain no Chinese labels.
+        - Releases are distributed as a DMG (open it and drag `MenuBar Studio.app` into Applications); a zip is also available.
 
         Please search existing issues first.
 

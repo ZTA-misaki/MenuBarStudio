@@ -29,7 +29,7 @@ MenuBar Studio (菜单栏工坊) is a small, local-first SwiftUI + AppKit utilit
 
 ## Install
 
-**From a release.** Download the latest zip from this repository's **Releases** page, unzip it and drag `MenuBar Studio.app` into `/Applications`. Releases are ad-hoc signed and **not notarized**: on first launch, right-click the app → **Open** (or run `xattr -dr com.apple.quarantine "/Applications/MenuBar Studio.app"`). Run the app from `/Applications`.
+**From a release.** Download the latest **DMG** from this repository's **Releases** page, open it and drag `MenuBar Studio.app` into `/Applications`. A **zip** is also attached as an alternative; `SHA256SUMS.txt` lists checksums. Releases are ad-hoc signed and **not notarized**: on first launch, right-click the app → **Open** (or run `xattr -dr com.apple.quarantine "/Applications/MenuBar Studio.app"`). Run the app from `/Applications`.
 
 **From source.**
 
@@ -63,14 +63,12 @@ The interface is available in Simplified Chinese, English, Japanese, Korean and 
 - **Not native-reviewed.**
   Translations are checked for consistency and no-Chinese-label rules, not by native speakers.
 
-## What's new in 1.3.0
+## What's new in 1.3.1
 
-- **A shorter permission card.**
-  Compact 3-step card, short feedback and a collapsed **为什么需要辅助功能？** disclosure; ~311 px instead of ~516 px in Chinese. All five languages updated.
-- **Smooth scrolling on Icon Spacing.**
-  A looping pulse inside the preview footer (in the scroll view) became a static green dot. Frame time dropped from ~25.5 ms to ~8.3 ms — on par with Hide Icons.
-- **Slimmer docs.**
-  This README is now a landing page; details live below. Translation tables hold 219 keys (old unused card copy remains).
+- **DMG installer.**
+  Open the DMG and drag `MenuBar Studio.app` into Applications; the zip remains an alternative. `Scripts/package_dmg.sh` builds the DMG (UDZO, HFS+).
+- **From 1.3.0:**
+  A compact 3-step permission card with a collapsed **为什么需要辅助功能？** disclosure (~311 px, down from ~516 px), and smooth Icon Spacing scrolling (~8.3 ms/frame, matching Hide Icons). Translation tables: 219 keys.
 
 ## Docs
 

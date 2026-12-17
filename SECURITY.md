@@ -6,7 +6,7 @@ MenuBar Studio is a local-only macOS utility. It reads menu bar structure throug
 
 | Version | Supported |
 | --- | --- |
-| 1.3.x (current: 1.3.0) | Yes |
+| 1.3.x (current: 1.3.1) | Yes |
 | 1.2.x and earlier | No |
 
 Only the latest 1.3.x release receives fixes; fixes ship in the next release (no backports). macOS 27 on Apple Silicon only.
@@ -28,7 +28,7 @@ Include: impact (what an attacker could do), affected version/build + macOS buil
 
 ## Safer use
 
-- Download only from this repository's Releases page, or build from source. Do not disable Gatekeeper globally.
+- Download the DMG (or zip) only from this repository's Releases page, or build from source. Do not disable Gatekeeper globally.
 - Keep the app in `/Applications`; it pauses hiding if it runs elsewhere and blocks hiding when visible apps outside `/Applications` would be hidden unintentionally.
 - Review the permission guide in the app or [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) before granting; remove the Accessibility entry with **−** to revoke. **全部显示** or quitting releases hiding.
 - Uninstall: quit, remove `/Applications/MenuBar Studio.app`, `defaults delete com.zta.MenuBarStudio`, delete the two host spacing keys, and remove the Accessibility entry. Commands: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md#install-reset-and-uninstall).

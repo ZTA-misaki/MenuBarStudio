@@ -22,7 +22,8 @@
 - [ ] Languages: switcher stays top-right only; permission/About labels are fully target-language (en/ko/ru: 0 Han & 0 CJK punctuation; ja: official labels, no Chinese); `python3 Scripts/check_localization.py` passes 5 × 219 keys.
 - [ ] No `repeatForever` or continuous animation inside `ScrollView` content; decorative/glow layers stay `.allowsHitTesting(false)`.
 - [ ] [CHANGELOG.md](../CHANGELOG.md) updated under `[Unreleased]`; docs updated (README(s), ARCHITECTURE, TESTING, TROUBLESHOOTING as needed).
-- [ ] No `dist/`, `.build/`, zip or personal paths; UI screenshots updated if needed (no personal information).
+- [ ] No `dist/`, `.build/`, DMG/zip or personal paths; UI screenshots updated if needed (no personal information).
+- [ ] If packaging changed: `Scripts/package_dmg.sh` builds the DMG (UDZO, HFS+; app + `Applications` symlink + `安装说明.txt`); the mounted DMG and `SHA256SUMS.txt` are verified; the zip remains available.
 - [ ] Test machine restored: spacing 0 / 0, all icons visible, no probes; contributions are MIT-licensed and follow the code of conduct.
 
 ## Not tested / risk

@@ -29,7 +29,7 @@ MenuBar Studio（菜单栏工坊）是一个纯本地、小巧的 SwiftUI + AppK
 
 ## 安装
 
-**从 Release 安装。** 在本仓库的 **Releases** 页面下载最新 zip，解压后把 `MenuBar Studio.app` 拖入 `/Applications`。Release 使用 ad-hoc 签名、**未经公证**：首次启动请右键应用 →「打开」（或运行 `xattr -dr com.apple.quarantine "/Applications/MenuBar Studio.app"`）。请从 `/Applications` 运行。
+**从 Release 安装。** 在本仓库的 **Releases** 页面下载最新 **DMG**，打开后把 `MenuBar Studio.app` 拖入 `/Applications`。也提供 **zip** 作为备选；校验和见 `SHA256SUMS.txt`。Release 使用 ad-hoc 签名、**未经公证**：首次启动请右键应用 →「打开」（或运行 `xattr -dr com.apple.quarantine "/Applications/MenuBar Studio.app"`）。请从 `/Applications` 运行。
 
 **从源码构建。**
 
@@ -63,14 +63,12 @@ MenuBar Studio 只读使用辅助功能，按应用归组并统计菜单栏项�
 - **翻译未经母语者审校。**
   只检查了一致性与「非中文界面不含中文标签」规则，未由母语者逐条审校。
 
-## 1.3.0 新变化
+## 1.3.1 新变化
 
-- **更短的权限卡片。**
-  紧凑的 3 步卡片、更短的反馈，以及默认折叠的 **为什么需要辅助功能？** 说明；中文卡片高度从约 516 px 降到约 311 px。五种语言均已更新。
-- **「图标间距」滚动更顺滑。**
-  预览页脚里循环播放的脉冲点（位于滚动视图内）改为静态绿点；帧时间从约 25.5 ms 降到约 8.3 ms，与「隐藏图标」页相当。
-- **文档瘦身。**
-  本 README 现在是落地页，细节见下方文档。翻译表现有 219 个键（旧卡片文案仍保留但不再使用）。
+- **DMG 安装包。**
+  打开 DMG，把 `MenuBar Studio.app` 拖入「应用程序」；zip 仍作为备选。`Scripts/package_dmg.sh` 负责生成 DMG（UDZO、HFS+）。
+- **来自 1.3.0：**
+  紧凑的 3 步权限卡片与默认折叠的 **为什么需要辅助功能？** 说明（约 311 px，原约 516 px）；「图标间距」滚动顺滑（约 8.3 ms/帧，与「隐藏图标」相当）。翻译表 219 个键。
 
 ## 文档
 

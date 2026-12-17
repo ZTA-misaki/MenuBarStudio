@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Common fixes for MenuBar Studio 1.3.0. Architecture and test evidence: [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md).
+Common fixes for MenuBar Studio 1.3.1. Architecture and test evidence: [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md).
 
 ## Permission card
 
@@ -13,8 +13,8 @@ On macOS 27.3 macOS no longer shows the old authorization prompt and does not ad
 - **Wrong choice:** if you chose **选择 Apps**, remove the entry with **−** and add it again with **覆盖系统保护**. Limited access is not enough.
 - **Can't find the app:** the app no longer registers a request (since 1.2.0), so it may not appear under **最近请求 / Recently Requested**; use **选择 App…** → **应用程序** → 菜单栏工坊. Grant the copy running from `/Applications`.
 - **Feedback:** after **打开授权设置…** the card shows `已打开设置页，请按上方步骤操作。`; **重新检查** shows `尚未检测到授权（HH:mm:ss 检查）· 请按上方步骤操作。`, a granted confirmation, or `已检测到授权，正在读取这台 Mac 的菜单栏清单…`. The full explanation is behind **为什么需要辅助功能？**.
-- **Buttons on the Icon Spacing page do nothing:** fixed in 1.2.1; real mouse clicks on the compact card were re-verified in 1.3.0. If it still happens, update to 1.3.0, click the window once to activate it, and retry. On 1.2.0 this was the preview hit-test bug.
-- **Chinese labels in a non-Chinese card:** fixed in 1.2.2 (real macOS 27.3 names for each language). If you see one on 1.3.0, report the interface language with a screenshot.
+- **Buttons on the Icon Spacing page do nothing:** fixed in 1.2.1; real mouse clicks on the compact card were re-verified in 1.3.0. If it still happens, update to 1.3.1, click the window once to activate it, and retry. On 1.2.0 this was the preview hit-test bug.
+- **Chinese labels in a non-Chinese card:** fixed in 1.2.2 (real macOS 27.3 names for each language). If you see one on 1.3.1, report the interface language with a screenshot.
 - **Permission not detected:** `tccutil reset Accessibility com.zta.MenuBarStudio` only clears an existing grant; it does not add the app. After rebuilding or replacing the app, macOS may treat the ad-hoc-signed binary as new — remove the old entry with **−** and add the new build again. Revoking: remove the entry with **−**.
 - **Fallback mode:** without the grant, spacing and hiding still work and the app list is estimated from running apps. The live AX inventory is unverified (permission was never granted on the build machine).
 
@@ -23,7 +23,7 @@ On macOS 27.3 macOS no longer shows the old authorization prompt and does not ad
 - The only language control is the top-right segmented switcher (globe + `语言设置` + five native names): 简体中文, English, 日本語, 한국어, Русский. It switches everything immediately and saves `appLanguage`; there is no sidebar, page or menu language entry.
 - Reset: quit the app, then `defaults delete com.zta.MenuBarStudio appLanguage` (or `defaults delete com.zta.MenuBarStudio` for all settings). Valid raw values: `zh-Hans`, `en`, `ja`, `ko`, `ru`.
 - Default: the first supported language in macOS preferred languages, else Simplified Chinese. A missing translation falls back to Simplified Chinese, then to the raw key.
-- If a non-Chinese permission card shows a Chinese label or note on 1.3.0+, that is a bug — report the interface language with a screenshot.
+- If a non-Chinese permission card shows a Chinese label or note on 1.3.1+, that is a bug — report the interface language with a screenshot.
 
 ## Hiding
 
@@ -49,7 +49,8 @@ On macOS 27.3 macOS no longer shows the old authorization prompt and does not ad
 
 ## Install, reset and uninstall
 
-- **"Cannot verify the developer" / quarantined:** right-click the app → **Open**, or run `xattr -dr com.apple.quarantine "/Applications/MenuBar Studio.app"`. Releases are ad-hoc signed and not notarized; download only from this repository's Releases page or build from source.
+- **Install from the DMG:** open `MenuBar Studio 1.3.1.dmg`, drag `MenuBar Studio.app` onto the `Applications` shortcut (or into `/Applications`), then eject the volume. A zip is also available as an alternative; `SHA256SUMS.txt` lists checksums.
+- **"Cannot verify the developer" / quarantined:** right-click the app → **Open**, or run `xattr -dr com.apple.quarantine "/Applications/MenuBar Studio.app"`. Releases are ad-hoc signed and not notarized; download only the DMG or zip from this repository's Releases page, or build from source.
 - **Run it from `/Applications`:** macOS 27 hides apps from other locations while hiding is active, and MenuBar Studio pauses hiding if it runs elsewhere.
 - **Reset settings:**
   ```bash

@@ -1,15 +1,19 @@
 # Testing and verification
 
-MenuBar Studio has no automated test suite or CI. This page records the latest verification (v1.3.0), the evidence behind it, and what remains unverified. Release-by-release history lives in [CHANGELOG.md](../CHANGELOG.md).
+MenuBar Studio has no automated test suite or CI. This page records the latest verification (v1.3.0–v1.3.1), the evidence behind it, and what remains unverified. Release-by-release history lives in [CHANGELOG.md](../CHANGELOG.md).
 
 All live tests ran on one Apple Silicon Mac, macOS 27.3 (26C62), system language zh-Hans, in **fallback mode**: Accessibility was never granted, so the live `AXExtrasMenuBar` inventory and grant/revoke transitions remain unverified.
 
 ## Environment
 
-- App **1.3.0 (build 8)**, ad-hoc signed, run from `/Applications`.
+- App **1.3.1 (build 9)**, ad-hoc signed, run from `/Applications`; behavioural results below were measured on **1.3.0 (build 8)** — app code is identical (1.3.1 is packaging-only).
 - ~14 visible menu bar items, including Stats, State and Clash; three third-party owners took part in spacing checks.
 - No permission was granted at any point (`tccutil reset Accessibility com.zta.MenuBarStudio` did not help and does not add the app).
-- **Scroll probe (temporary):** a local-only `ScrollProbe.swift` + launch-argument hook auto-scrolled the page's `NSScrollView` at 120 Hz for 10 s and recorded `CADisplayLink` frame intervals. It was removed before release; shipped 1.3.0 builds do not contain it.
+- **Scroll probe (temporary):** a local-only `ScrollProbe.swift` + launch-argument hook auto-scrolled the page's `NSScrollView` at 120 Hz for 10 s and recorded `CADisplayLink` frame intervals. It was removed before release; shipped 1.3.0/1.3.1 builds do not contain it.
+
+### v1.3.1 packaging (build 9)
+
+1.3.1 is packaging-only: app code, translations and screenshots are identical to 1.3.0. `Scripts/package_dmg.sh` builds `MenuBar Studio 1.3.1.dmg` from `dist/MenuBar Studio.app` with `hdiutil` (UDZO, HFS+); the mounted volume contains `MenuBar Studio.app`, an `Applications` symlink and `安装说明.txt`. The DMG is mounted and verified, and hashes are checked against `SHA256SUMS.txt`; the zip remains an alternative. Behavioural results from 1.3.0 remain valid.
 
 ## Manual checklist
 
@@ -22,7 +26,7 @@ All live tests ran on one Apple Silicon Mac, macOS 27.3 (26C62), system language
 - [ ] `python3 Scripts/check_localization.py`: 5 × 219 keys pass.
 - [ ] Test machine restored: spacing 0 / 0, all icons visible, probes removed.
 
-## Latest results — v1.3.0 (build 8)
+## Latest results — v1.3.0 (build 8; behaviour unchanged in 1.3.1)
 
 ### Scroll smoothness (live; temporary probe removed before release)
 

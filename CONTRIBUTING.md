@@ -8,11 +8,12 @@ Thanks for helping. MenuBar Studio is intentionally small: macOS 27 + Apple Sili
 # macOS 27, Apple Silicon, Xcode Command Line Tools
 ./Scripts/build.sh     # → dist/MenuBar Studio.app
 ./Scripts/install.sh   # build, install to /Applications, launch
+./Scripts/package_dmg.sh  # → dist/MenuBar Studio <version>.dmg (UDZO, HFS+)
 python3 Scripts/check_localization.py
 ```
 
 - `Sources/` holds the complete implementation; there is no Xcode project or package manager. `Resources/Info.plist`, `Resources/Icon/` and `Resources/Localization/` feed the bundle. `Scripts/` builds and validates; `tools/` regenerates the icon.
-- Do not commit `dist/`, `.build/` or zips; binaries belong in Releases. Do not change the bundle ID (`com.zta.MenuBarStudio`) or product name (`MenuBar Studio`).
+- Do not commit `dist/`, `.build/`, DMG or zip artifacts; binaries belong in Releases. Do not change the bundle ID (`com.zta.MenuBarStudio`) or product name (`MenuBar Studio`).
 
 ## Code rules
 
@@ -51,7 +52,7 @@ There is no automated suite or CI. [docs/TESTING.md](docs/TESTING.md) is the evi
 
 - Bug reports: use the issue form; include version/build, macOS build, chip, language, Accessibility state, steps, actual result and redacted diagnostics. Security issues go through [SECURITY.md](SECURITY.md), not public issues.
 - PRs: one logical change; update [CHANGELOG.md](CHANGELOG.md) under `[Unreleased]`; update docs in the same PR; add before/after screenshots for UI changes. The PR template has the checklist.
-- Release steps: move `[Unreleased]` to a dated section, bump `CFBundleShortVersionString`/`CFBundleVersion` in `Resources/Info.plist`, run the checker + build + checklist, and attach the zip to a GitHub Release (never commit the zip).
+- Release steps: move `[Unreleased]` to a dated section, bump `CFBundleShortVersionString`/`CFBundleVersion` in `Resources/Info.plist`, run the checker + build + checklist, run `Scripts/package_dmg.sh`, mount/verify the DMG (app, `Applications` symlink, install notes) and check `SHA256SUMS.txt`, then attach the DMG (primary), zip and checksums to a GitHub Release (never commit these artifacts).
 - Be respectful; contributions are MIT-licensed.
 
 ## Code of conduct

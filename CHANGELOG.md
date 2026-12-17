@@ -8,6 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 <!-- Record changes for the next release here. -->
 
+## [1.3.1] - 2026-12-17
+
+Packaging-only release: no app behaviour changes; app code is identical to 1.3.0.
+
+### Changed
+
+- **DMG installer as the primary download.** `MenuBar Studio 1.3.1.dmg` (UDZO, HFS+; the volume contains `MenuBar Studio.app`, an `Applications` symlink for drag-install and `安装说明.txt`) — open it and drag the app into Applications. `MenuBar Studio 1.3.1.zip` remains available as an alternative, and `SHA256SUMS.txt` lists checksums.
+- New reproducible `Scripts/package_dmg.sh` builds the DMG from `dist/MenuBar Studio.app` with `hdiutil` (stages the app, an Applications symlink and the install notes; verifies the image).
+- Version bumped to 1.3.1 (build 9); screenshots, translations and app behaviour are unchanged from 1.3.0.
+
 ## [1.3.0] - 2026-12-17
 
 Makes the permission card concise, fixes janky scrolling on Icon Spacing, and slims the documentation.
