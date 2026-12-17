@@ -31,7 +31,10 @@ MenuBar Studio **1.4.1 / build 11** (2026-12-17) removes the ineffective **选�
 - **SHA-256:** DMG `cccbfc56a1ffcc85d7046c3640f26b792c09e101befb4224fac80a9ddac912ee`; zip `e07ee07edc813e0a47b34f77839f6eb61e05151f78b5617f5db4e8a3ad05e792`. `shasum -a 256 -c SHA256SUMS.txt` → both OK; `hdiutil verify` → VALID.
 - **DMG check:** mounted read-only; `MenuBar Studio.app` reports **1.4.1 / build 11**, `codesign --verify --deep --strict` OK; DMG app identical to `dist/MenuBar Studio.app` (`diff -rq`); install notes header `1.4.1（build 11）`.
 - **ZIP check:** extracted; app reports **1.4.1 / build 11**, codesign OK; identical to dist app.
-- **Git:** release commit on `main` and annotated tag `v1.4.1`; GitHub Release `v1.4.1` carries `MenuBar-Studio-1.4.1.dmg`, `MenuBar-Studio-1.4.1.zip`, `SHA256SUMS.txt`. (See the final published-release verification below once uploaded.)
+- **Git & GitHub Release:** release commit `f883015` on `main`, annotated tag `v1.4.1`; Release <https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1> — title `MenuBar Studio 1.4.1 — 单页仪表盘`, non-draft, non-prerelease, marked **Latest** (1.4.0 now not latest). Assets: `MenuBar-Studio-1.4.1.dmg` (2,944,102 B), `MenuBar-Studio-1.4.1.zip` (2,831,010 B), `SHA256SUMS.txt` (182 B).
+- **Published-asset check:** downloaded all three assets from the GitHub Release into a clean directory with `gh release download v1.4.1`; `shasum -a 256 -c SHA256SUMS.txt` → both OK; public download URLs return HEAD 200 with matching Content-Length.
+- **Pages/README check:** <https://zta-misaki.github.io/MenuBarStudio/> shows `v1.4.1`, the 1.4.1 download links, the new dashboard screenshots and the 1.4.1 version row; raw `README.md` on `main` shows `v1.4.1`; release links resolve.
+- **Auth retained:** `gh` 2.108.0 is installed at `~/.local/bin/gh`; its login is stored in the macOS keyring (`ZTA-misaki`, scopes `repo`, `read:org`, `gist`) and git's credential helper points at that binary, so future `git push` / `gh release` do not need another browser approval.
 
 ### Live UI verification (macOS 27.3, unlocked, new build)
 
