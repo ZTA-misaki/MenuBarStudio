@@ -8,6 +8,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 <!-- Record changes for the next release here. -->
 
+## [1.3.0] - 2026-12-17
+
+Makes the permission card concise, fixes janky scrolling on Icon Spacing, and slims the documentation.
+
+### Changed
+
+- **Compact permission card, all five languages.** The card is now a short title + 推荐 badge, one-line subtitle, short note, **3 short steps**, the two buttons, short feedback, and a collapsed **为什么需要辅助功能？** disclosure that holds the full explanation. The old long intro, 4-step copy and long feedback are no longer shown (their keys remain in the tables). Chinese card height dropped from ~516 px to ~311 px (~40% shorter). Feedback is now `已打开设置页，请按上方步骤操作。` and `尚未检测到授权（%1$@ 检查）· 请按上方步骤操作。`. The real macOS 27.3 labels from 1.2.2 are kept.
+- **Translation tables: 219 keys each** (9 new compact-card keys per language; old unused keys remain). `Scripts/check_localization.py` passes all five tables (en/ko/ru zero Han characters and zero CJK punctuation; ja contains no Chinese labels or notes).
+- **Documentation slimmed.** The README is now a short landing page; architecture, testing, troubleshooting, contributing and security docs were cut down; release history lives here. Screenshots refreshed for the compact card (`spacing.jpg`, `about.jpg`, `hide-permission.jpg`, `languages.png`, `permission-card-languages.png`).
+
+### Fixed
+
+- **Icon Spacing scrolled at ~39 fps while Hide Icons ran at ~120 fps.** The pulsing `StatusDot` in the preview footer ran `withAnimation(.easeOut(duration: 1.9).repeatForever(autoreverses: false))` inside the ScrollView content, invalidating the preview layers every frame; `sample` showed heavy main-thread software rasterisation (`CABackingStoreUpdate_` → `ripc_DrawShading` → `rgba64_image_mark`) through the preview's blurred glows and shadows. The preview footer now uses a static green dot; the sidebar pulse outside the scroll content and the original glow look are unchanged. Measured before: 393 frames / 10 s, mean 25.47 ms, p95 48.22 ms, max 61.78 ms, 255 frames >20 ms, 132 >33 ms. After: 1199 frames, mean 8.34 ms, p95 8.83 ms, max 16.65 ms, 0 frames >20/33 ms — matching Hide Icons (1200 frames, mean 8.33 ms, p95 9.11 ms, max 11.87 ms, 0 drops). The temporary `ScrollProbe` was removed before release.
+
 ## [1.2.2] - 2026-12-17
 
 Completes the localisation of the permission flow: the English, Japanese, Korean and Russian permission cards no longer show any Chinese system labels, and use the real macOS 27.3 UI names for each language.

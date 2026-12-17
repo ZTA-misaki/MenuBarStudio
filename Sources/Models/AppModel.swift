@@ -278,13 +278,13 @@ final class AppModel: ObservableObject {
         case .none:
             return ""
         case .settingsOpened:
-            return t("已打开「系统与 App 保护覆盖」页面。请按上方步骤点「+」添加「菜单栏工坊」，并选择「覆盖系统保护」；若列表里没有，点「选择 App…」从「应用程序」中选择。完成后回到本窗口，约 1–2 秒自动识别。")
+            return t("已打开设置页，请按上方步骤操作。")
         case .scanning:
             return t("已检测到授权，正在读取这台 Mac 的菜单栏清单…")
         case .grantedCheck(let date):
             return tf("已授权（%1$@ 检查）。", Self.feedbackTimeFormatter.string(from: date))
         case .notTrusted(let date):
-            return tf("尚未检测到授权（%1$@ 检查）。请在「隐私与安全性 → 系统与 App 保护覆盖」中点「+」添加「菜单栏工坊」，并在弹窗中选择「覆盖系统保护」；若误点了「选择 Apps」，请用「−」移除后重新添加。完成后会自动识别，也可再点「重新检查」。", Self.feedbackTimeFormatter.string(from: date))
+            return tf("尚未检测到授权（%1$@ 检查）· 请按上方步骤操作。", Self.feedbackTimeFormatter.string(from: date))
         case .revoked:
             return t("授权已失效；已回到推测模式。需要重新授权时请点「打开授权设置…」。")
         }

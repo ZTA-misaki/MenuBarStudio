@@ -562,7 +562,12 @@ struct MenuBarPreview: View {
     private var footer: some View {
         HStack(spacing: 8) {
             HStack(spacing: 5) {
-                StatusDot(color: Theme.green, size: 5)
+                // Static dot: a repeat-forever animation inside the scroll
+                // content kept invalidating the preview layers every frame,
+                // which made scrolling noticeably janky.
+                Circle()
+                    .fill(Theme.green)
+                    .frame(width: 5, height: 5)
                 Text("实时预览".localized)
                     .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.90))
