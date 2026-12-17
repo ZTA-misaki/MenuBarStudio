@@ -6,7 +6,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-<!-- Record changes for the next release here. -->
+_No unreleased changes._
+
+## [1.4.1] - 2026-12-17
+
+Single-page UI refresh plus the Selection Padding removal. Released as **1.4.1 / build 11**; package links are in the GitHub Release and in [docs/VERSIONS.md](docs/VERSIONS.md).
+
+### Removed
+
+- **Live-preview widget.** `MenuBarPreview` (the mock menu-bar strip with sample icons and its `6 + spacing * 0.95` gap approximation) and `PreviewSample` are gone — the real menu bar already updates live, so the preview was redundant. The “拖动即预览” header badge, preview labels, the separate Preview gap, and preview-only strings (`实时预览`, `拖动即预览`, `实时间距预览`, `第三方图标随滑块变化`, `菜单栏实时预览，当前间距 %1$d 点`, the old spacing footnotes) were removed. The slider's VoiceOver label is now `图标间距滑块，当前 %1$d 点`.
+- **Selection Padding control.** The ineffective 0–16 pt `选中边距` / “Selection Padding” slider was removed. Supporting state (`padding`, `initialPadding`, `appliedPadding`, `setPadding`, `paddingRow`) and all related strings are gone; icon spacing is one 0–16 pt slider. The app no longer writes `NSStatusItemSelectionPadding`.
+- **Legacy preference cleanup.** On launch the app deletes a leftover host-level `NSStatusItemSelectionPadding` value and `UserDefaults.initialPadding` written by 1.4.0/earlier, keeping `NSStatusItemSpacing` untouched.
+
+### Changed
+
+- **Single-page dashboard redesign.** Sidebar navigation and `AppTab` / `currentTab` are gone. `RootView` now has a pinned header (brand, live hidden-state pill, language switcher, quit) and one scrolling page: permission banner, then a two-column dashboard with **Icon Spacing + About/status** on the left and **Hide Icons** on the right. All features — spacing slider/auto-apply/reset/apply/participant chips, system/extras/app hiding, add-app picker, permissions, five languages, about/status and quit — are on that page.
+- **Compact permission card.** The card's header row now carries the purpose, flow hint, **Open Permission Settings…**, **Re-check** and a **Show/Hide permission steps** toggle; the three steps and `为什么需要辅助功能？` disclosure expand in place. **Re-check** auto-expands the steps so the feedback (“请按上方步骤操作”) always has visible steps above it. The long explanation remains behind the disclosure.
+- **Compact About/status card.** The separate About page is replaced by a small card in the left column: app/version/GitHub row, privacy/MIT line, and a 2×2 status grid (macOS version, Accessibility, current spacing, hiding state); the old feature grid and long “how it works” copy were retired.
+- **Hide tiles tightened.** Icon/spacing/padding/toggle sizes and type sizes were reduced so Chinese titles and details stay untruncated at the 960 pt minimum window width; English was checked at a 1165 pt window. The hide section header carries the “全部可见 / 已隐藏 N 项” pill and **全部显示**; the old full-width status banner was removed.
+- **Localisation: 256 keys × 5 tables** (down from 259 in 1.4.0); 7 new keys added for the dashboard (查看/收起授权步骤, slider label, short spacing footnote, compact About summary/footer note, GitHub help) and 8 preview/legacy keys removed. `Scripts/check_localization.py` passes (en/ko/ru contain no Han/CJK punctuation).
+- **Docs & screenshots.** `README.md`, `README.zh-CN.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/VERSIONS.md`, `docs/index.html` / `assets/site.js` and the screenshot set were updated. New captures: `dashboard.jpg`, `dashboard-hidden.jpg`, `dashboard-lower.jpg`, `permission-steps.jpg`. Old separate-page captures and `languages.png` / `permission-card-languages.png` predate this refresh and are marked historical.
+- `docs/TESTING.md` records the live pass on macOS 27.3: 0→12→0 pt spacing applied to 5 apps, battery hide → header/hide/About all show `已隐藏 1 项`, reveal-all restores, English switch, permission steps expand/collapse + re-check feedback, add-app picker overlay open/close, and compact About values.
+- **Packaging & release.** `MenuBar-Studio-1.4.1.dmg` (UDZO, HFS+, drag-install with Applications symlink and updated install notes), `MenuBar-Studio-1.4.1.zip`, and `SHA256SUMS.txt`; ad-hoc signed; tested/verified on macOS 27.3. GitHub Release tag `v1.4.1`; Pages/README/version archive updated. `Info.plist` bumped to `1.4.1` / build `11`.
+
 
 ## [1.4.0] - 2026-12-17
 

@@ -12,11 +12,11 @@ struct SpacingRestartResult {
 /// Applies the icon spacing preferences and makes running third-party menu bar
 /// apps pick them up again.
 ///
-/// On macOS 27 AppKit reads `NSStatusItemSpacing` and
-/// `NSStatusItemSelectionPadding` when a status item is created. System items
-/// keep their own fixed spacing; third-party apps adopt the new value after
-/// they are relaunched. We relaunch the participating apps in parallel so the
-/// real menu bar reflects the slider as quickly as macOS allows.
+/// On macOS 27 AppKit reads `NSStatusItemSpacing` when a status item is
+/// created. System items keep their own fixed spacing; third-party apps adopt
+/// the new value after they are relaunched. We relaunch the participating apps
+/// in parallel so the real menu bar reflects the slider as quickly as macOS
+/// allows.
 ///
 /// Apple's own menu bar agents (weather, input menu) are deliberately not
 /// relaunched: launchd throttles them to roughly one restart per 10 seconds
@@ -28,23 +28,17 @@ enum SpacingService {
     /// bar apps use), so the slider starts at 0. Very large values can make
     /// macOS fold items behind an overflow indicator, which the UI explains.
     static let spacingRange: ClosedRange<Int> = 0...16
-    static let paddingRange: ClosedRange<Int> = 0...16
 
     struct CurrentValues {
         let spacing: Int
-        let padding: Int
         let spacingWasSet: Bool
-        let paddingWasSet: Bool
     }
 
     static func readCurrent() -> CurrentValues {
         let s = HostPreferences.integer(forKey: HostPreferences.spacingKey)
-        let p = HostPreferences.integer(forKey: HostPreferences.paddingKey)
         return CurrentValues(
             spacing: clamp(s ?? HostPreferences.systemDefaultSpacing, to: spacingRange),
-            padding: clamp(p ?? HostPreferences.systemDefaultPadding, to: paddingRange),
-            spacingWasSet: s != nil,
-            paddingWasSet: p != nil
+            spacingWasSet: s != nil
         )
     }
 
@@ -52,16 +46,15 @@ enum SpacingService {
         min(max(value, range.lowerBound), range.upperBound)
     }
 
-    static func write(spacing: Int, padding: Int) {
+    static func write(spacing: Int) {
         HostPreferences.setInteger(clamp(spacing, to: spacingRange), forKey: HostPreferences.spacingKey)
-        HostPreferences.setInteger(clamp(padding, to: paddingRange), forKey: HostPreferences.paddingKey)
     }
 
-    /// Writes the preferences and relaunches the given running apps.
+    /// Writes the preference and relaunches the given running apps.
     /// All work is off the main thread; the caller awaits the result.
-    static func apply(spacing: Int, padding: Int, restartBundles: [String]) async -> SpacingRestartResult {
+    static func apply(spacing: Int, restartBundles: [String]) async -> SpacingRestartResult {
         let start = Date()
-        write(spacing: spacing, padding: padding)
+        write(spacing: spacing)
 
         let running = NSWorkspace.shared.runningApplications
         var targets: [(bundleID: String, pid: pid_t, url: URL)] = []

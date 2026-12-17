@@ -1,96 +1,103 @@
 import SwiftUI
 import AppKit
 
-struct HidePage: View {
+/// Hiding controls — the right-hand column of the single-page dashboard.
+/// System icons, extra system components and third-party apps all sit in one
+/// card; the header carries the live "全部可见 / 已隐藏 N 项" state and the
+/// one-click "全部显示" action.
+struct HideSection: View {
     @EnvironmentObject var model: AppModel
-    private var _showPicker = State<Bool>(wrappedValue: false)
-    private var showPicker: Bool {
-        get { _showPicker.wrappedValue }
-        nonmutating set { _showPicker.wrappedValue = newValue }
-    }
+    let onAddApp: () -> Void
 
     private let threeColumns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
     private let twoColumns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 2)
 
     var body: some View {
-        ZStack {
-            ScrollView(.vertical, showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 16) {
-                    header
-                    if model.visibilityAvailable {
-                        if !model.accessibilityTrusted {
-                            AccessibilityPermissionCard()
-                        }
-                        statusBanner
-                        if case .failed(let message) = model.visibilityPhase {
-                            errorRow(message)
-                        }
-                        systemSection
-                        extrasSection
-                        appsSection
-                        footerNote
-                    } else {
-                        unavailableCard
-                        if model.isLegacyHidingAvailable {
-                            legacyHideCard
-                        }
+        GlassCard(padding: 18, tint: Theme.accentB) {
+            VStack(alignment: .leading, spacing: 14) {
+                header
+                if model.visibilityAvailable {
+                    if case .failed(let message) = model.visibilityPhase {
+                        errorRow(message)
+                    }
+                    systemSection
+                    extrasSection
+                    appsSection
+                    footerNote
+                } else {
+                    unavailableCard
+                    if model.isLegacyHidingAvailable {
+                        legacyHideCard
                     }
                 }
-                .padding(.horizontal, 28)
-                .padding(.top, 14)
-                .padding(.bottom, 24)
-                .frame(maxWidth: 860, alignment: .leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-
-            if showPicker {
-                Color.black.opacity(0.58)
-                    .ignoresSafeArea()
-                    .contentShape(Rectangle())
-                    .onTapGesture { showPicker = false }
-                    .transition(.opacity)
-                    .zIndex(1)
-
-                AppPickerSheet(onClose: { showPicker = false })
-                    .environmentObject(model)
-                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
-                    .zIndex(2)
             }
         }
-        .animation(.easeOut(duration: 0.16), value: showPicker)
     }
 
     // MARK: Header
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 5) {
+        HStack(alignment: .center, spacing: 10) {
+            IconBadge(symbol: "eye.slash.fill", tint: Theme.accentB, size: 32)
+            VStack(alignment: .leading, spacing: 2) {
                 Text("隐藏图标".localized)
-                    .font(.system(size: 29, weight: .bold, design: .rounded))
+                    .font(.system(size: 16.5, weight: .bold, design: .rounded))
                     .foregroundStyle(Theme.textPrimary)
                 Text(
                     model.visibilityAvailable
                         ? "点一下开关，让图标立即从菜单栏消失；再次点击即可恢复。".localized
                         : "当前系统不支持逐项隐藏；可在下方试用实验性的分隔条隐藏。".localized
                 )
-                    .font(.system(size: 12.5))
+                    .font(.system(size: 10.5))
                     .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 12)
-            if !model.visibilityAvailable {
-                PillLabel(text: "需 macOS 27".localized, symbol: "exclamationmark.triangle.fill", color: Theme.amber)
-            } else if model.isVisibilityBlocked {
-                PillLabel(text: L10n.f("%1$d 项待生效", model.hiddenCount), symbol: "exclamationmark.triangle.fill", color: Theme.amber)
-            } else if model.isHidingActive {
-                PillLabel(
-                    text: L10n.f("已隐藏 %1$d 项", model.hiddenCount),
-                    symbol: "eye.slash.fill",
-                    color: Theme.accentB
-                )
-            } else {
-                PillLabel(text: "全部可见".localized, symbol: "eye.fill", color: Theme.textSecondary)
+            Spacer(minLength: 8)
+            statusPill
+            if model.isHidingActive {
+                Button {
+                    model.revealAll()
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "arrow.counterclockwise")
+                            .font(.system(size: 10, weight: .semibold))
+                        Text("全部显示".localized)
+                    }
+                }
+                .buttonStyle(SoftButtonStyle())
+                .accessibilityIdentifier("reveal-all")
             }
         }
+    }
+
+    @ViewBuilder
+    private var statusPill: some View {
+        if !model.visibilityAvailable {
+            PillLabel(text: "需 macOS 27".localized, symbol: "exclamationmark.triangle.fill", color: Theme.amber)
+        } else if model.isVisibilityBlocked {
+            PillLabel(text: L10n.f("%1$d 项待生效", model.hiddenCount), symbol: "exclamationmark.triangle.fill", color: Theme.amber)
+        } else if model.isHidingActive {
+            PillLabel(text: L10n.f("已隐藏 %1$d 项", model.hiddenCount), symbol: "eye.slash.fill", color: Theme.accentB)
+        } else {
+            PillLabel(text: "全部可见".localized, symbol: "eye.fill", color: Theme.textSecondary)
+        }
+    }
+
+    private func errorRow(_ message: String) -> some View {
+        HStack(alignment: .top, spacing: 7) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 11, weight: .semibold))
+                .padding(.top, 1)
+            Text(message)
+                .font(.system(size: 11))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(Theme.amber)
+        .padding(11)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.amber.opacity(0.09)))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.amber.opacity(0.24), lineWidth: 1))
     }
 
     // MARK: Compatibility (macOS 14–26)
@@ -98,37 +105,28 @@ struct HidePage: View {
     /// Replaces the toggles on systems without the macOS 27 visibility
     /// restriction. Hidden selections are preserved but never applied here.
     private var unavailableCard: some View {
-        GlassCard(padding: 20, tint: Theme.amber) {
-            HStack(alignment: .top, spacing: 14) {
-                IconBadge(symbol: "eye.slash.fill", tint: Theme.amber, size: 38)
-                VStack(alignment: .leading, spacing: 8) {
+        GlassCard(padding: 16, tint: Theme.amber) {
+            HStack(alignment: .top, spacing: 12) {
+                IconBadge(symbol: "eye.slash.fill", tint: Theme.amber, size: 34)
+                VStack(alignment: .leading, spacing: 7) {
                     Text("隐藏图标需要 macOS 27".localized)
-                        .font(.system(size: 16.5, weight: .bold, design: .rounded))
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundStyle(Theme.textPrimary)
                     Text(L10n.f("当前为 macOS %1$@。逐项隐藏依赖 macOS 27 的菜单栏可见性接口；在旧系统上，本应用仍可使用图标间距、辅助功能扫描与五种语言，并在下方提供实验性的分隔条隐藏。", model.compatibility.versionString))
-                        .font(.system(size: 12))
+                        .font(.system(size: 11.5))
                         .foregroundStyle(Theme.textSecondary)
-                        .lineSpacing(2.5)
+                        .lineSpacing(2.2)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button("前往图标间距".localized) {
-                        model.currentTab = .spacing
-                    }
-                    .buttonStyle(AccentButtonStyle())
-                    .accessibilityIdentifier("go-to-spacing")
-                    .padding(.top, 2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .accessibilityIdentifier("hide-unavailable-card")
     }
 
     // MARK: Experimental divider hiding (macOS 14–26, or fallback when the native framework is missing)
 
-    /// Section-based hiding using an expanded ↕ separator status item. It is
-    /// clearly labelled as experimental and non-per-item.
     private var legacyHideCard: some View {
-        GlassCard(padding: 18, tint: Theme.accentA) {
+        GlassCard(padding: 16, tint: Theme.accentA) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
                     IconBadge(symbol: "arrow.left.and.right", tint: Theme.accentA, size: 34)
@@ -183,121 +181,14 @@ struct HidePage: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .accessibilityIdentifier("legacy-hide-card")
-    }
-
-    // MARK: Banner
-
-    private var statusBanner: some View {
-        let blocked = model.isVisibilityBlocked
-        let active = model.isHidingActive && !blocked
-        let requested = model.isHidingActive
-        let accentA = blocked ? Theme.amber : Theme.accentA
-        let accentB = blocked ? Theme.amber : Theme.accentB
-        let icon = blocked ? "exclamationmark.triangle.fill" : (active ? "eye.slash.fill" : "eye.fill")
-        let title = blocked
-            ? L10n.f("隐藏暂未生效 · %1$d 项待处理", model.hiddenCount)
-            : (active ? L10n.f("已隐藏 %1$d 个菜单栏项目", model.hiddenCount) : "所有图标都在菜单栏上".localized)
-        let message: String = blocked
-            ? "当前所有图标仍然可见。请先处理下方提示；处理完成后会自动重试隐藏。".localized
-            : (active
-                ? "隐藏已立即生效。退出「菜单栏工坊」会自动恢复全部图标与系统行为。".localized
-                : "从下方选择想隐藏的系统图标或应用，点一下立即生效。".localized)
-        return HStack(spacing: 14) {
-            ZStack {
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [accentA.opacity(requested ? 0.9 : 0.45), accentB.opacity(requested ? 0.85 : 0.38)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 42, height: 42)
-                Image(systemName: icon)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.white)
-            }
-            .shadow(color: accentA.opacity(requested ? 0.4 : 0.15), radius: 12, x: 0, y: 5)
-
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 7) {
-                    Text(title)
-                        .font(.system(size: 16.5, weight: .bold, design: .rounded))
-                        .foregroundStyle(Theme.textPrimary)
-                    if model.visibilityPhase == .applying {
-                        ProgressView()
-                            .controlSize(.mini)
-                            .scaleEffect(0.7)
-                            .frame(width: 12, height: 12)
-                    }
-                }
-                Text(message)
-                .font(.system(size: 11.5))
-                .foregroundStyle(Theme.textSecondary)
-            }
-
-            Spacer(minLength: 8)
-
-            if model.isHidingActive {
-                Button {
-                    model.revealAll()
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: "arrow.counterclockwise")
-                            .font(.system(size: 11, weight: .semibold))
-                        Text("全部显示".localized)
-                    }
-                }
-                .buttonStyle(SoftButtonStyle())
-                .accessibilityIdentifier("reveal-all")
-            }
-        }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(
-                    LinearGradient(
-                    colors: [
-                            accentA.opacity(requested ? 0.26 : 0.10),
-                            accentB.opacity(requested ? 0.14 : 0.04),
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [Color.white.opacity(0.17), Color.white.opacity(0.04)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
-        )
-    }
-
-    private func errorRow(_ message: String) -> some View {
-        HStack(spacing: 7) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 11, weight: .semibold))
-            Text(message)
-                .font(.system(size: 11.5))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .foregroundStyle(Theme.amber)
-        .padding(.horizontal, 4)
     }
 
     // MARK: Sections
 
     private var systemSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 9) {
             SectionCaption(title: "系统图标".localized, detail: "macOS 自带的菜单栏项目".localized)
-            LazyVGrid(columns: threeColumns, spacing: 10) {
+            LazyVGrid(columns: threeColumns, spacing: 9) {
                 ForEach(SystemItem.all) { item in
                     HideTile(
                         name: item.name.localized,
@@ -315,9 +206,9 @@ struct HidePage: View {
     }
 
     private var extrasSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 9) {
             SectionCaption(title: "更多系统组件".localized, detail: "按应用包隐藏，仅在其出现于菜单栏时可见".localized)
-            LazyVGrid(columns: twoColumns, spacing: 10) {
+            LazyVGrid(columns: twoColumns, spacing: 9) {
                 ForEach(SystemExtra.all) { extra in
                     HideTile(
                         name: extra.name.localized,
@@ -335,9 +226,9 @@ struct HidePage: View {
     }
 
     private var appsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 9) {
             SectionCaption(title: "应用".localized, detail: model.inventorySummaryText.map { L10n.f("%1$@ · 隐藏会作用于该应用的全部图标", $0) } ?? "隐藏会作用于该应用的全部菜单栏图标".localized)
-            LazyVGrid(columns: twoColumns, spacing: 10) {
+            LazyVGrid(columns: twoColumns, spacing: 9) {
                 ForEach(model.candidates) { app in
                     AppHideTile(
                         app: app,
@@ -347,17 +238,16 @@ struct HidePage: View {
                     }
                 }
                 AddAppTile {
-                    model.refreshCandidates()
-                    showPicker = true
+                    onAddApp()
                 }
             }
         }
     }
 
     private var footerNote: some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: 7) {
             Image(systemName: "info.circle.fill")
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 9.5, weight: .semibold))
                 .foregroundStyle(Theme.textTertiary)
                 .padding(.top, 1)
             VStack(alignment: .leading, spacing: 3) {
@@ -366,16 +256,17 @@ struct HidePage: View {
                     Text("隐藏期间，系统时钟的「通知中心」点击与麦克风/相机指示可能受影响。同一应用的多个菜单栏图标会一起隐藏。\n授权辅助功能后，应用列表与图标数量来自实时识别；位于 Applications 之外的应用会被 macOS 在隐藏时强制隐藏，因此本应用会先暂停隐藏并提示你处理。".localized)
                 }
             }
-            .font(.system(size: 10.5))
+            .font(.system(size: 9.5))
             .foregroundStyle(Theme.textTertiary)
-            .lineSpacing(2)
+            .lineSpacing(1.8)
             .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(13)
+        .padding(11)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.028)))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.white.opacity(0.06), lineWidth: 1))
-        .padding(.top, 2)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.028)))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.white.opacity(0.06), lineWidth: 1))
+        .padding(.top, 1)
+        .accessibilityIdentifier("hide-footer-note")
     }
 }
 
@@ -398,9 +289,9 @@ struct HideTile: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 9) {
+            HStack(spacing: 7) {
                 ZStack(alignment: .bottomTrailing) {
-                    IconBadge(symbol: symbol, tint: tint, size: 32, dimmed: isHidden)
+                    IconBadge(symbol: symbol, tint: tint, size: 28, dimmed: isHidden)
                     if isHidden {
                         Image(systemName: "eye.slash.fill")
                             .font(.system(size: 6.5, weight: .bold))
@@ -413,18 +304,20 @@ struct HideTile: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(isHidden ? Theme.textSecondary : Theme.textPrimary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                     Text(isHidden ? "已隐藏".localized : detail)
-                        .font(.system(size: 10))
+                        .font(.system(size: 9.2))
                         .foregroundStyle(isHidden ? Theme.accentB.opacity(0.95) : Theme.textTertiary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.78)
                 }
-                Spacer(minLength: 2)
-                PillToggle(isOn: isHidden, width: 36, height: 22)
+                Spacer(minLength: 1)
+                PillToggle(isOn: isHidden, width: 32, height: 20)
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 8)
             .frame(height: 58)
             .background(
                 RoundedRectangle(cornerRadius: 15, style: .continuous)
@@ -491,12 +384,12 @@ struct AppHideTile: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
+            HStack(spacing: 7) {
                 ZStack(alignment: .bottomTrailing) {
                     Image(nsImage: app.icon)
                         .resizable()
                         .interpolation(.high)
-                        .frame(width: 30, height: 30)
+                        .frame(width: 28, height: 28)
                         .opacity(isHidden ? 0.55 : 1)
                     if isHidden {
                         Image(systemName: "eye.slash.fill")
@@ -510,18 +403,20 @@ struct AppHideTile: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(app.name)
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(isHidden ? Theme.textSecondary : Theme.textPrimary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                     Text(subtitle)
-                        .font(.system(size: 10))
+                        .font(.system(size: 9.2))
                         .foregroundStyle(subtitleColor)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.78)
                 }
-                Spacer(minLength: 2)
-                PillToggle(isOn: isHidden, width: 36, height: 22)
+                Spacer(minLength: 1)
+                PillToggle(isOn: isHidden, width: 32, height: 20)
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 8)
             .frame(height: 58)
             .background(
                 RoundedRectangle(cornerRadius: 15, style: .continuous)
@@ -573,29 +468,29 @@ struct AddAppTile: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .strokeBorder(
                             Theme.textTertiary,
                             style: StrokeStyle(lineWidth: 1.2, dash: [4, 3])
                         )
-                        .frame(width: 32, height: 30)
+                        .frame(width: 30, height: 28)
                     Image(systemName: "plus")
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(Theme.textSecondary)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("添加其他应用…".localized)
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(Theme.textSecondary)
                     Text("从正在运行的应用中选择".localized)
-                        .font(.system(size: 10))
+                        .font(.system(size: 9.2))
                         .foregroundStyle(Theme.textTertiary)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 8)
             .frame(height: 58)
             .background(
                 RoundedRectangle(cornerRadius: 15, style: .continuous)

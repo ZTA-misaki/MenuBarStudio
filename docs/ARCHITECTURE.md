@@ -1,6 +1,6 @@
 # Architecture
 
-MenuBar Studio 1.3.1 is a single, non-sandboxed macOS 27 app built directly with `swiftc`/`clang` from `Sources/` (no Xcode project) and linking only system frameworks. It does two jobs: adjust the spacing of third-party menu bar items, and hide selected menu bar items. Design rules: discover from the live Accessibility inventory instead of hard-coding apps; never over-hide; release what you take; no network or third-party code; report failures and blockers honestly.
+MenuBar Studio 1.4.1 is a single, non-sandboxed macOS app built directly with `swiftc`/`clang` from `Sources/` (no Xcode project) and linking only system frameworks. It does two jobs: adjust the spacing of third-party menu bar items, and hide selected menu bar items. Design rules: discover from the live Accessibility inventory instead of hard-coding apps; never over-hide; release what you take; no network or third-party code; report failures and blockers honestly.
 
 ## Components and data flow
 
@@ -10,14 +10,14 @@ MenuBar Studio 1.3.1 is a single, non-sandboxed macOS 27 app built directly with
 | `AppLanguage` / `L10n` | `Sources/Localization/Localization.swift` | Five languages, JSON tables, fallback, `t`/`f`, `String.localized` |
 | `MenuBarInventory` | `Sources/Services/MenuBarInventory.swift` | Parallel `AXExtrasMenuBar` scan; owner / unreadable / unnameable classification |
 | `MenuBarAppDetector` | `Sources/Services/MenuBarAppDetector.swift` | Candidate list from inventory or fallback heuristic; picker list |
-| `SpacingService` / `HostPreferences` | `Sources/Services/SpacingService.swift`, `HostPreferences.swift` | Write the two host preferences; relaunch participating apps; read/write via `CFPreferences` |
+| `SpacingService` / `HostPreferences` | `Sources/Services/SpacingService.swift`, `HostPreferences.swift` | Read/write the host `NSStatusItemSpacing` preference; relaunch participating apps; clean up the legacy `NSStatusItemSelectionPadding` value on launch |
 | `VisibilityService` / `VisibilityShim` | `Sources/Services/VisibilityService.swift`, `VisibilityShim.h/.m` | Assertion lifecycle; Objective-C runtime bridge to `MenuBarClientCore` (macOS 27+ only) |
 | `LegacyDividerHider` | `Sources/Services/LegacyDividerHider.swift` | Experimental macOS 14–26 hide: bounded expanded `NSStatusItem` separator; removable, no private APIs |
 | `SystemCompatibility` | `Sources/Models/SystemCompatibility.swift` | Pure OS profile: permission flow (14–26 Accessibility / 27.0–27.2 Device Control and Data Access / 27.3+ System & App Protection Override), hiding-backend policy, QA override parsing |
 | `AccessibilityPermission` | `Sources/Services/AccessibilityPermission.swift` | `AXIsProcessTrusted()`, the Settings-pane URL, and the version-selected prompt + pane open |
-| Views | `Sources/Views/*.swift` | `RootView`, `LanguageSwitcher`, `SpacingPage`, `HidePage`, `AccessibilityCard`, `AboutPage`, shared components |
+| Views | `Sources/Views/*.swift` | `RootView` (pinned header + single scrolling dashboard), `SpacingSection`, `HideSection`, `AboutSection`, `AccessibilityCard`, `LanguageSwitcher`, shared components |
 | `AppDelegate` | `Sources/AppDelegate.swift` | `FirstClickWindow`, window, status item, menus, AppKit language refresh |
-| Localization tables | `Resources/Localization/*.json` | `zh-Hans`, `en`, `ja`, `ko`, `ru` — 259 keys each, keyed by the source Chinese string |
+| Localization tables | `Resources/Localization/*.json` | `zh-Hans`, `en`, `ja`, `ko`, `ru` — 256 keys each, keyed by the source Chinese string (some retired-page keys remain unused) |
 
 Flow: launch/terminate events → `MenuBarInventory.scan()` → snapshot → `MenuBarAppDetector` candidates → spacing participants / `visibilityBlockers()` → `SpacingService` / `VisibilityService`. Services are stateless or own only their assertion handle.
 
@@ -34,14 +34,14 @@ Flow: launch/terminate events → `MenuBarInventory.scan()` → snapshot → `Me
 - **Trusted:** `MenuBarInventory` reads each running app's public `AXExtrasMenuBar`, counts items per app, and records unreadable apps and items whose process has no bundle ID (unnameable).
 - **Classify:** owners inside `/Applications` are safe; `/System`, `/usr`, `/Library/Apple` are system locations; anything else counts as outside Applications.
 - **Fallback:** without trust, candidates come from `knownMenuBarBundles`/`knownItemCounts` caches plus a heuristic (`LSUIElement`/accessory apps in `/Applications` or `~/Applications`). The list is a guess and may be incomplete.
-- **Caches:** known bundles and item counts persist to `UserDefaults`; pinned apps added with **添加其他应用…** are never pruned. Scans are triggered by launch/terminate, trust changes, page actions and spacing applies.
+- **Caches:** known bundles and item counts persist to `UserDefaults`; pinned apps added with **添加其他应用…** are never pruned. Scans are triggered by launch/terminate, trust changes, control actions (including opening the add-app picker) and spacing applies.
 
 ## Spacing
 
-- **Preferences:** host-global `NSStatusItemSpacing` and `NSStatusItemSelectionPadding` via `CFPreferences` (`kCFPreferencesAnyApplication`, current user, current host). Both ranges are 0–16 pt; out-of-range values are healed at launch. The slider starts at 0 because negative values are clamped to 0 for variable-length status items — what real apps use (fixed-width image items do respond; tested). `恢复初始值` returns to the first-run baseline.
-- **Apply:** debounce 430 ms while dragging with auto-apply on; releasing calls `endSliderEditing()` and applies immediately. An apply writes both preferences, then restarts eligible third-party owners (running candidates ∩ known owners ∪ hidden apps, minus excluded chips) once per bundle, in parallel. Failure counts are reported; the preference stays written.
+- **Preferences:** host-global `NSStatusItemSpacing` via `CFPreferences` (`kCFPreferencesAnyApplication`, current user, current host). Range 0–16 pt; out-of-range values are healed at launch. The slider starts at 0 because negative values are clamped to 0 for variable-length status items — what real apps use (fixed-width image items do respond; tested). `恢复初始值` returns to the first-run baseline. **Removed:** the ineffective 0–16 pt `NSStatusItemSelectionPadding` (“选中边距 / Selection Padding”) control from 1.4.0 and earlier; a leftover `NSStatusItemSelectionPadding` host value and `initialPadding` default are deleted at launch so macOS’s own default applies again. The app no longer writes that key.
+- **Apply:** debounce 430 ms while dragging with auto-apply on; releasing calls `endSliderEditing()` and applies immediately. An apply writes the `NSStatusItemSpacing` preference, then restarts eligible third-party owners (running candidates ∩ known owners ∪ hidden apps, minus excluded chips) once per bundle, in parallel. Failure counts are reported; the preference stays written.
 - **Never restarted:** Apple system items and system-managed agents (Weather, input menu). The app does not restart a bundle once per icon.
-- **Preview:** `MenuBarPreview` is a visual approximation (`6 + spacing*0.95 + padding*0.42` pt gap), never used for real layout. It is decorated with large blurred glows and a shadow; **it must remain `.allowsHitTesting(false)`** — `.clipShape` clips drawing, not hit testing, and its overflow would swallow clicks on the permission card above (1.2.1 fix).
+- **No preview widget (since 1.4.1):** the real menu bar updates live, so `MenuBarPreview` / `PreviewSample` and the `6 + spacing*0.95` mock gap were removed. There is no mock strip, sample icon row, or “拖动即预览” badge anymore. (Historical: the old preview was `.allowsHitTesting(false)` because its overflow swallowed permission-card clicks — see 1.2.1 in CHANGELOG; that component and the scroll-performance issue it caused are gone.)
 
 ## Hiding
 
@@ -61,27 +61,27 @@ macOS 27.3 no longer shows the `AXIsProcessTrustedWithOptions(prompt: true)` ale
   - macOS 14–26 → calls `AXIsProcessTrustedWithOptions(prompt: true)` (registers the app / shows the system alert), then opens `x-apple.systempreferences:…Privacy_Accessibility` (Accessibility).
   - macOS 27.0–27.2 → same prompt call, same anchor; macOS resolves it to **Device Control and Data Access**.
   - macOS 27.3+ → **does not call the prompt** (suppressed, ~8–10 s block and wrong pane); only opens the anchor, which resolves to **System & App Protection Override**. The user adds the app and chooses Override System Protections.
-- The card's header, 3 steps, disclosure and auto-match line are selected by `PermissionFlow`; a fallback hint tells the user where to look under Privacy & Security if a future macOS renames the pane. The button label stays `打开授权设置…` on all systems.
-- **Card (1.3.0):** compact and scannable — short title + 推荐 badge, one-line subtitle, short note, **3 short steps**, the two buttons, short feedback, and a **collapsed `为什么需要辅助功能？` disclosure** holding the long explanation (reused key). Feedback: `已打开设置页，请按上方步骤操作。` and `尚未检测到授权（%1$@ 检查）· 请按上方步骤操作。`; state is `AccessibilityFeedback` (`.none`, `.settingsOpened`, `.scanning`, `.grantedCheck(Date)`, `.notTrusted(Date)`, `.revoked`), rendered from the current language.
+- The card is a compact banner in the single-page dashboard. Its header row shows the purpose, the `PermissionFlow`-selected flow hint, **打开授权设置…**, **重新检查** and **查看/收起授权步骤**; the 3 steps and auto-match line live in the collapsible step box, and `为什么需要辅助功能？` stays a separate disclosure. A fallback hint tells the user where to look under Privacy & Security if a future macOS renames the pane. **重新检查** expands the steps so its “请按上方步骤操作” feedback always points at visible steps.
+- **Card feedback/state:** feedback text stays `已打开设置页，请按上方步骤操作。` / `尚未检测到授权（%1$@ 检查）· 请按上方步骤操作。`; state is `AccessibilityFeedback` (`.none`, `.settingsOpened`, `.scanning`, `.grantedCheck(Date)`, `.notTrusted(Date)`, `.revoked`), rendered from the current language. The card is hidden once trust is granted; the compact About card then shows `辅助功能 → 已授权`.
 - `handleAppBecameActive()` refreshes trust; a `.settingsOpened` note less than 1.2 s old is kept (so the same click's activation does not overwrite it), while a later return shows a fresh `.notTrusted`.
-- **Click delivery (1.2.1, retained):** `MenuBarPreview` is `.allowsHitTesting(false)`; `FirstClickWindow` (`NSWindow` subclass in `AppDelegate`) activates the app and makes the window key before dispatching an inactive `leftMouseDown`. Real mouse clicks on the Spacing card were re-verified in 1.3.0: **重新检查** shows `尚未检测到授权（… 检查）· 请按上方步骤操作。`, and **打开授权设置…** opens the pane (~137 ms to the settings process, pane title confirmed after loading) with `已打开设置页，请按上方步骤操作。`.
+- **Click delivery (retained):** `FirstClickWindow` (`NSWindow` subclass in `AppDelegate`) activates the app and makes the window key before dispatching an inactive `leftMouseDown`. Real mouse clicks were re-verified on the single-page build: the slider drag, battery hide/reveal, language switch, permission steps toggle, re-check, add-app overlay close and GitHub link all respond on the first click. The old `MenuBarPreview` hit-testing workaround is no longer needed; the preview is gone.
 - **Label sources:** macOS 27.3 labels come from the installed `SecurityPrivacyExtension.appex/Contents/Resources/Localizable.loctable`, cross-checked with Apple's localized support article for each language ([en-us](https://support.apple.com/en-us/149699), [ja-jp](https://support.apple.com/ja-jp/149699), [ko-kr](https://support.apple.com/ko-kr/149699), [ru-ru](https://support.apple.com/ru-ru/149699)) and an [English MacWhisper walkthrough](https://docs.macwhisper.com/article/62-dictation-on-macos-273-allowing-macwhisper-in-system-app-protection-override).
 
 ## Localization
 
-- **Five tables, 219 keys each** in `Resources/Localization/`: `zh-Hans` is the source; `en`, `ja`, `ko`, `ru` are fully target-language — **no Chinese labels, notes or parentheses** (since 1.2.2). Keys remain the original Chinese UI strings; some old unused keys remain.
+- **Five tables, 256 keys each** in `Resources/Localization/`: `zh-Hans` is the source; `en`, `ja`, `ko`, `ru` are fully target-language — **no Chinese labels, notes or parentheses** (since 1.2.2). Keys remain the original Chinese UI strings; some old unused keys remain (preview and retired-page strings were removed in the single-page refresh).
 - **Runtime:** `L10n.t` resolves current language → `zh-Hans` → key; `L10n.f` formats positional specifiers. Dynamic state (`SpacingApplyNote`, `SpacingPhase.failed(Int)`, `AccessibilityFeedback`, blockers) stores structure, not strings, so feedback re-renders after a switch.
-- **Switcher:** the top-right `LanguageSwitcher` (globe + localised label + five native names) is the only language setting; pinned above every page. There is no sidebar entry, page or menu item. `appLanguage` persists; `AppDelegate` refreshes menus, window title and tooltip on `.appLanguageDidChange`; page content is rebuilt via `.id(model.language)`.
+- **Switcher:** the `LanguageSwitcher` (globe + localised label + five native names) is the only language setting; pinned at the right of the single-page header. There is no sidebar, separate page or menu item. `appLanguage` persists; `AppDelegate` refreshes menus, window title and tooltip on `.appLanguageDidChange`; dashboard content is rebuilt via `.id(model.language)`.
 - **Rules enforced by `Scripts/check_localization.py`:** key parity with `zh-Hans`, placeholder parity, non-empty values, no stray `%`; every `en`/`ko`/`ru` value has **zero Han characters and zero CJK punctuation**; `ja` values must not contain listed Chinese labels/notes (kanji, kana and Japanese punctuation allowed). The checker verifies consistency, not translation quality.
 - **Limits:** translations are not native-speaker reviewed; not every page × language was inspected; macOS system dialogs remain in the system language.
 
 ## Scroll performance
 
-- **Symptom (1.2.2):** the Icon Spacing page scrolled at ~39 fps (393 frames / 10 s, mean 25.47 ms, p95 48.22 ms, max 61.78 ms, 255 frames >20 ms, 132 >33 ms); Hide Icons ran at ~120 fps (1200 frames, mean 8.33 ms, 0 drops).
+- **Historical (1.2.2, before the single-page refresh):** the Icon Spacing page scrolled at ~39 fps (393 frames / 10 s, mean 25.47 ms, p95 48.22 ms, max 61.78 ms, 255 frames >20 ms, 132 >33 ms); Hide Icons ran at ~120 fps (1200 frames, mean 8.33 ms, 0 drops).
 - **Root cause:** the pulsing `StatusDot` in the preview footer used `withAnimation(.easeOut(duration: 1.9).repeatForever(autoreverses: false))` **inside the ScrollView content**. It invalidated scroll-content layers every frame; `sample` showed main-thread software rasterisation (`CABackingStoreUpdate_` → `ripc_DrawShading` → `rgba64_image_mark` / `rgba64_shade_axial_RGB`) through the preview's `.blur(85–95)` glows and shadows.
-- **Fix:** the preview footer now uses a static green dot; the sidebar `StatusDot` pulse (outside the ScrollView) remains. The original glow/blur look is kept — replacing the blurred circles with radial gradients barely helped (mean 23.98 ms), while a static dot did. No layout change.
+- **Fix (1.2.2):** the preview footer used a static green dot; the sidebar `StatusDot` pulse (outside the ScrollView) remained. **Since 1.4.1:** the preview, sidebar and `StatusDot` are removed; the dashboard header status is a static `PillLabel` outside the ScrollView, and no continuous animation exists in scroll content.
 - **Result (release build):** 1199 frames / 10 s, mean 8.34 ms, p95 8.83 ms, max 16.65 ms, 0 frames >20/33 ms; Hide Icons: 1200 frames, mean 8.33 ms, p95 9.11 ms, max 11.87 ms, 0 drops.
-- **Rule:** do not put `repeatForever` or other continuous animations inside scroll content. Measure scroll with a temporary `CADisplayLink`/auto-scroll probe and remove the probe before release; the 1.3.0 `ScrollProbe.swift` and its `AppDelegate` hook are not in the shipped source.
+- **Rule:** do not put `repeatForever` or other continuous animations inside scroll content. (The single-page dashboard keeps all pulsing/indeterminate indicators outside scroll content or scoped to a single applying state.) Measure scroll with a temporary `CADisplayLink`/auto-scroll probe and remove the probe before release; the 1.3.0 `ScrollProbe.swift` and its `AppDelegate` hook are not in the shipped source.
 
 ## Build and run
 
@@ -109,9 +109,9 @@ Sources/
 ├── Services/                        AccessibilityPermission, HostPreferences, MenuBarInventory,
 │                                    MenuBarAppDetector, SpacingService, VisibilityService,
 │                                    LegacyDividerHider, VisibilityShim.h/.m, Shell
-└── Views/                           RootView, LanguageSwitcher, SpacingPage, HidePage,
-                                     AccessibilityCard, AboutPage, Components, Theme
-Resources/                           Info.plist, Icon/, Localization/*.json (259 keys each)
+└── Views/                           RootView, LanguageSwitcher, SpacingSection, HideSection,
+                                     AboutSection, AccessibilityCard, Components, Theme
+Resources/                           Info.plist, Icon/, Localization/*.json (256 keys each)
 Scripts/                             build.sh, install.sh, package_dmg.sh, check_localization.py, check_compatibility.swift
 docs/                                ARCHITECTURE.md, TESTING.md, TROUBLESHOOTING.md, VERSIONS.md, screenshots/; index.html + assets/ (GitHub Pages)
 ```
@@ -119,7 +119,7 @@ docs/                                ARCHITECTURE.md, TESTING.md, TROUBLESHOOTIN
 ## Known limits
 
 - **Live Accessibility inventory is unverified:** the permission stayed ungranted on the build machine; the grant/revoke path and `AXExtrasMenuBar` scan against real apps were not run (aggregation/safety logic was tested with a simulated snapshot). Permission UI, prompt-API removal, real-mouse clicks and localisation were verified live in fallback mode.
-- **macOS 14–26 are not yet real-device tested:** 1.4.0 builds for 14.0 and its routing, UI and divider item creation were verified on 27.3 with `--os-override` / `qaOSOverride`; the real legacy prompt, spacing effect and divider hide still need a device pass.
+- **macOS 14–26 are not yet real-device tested:** 1.4.0/1.4.1 builds for 14.0 and their routing, UI and divider item creation were verified on 27.3 with `--os-override` / `qaOSOverride`; the real legacy prompt, spacing effect and divider hide still need a device pass.
 - **Inactive-window first click** (`FirstClickWindow`) is code-reviewed only; real clicks were tested on an active/key window.
 - **One machine, one OS build, Apple Silicon only**; apply times (~1.1–1.5 s), the `≪` threshold and scroll numbers are observations, not guarantees. The scroll probe was temporary and removed.
 - **Private API:** `MenuBarClientCore` and the `MBSystemItemIdentifier` numeric IDs may change in a future macOS; hiding then reports an error instead of crashing.

@@ -1,16 +1,20 @@
 import SwiftUI
 
-/// Shown on the spacing and hide pages until Accessibility is granted.
+/// Compact permission banner at the top of the single-page dashboard.
 ///
-/// Kept deliberately short and scannable: a one-line purpose, three steps,
-/// the two actions, and a disclosure for the full explanation.
-///
+/// The header row carries the purpose, the steps toggle and both actions; the
+/// three-step guide is collapsed by default so spacing/hiding remain in view.
 /// The header and steps follow the running macOS version:
 /// * macOS 14–26 → Privacy & Security → Accessibility (system prompt works).
 /// * macOS 27.0–27.2 → Device Control and Data Access (system prompt works).
 /// * macOS 27.3+ → System & App Protection Override (manual add, no prompt).
 struct AccessibilityPermissionCard: View {
     @EnvironmentObject var model: AppModel
+    private var _showSteps = State<Bool>(wrappedValue: false)
+    private var showSteps: Bool {
+        get { _showSteps.wrappedValue }
+        nonmutating set { _showSteps.wrappedValue = newValue }
+    }
     private var _showDetails = State<Bool>(wrappedValue: false)
     private var showDetails: Bool {
         get { _showDetails.wrappedValue }
@@ -66,57 +70,34 @@ struct AccessibilityPermissionCard: View {
     }
 
     var body: some View {
-        GlassCard(padding: 14, tint: Theme.amber) {
+        GlassCard(padding: 12, tint: Theme.amber) {
             VStack(alignment: .leading, spacing: 9) {
-                HStack(alignment: .top, spacing: 10) {
-                    IconBadge(symbol: "hand.raised.fill", tint: Theme.amber, size: 32)
-                    VStack(alignment: .leading, spacing: 3) {
+                // Compact header: purpose + steps toggle + actions.
+                HStack(alignment: .center, spacing: 10) {
+                    IconBadge(symbol: "hand.raised.fill", tint: Theme.amber, size: 30)
+                    VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 7) {
                             Text("开启辅助功能，识别菜单栏应用".localized)
-                                .font(.system(size: 13.5, weight: .semibold))
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(Theme.textPrimary)
                             Text("推荐".localized)
-                                .font(.system(size: 9.5, weight: .bold))
+                                .font(.system(size: 9, weight: .bold))
                                 .foregroundStyle(Theme.amber)
                                 .padding(.horizontal, 6)
                                 .frame(height: 17)
                                 .background(Capsule().fill(Theme.amber.opacity(0.14)))
                         }
                         Text("只读识别，按应用分组统计；数据只在本机处理。".localized)
-                            .font(.system(size: 11.5))
+                            .font(.system(size: 10.5))
                             .foregroundStyle(Theme.textSecondary)
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "info.circle.fill")
-                            .font(.system(size: 10.5, weight: .semibold))
-                            .foregroundStyle(Theme.amber)
                         Text(model.t(flowHeaderKey))
-                            .font(.system(size: 11.5, weight: .semibold))
-                            .foregroundStyle(Theme.textPrimary)
+                            .font(.system(size: 9.5, weight: .semibold))
+                            .foregroundStyle(Theme.amber.opacity(0.92))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.78)
                     }
-                    Text(model.tf("已按 macOS %1$@ 自动匹配授权指引。", model.compatibility.versionString))
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(Theme.textTertiary)
-                        .padding(.bottom, 1)
-                    ForEach(Array(stepKeys.enumerated()), id: \.offset) { index, key in
-                        step(index + 1, model.t(key))
-                    }
-                    Text("macOS 更新后若找不到对应选项，请在「隐私与安全性」中查找相关的辅助功能或应用控制权限项。".localized)
-                        .font(.system(size: 10))
-                        .foregroundStyle(Theme.textTertiary)
-                        .lineSpacing(1.8)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 2)
-                }
-                .padding(9)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color.white.opacity(0.035)))
-                .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Color.white.opacity(0.07), lineWidth: 1))
+                    Spacer(minLength: 8)
 
-                HStack(spacing: 8) {
                     Button("打开授权设置…".localized) {
                         model.beginAccessibilityGrantFlow()
                     }
@@ -125,21 +106,65 @@ struct AccessibilityPermissionCard: View {
 
                     Button("重新检查".localized) {
                         model.recheckAccessibility()
+                        withAnimation(.easeOut(duration: 0.16)) { showSteps = true }
                     }
                     .buttonStyle(SoftButtonStyle())
                     .accessibilityIdentifier("recheck-accessibility")
 
-                    Spacer(minLength: 0)
-
-                    if model.inventoryScanning {
-                        HStack(spacing: 6) {
-                            ProgressView()
-                                .controlSize(.mini)
-                                .scaleEffect(0.72)
-                            Text("正在扫描菜单栏…".localized)
-                                .font(.system(size: 10.5))
-                                .foregroundStyle(Theme.textTertiary)
+                    Button {
+                        withAnimation(.easeOut(duration: 0.16)) { showSteps.toggle() }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "list.number")
+                                .font(.system(size: 9.5, weight: .semibold))
+                            Text((showSteps ? "收起授权步骤" : "查看授权步骤").localized)
+                            Image(systemName: showSteps ? "chevron.up" : "chevron.down")
+                                .font(.system(size: 8, weight: .bold))
                         }
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .foregroundStyle(Theme.textSecondary)
+                        .padding(.horizontal, 9)
+                        .frame(height: 30)
+                        .background(Capsule().fill(Color.white.opacity(0.055)))
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.09), lineWidth: 1))
+                        .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("permission-steps-toggle")
+                    .accessibilityLabel((showSteps ? "收起授权步骤" : "查看授权步骤").localized)
+                }
+
+                if showSteps {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(model.tf("已按 macOS %1$@ 自动匹配授权指引。", model.compatibility.versionString))
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(Theme.textTertiary)
+                            .padding(.bottom, 1)
+                        ForEach(Array(stepKeys.enumerated()), id: \.offset) { index, key in
+                            step(index + 1, model.t(key))
+                        }
+                        Text("macOS 更新后若找不到对应选项，请在「隐私与安全性」中查找相关的辅助功能或应用控制权限项。".localized)
+                            .font(.system(size: 10))
+                            .foregroundStyle(Theme.textTertiary)
+                            .lineSpacing(1.8)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 2)
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color.white.opacity(0.035)))
+                    .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Color.white.opacity(0.07), lineWidth: 1))
+                    .transition(.opacity)
+                }
+
+                if model.inventoryScanning {
+                    HStack(spacing: 6) {
+                        ProgressView()
+                            .controlSize(.mini)
+                            .scaleEffect(0.72)
+                        Text("正在扫描菜单栏…".localized)
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(Theme.textTertiary)
                     }
                 }
 
@@ -169,7 +194,7 @@ struct AccessibilityPermissionCard: View {
                             Image(systemName: showDetails ? "chevron.up" : "chevron.down")
                                 .font(.system(size: 8.5, weight: .bold))
                         }
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: 10.5, weight: .medium))
                         .foregroundStyle(Theme.textSecondary)
                         .contentShape(Rectangle())
                     }
@@ -189,7 +214,6 @@ struct AccessibilityPermissionCard: View {
                 }
             }
         }
-        .accessibilityIdentifier("accessibility-card")
     }
 
     private func step(_ number: Int, _ text: String) -> some View {

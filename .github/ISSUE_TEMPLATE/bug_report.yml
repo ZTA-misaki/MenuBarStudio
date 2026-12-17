@@ -135,7 +135,7 @@ body:
       description: Paste only relevant, redacted lines. Do not include secrets.
       render: shell
       placeholder: |
-        # defaults -currentHost read -globalDomain | grep -E 'NSStatusItem(Spacing|SelectionPadding)'
+        # defaults -currentHost read -globalDomain | grep -E 'NSStatusItem(Spacing|SelectionPadding)'   # SelectionPadding only for ≤1.4.0
         # defaults read com.zta.MenuBarStudio
         # sw_vers
     validations:

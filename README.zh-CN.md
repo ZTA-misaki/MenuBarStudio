@@ -4,9 +4,9 @@
 
 **在线主页：** [zta-misaki.github.io/MenuBarStudio](https://zta-misaki.github.io/MenuBarStudio/) · **GitHub：** [ZTA-misaki/MenuBarStudio](https://github.com/ZTA-misaki/MenuBarStudio)
 
-**轻量的、纯本地的 macOS 菜单栏管理工具：实时预览调节图标间距；macOS 27 支持原生逐项隐藏，旧系统提供实验性的分隔条隐藏。**
+**轻量的、纯本地的 macOS 菜单栏管理工具：实时调节图标间距；macOS 27 支持原生逐项隐藏，旧系统提供实验性的分隔条隐藏。所有功能，一页搞定。**
 
-![MenuBar Studio — 图标间距页](docs/screenshots/spacing.jpg)
+![MenuBar Studio — 单页仪表盘](docs/screenshots/dashboard.jpg)
 
 MenuBar Studio（菜单栏工坊）是一个小巧的 SwiftUI + AppKit 工具，支持 **macOS 14 及以上、Apple Silicon**。每次启动都会检测当前 macOS 版本，自动选择该版本可用的授权流程与最佳隐藏实现。
 
@@ -14,8 +14,10 @@ MenuBar Studio（菜单栏工坊）是一个小巧的 SwiftUI + AppKit 工具，
 
 - **授权指引自动适配系统。**
   权限卡跟随当前 macOS：macOS 14–26 → 隐私与安全性 → **辅助功能**（系统提示可用）；macOS 27.0–27.2 → **设备控制与数据访问**（提示可用）；macOS 27.3+ → **系统与 App 保护覆盖**（手动添加、不再弹窗）。未来 macOS 若改名，卡片里还附有通用查找提示。
-- **图标间距，实时预览。**
-  两个 0–16 pt 滑块调节第三方菜单栏图标的间距与内边距；macOS 14–26 同样写入 `NSStatusItemSpacing` / `NSStatusItemSelectionPadding`，系统自带图标可能要到重新登录后才更新。
+- **所有功能，一页搞定。**
+  图标间距、隐藏图标、权限引导与紧凑的关于/状态卡集中在同一个仪表盘里；没有侧栏，也不用切换页面。语言切换和退出按钮固定在顶部。授权步骤与隐私说明按需原地展开。
+- **图标间距，菜单栏里实时可见。**
+  一个 0–16 pt 滑块调节第三方菜单栏图标的间距；真实菜单栏就是预览，不再有模拟预览组件。macOS 14–26 同样写入 `NSStatusItemSpacing`，系统自带图标可能要到重新登录后才更新。（1.4.0 中不起作用的「选中边距」滑块已移除，遗留偏好会在启动时清理。）
 - **隐藏图标：27 原生逐项，旧系统实验性整段。**
   macOS 27 可隐藏 9 个系统项目、4 组扩展或整个应用的图标；退出或「全部恢复显示」即恢复。macOS 14–26 提供 **分隔条隐藏（实验性）**：把 ↔ 分隔条展开，将它左侧的图标整体推出屏幕——整段隐藏、不是逐项，退出应用即移除分隔条并恢复。
 - **五种语言。**
@@ -23,7 +25,7 @@ MenuBar Studio（菜单栏工坊）是一个小巧的 SwiftUI + AppKit 工具，
 - **纯本地，只读。**
   不联网、无遥测；辅助功能仅用于只读枚举 `AXExtrasMenuBar`，不申请屏幕录制、输入监控或完全磁盘访问。旧系统分隔条隐藏无需辅助功能权限。
 - **小而顺滑。**
-  原生 SwiftUI / AppKit，无第三方依赖；图标间距与隐藏图标页同样流畅。
+  原生 SwiftUI / AppKit，无第三方依赖；间距、隐藏、权限与关于/状态都是同一个流畅滚动仪表盘里的分区。
 
 ## 系统要求
 
@@ -33,7 +35,7 @@ MenuBar Studio（菜单栏工坊）是一个小巧的 SwiftUI + AppKit 工具，
 
 ## 安装
 
-**从 Release 安装。** 在本仓库 **Releases** 下载最新 **DMG**（v1.4.0），打开后把 `MenuBar Studio.app` 拖进 `/Applications`。另有 **zip** 与 `SHA256SUMS.txt` 校验值。Release 为 ad-hoc 签名、**未经公证**：首次启动请右键 App →「打开」（或执行 `xattr -dr com.apple.quarantine "/Applications/MenuBar Studio.app"`）。macOS 27 上请从 `/Applications` 运行，避免隐藏生效时把自身图标一并隐藏。
+**从 Release 安装。** 在本仓库 **Releases** 下载最新 **DMG**（v1.4.1），打开后把 `MenuBar Studio.app` 拖进 `/Applications`。另有 **zip** 与 `SHA256SUMS.txt` 校验值。Release 为 ad-hoc 签名、**未经公证**：首次启动请右键 App →「打开」（或执行 `xattr -dr com.apple.quarantine "/Applications/MenuBar Studio.app"`）。macOS 27 上请从 `/Applications` 运行，避免隐藏生效时把自身图标一并隐藏。
 
 **从源码构建。**
 
@@ -44,7 +46,7 @@ MenuBar Studio（菜单栏工坊）是一个小巧的 SwiftUI + AppKit 工具，
 
 ## 首次使用
 
-应用启动时检测系统版本，在权限卡上显示对应的 3 步指引（卡片会标明当前识别到的版本）：
+应用启动时检测系统版本，在紧凑权限卡上显示对应指引；点「查看授权步骤」即可展开 3 步说明（卡片会标明当前识别到的版本）：
 
 | 当前 macOS | 权限位置 | 授权流程 |
 | --- | --- | --- |
@@ -56,17 +58,24 @@ MenuBar Studio（菜单栏工坊）是一个小巧的 SwiftUI + AppKit 工具，
 
 ## 语言
 
-界面支持简体中文、English、日本語、한국어、Русский；右上角地球控件随时切换并记住。权限卡按当前 macOS 模式使用各语言的真实设置项名称。见[五语对比图](docs/screenshots/languages.png)。
+界面支持简体中文、English、日本語、한국어、Русский；顶栏的地球控件随时切换并记住。权限卡按当前 macOS 模式使用各语言的真实设置项名称。
 
-![English、日本語、한국어、Русский 权限卡](docs/screenshots/permission-card-languages.png)
+*截图目录里的 `languages.png` / `permission-card-languages.png` 拍摄于旧的多页布局（1.4.0），尚未按单页仪表盘重拍。*
 
 ## 注意事项
 
-- **旧系统尚未在真机上实测。** 1.4.0 以 macOS 14.0 为部署目标；三档授权路由、能力回退、旧系统界面与分隔条开关已在 27.3 上通过 `--os-override` QA 开关验证；旧系统的真实系统提示、间距生效与分隔条隐藏仍需在真正的 macOS 14–26 设备上验证。
+- **旧系统尚未在真机上实测。** 1.4.0/1.4.1 以 macOS 14.0 为部署目标；三档授权路由、能力回退、旧系统界面与分隔条开关已在 27.3 上通过 `--os-override` QA 开关验证；旧系统的真实系统提示、间距生效与分隔条隐藏仍需在真正的 macOS 14–26 设备上验证。
 - **实验性分隔条隐藏（macOS 14–26）。** 打开「隐藏图标」→「分隔条隐藏（实验性）」；打开开关，↔ 分隔条左侧的图标会被整体推出屏幕。调整范围：先关闭开关，按住 ⌘ 拖动菜单栏上的 ↔ 分隔条，再重新打开。关闭开关、点「全部恢复显示」或退出应用即可恢复；退出时移除分隔条。不能逐项选择，位于分隔条左侧的系统图标也会被隐藏。
 - **macOS 更新后无需重装。** 启动时重新探测原生可见性框架与系统版本：若系统更新后框架不可用，旧系统会回退到分隔条方式，27.x 会显示不可用说明与原因，不会崩溃或卡死；授权卡片也会按新系统版本切换指引。若未来 macOS 改变私有接口或系统设置项名称，仍可能需要更新应用；卡片内已提供改名后的查找提示。
 - **`≪` 折叠。** 图标很多时，大间距可能把图标折叠到 `≪` 后；调小间距（macOS 27 上也可先隐藏几个图标）。
 - **翻译未经过母语审校。** 已通过一致性、占位符与 no-Chinese-label 严格校验。
+
+## 1.4.1 新内容
+
+- **单页仪表盘重构。** 去掉侧栏与页面切换；图标间距、隐藏（系统项目、扩展、应用与添加应用）、权限、语言以及紧凑的关于/状态卡全部放在一页。权限卡改为可折叠步骤的紧凑横幅，关于内容压缩成状态卡，隐藏瓦片收紧间距，最小窗口宽度下中文文字也不再截断。
+- **删除实时预览组件。** 移除 `MenuBarPreview`（模拟菜单栏条、示例图标与 `6 + spacing * 0.95` 间距）；真实菜单栏本来就是即时变化的，模拟预览是多余的。预览标签、「拖动即预览」徽标与仅预览使用的本地化键一并删除（现为 256 键 × 5 表）。
+- **删除选中边距。** 见 [CHANGELOG.md](CHANGELOG.md#141---2026-12-17)；旧 `NSStatusItemSelectionPadding` / `initialPadding` 值会在启动时清理。
+- **新截图。** `dashboard.jpg`、`dashboard-hidden.jpg`、`dashboard-lower.jpg`、`permission-steps.jpg`；旧的分页面截图仅作历史记录保留。
 
 ## 1.4.0 更新
 
@@ -82,7 +91,7 @@ MenuBar Studio（菜单栏工坊）是一个小巧的 SwiftUI + AppKit 工具，
 - [贡献指南](CONTRIBUTING.md)——构建、本地化、PR 规则
 - [安全](SECURITY.md)——权限、本地数据、漏洞报告
 - [更新日志](CHANGELOG.md)——版本历史
-- [历史版本](docs/VERSIONS.md)——v1.1.0–v1.4.0 的归档构建、说明与链接
+- [历史版本](docs/VERSIONS.md)——v1.1.0–v1.4.1 的归档构建、说明与链接
 - [全部截图](docs/screenshots/)
 
 ## 许可证

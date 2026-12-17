@@ -46,18 +46,13 @@ final class AppModel: ObservableObject {
     /// `.id(model.language)` in RootView and all dynamic notes are derived from
     /// the current language instead of stored as fixed strings.
     @Published var language: AppLanguage = .zhHans
-    /// The selected sidebar page (spacing / hide / about).
-    @Published var currentTab: AppTab = .spacing
 
     // MARK: Spacing
 
     @Published var spacing: Double = 0
-    @Published var padding: Double = 0
     @Published private(set) var initialSpacing: Int = 0
-    @Published private(set) var initialPadding: Int = 0
     @Published var autoApply: Bool = true
     @Published private(set) var appliedSpacing: Int = 0
-    @Published private(set) var appliedPadding: Int = 0
     @Published private(set) var spacingPhase: SpacingPhase = .idle
     private var applyNote: SpacingApplyNote = .hint
     @Published private(set) var spacingExcludedBundles: Set<String> = []
@@ -232,7 +227,7 @@ final class AppModel: ObservableObject {
     }
 
     var pendingSpacingChange: Bool {
-        Int(spacing.rounded()) != appliedSpacing || Int(padding.rounded()) != appliedPadding
+        Int(spacing.rounded()) != appliedSpacing
     }
 
     var runningCandidates: [MenuBarApp] {
@@ -339,6 +334,13 @@ final class AppModel: ObservableObject {
         started = true
 
         let current = SpacingService.readCurrent()
+        // 1.4.0 and earlier exposed an ineffective "选中边距 / Selection Padding"
+        // slider that wrote NSStatusItemSelectionPadding. The control is gone;
+        // remove the leftover host preference and stored baseline so macOS's
+        // own default applies again instead of keeping invisible legacy state.
+        HostPreferences.remove(key: HostPreferences.legacyPaddingKey)
+        defaults.removeObject(forKey: "initialPadding")
+
         // Version 1.0 exposed negative spacing values. macOS accepts them at
         // the preference level but ignores them for variable-length status
         // items, so they behaved exactly like 0. Heal any leftover value on
@@ -347,40 +349,22 @@ final class AppModel: ObservableObject {
            raw < SpacingService.spacingRange.lowerBound || raw > SpacingService.spacingRange.upperBound {
             HostPreferences.setInteger(current.spacing, forKey: HostPreferences.spacingKey)
         }
-        if let raw = HostPreferences.integer(forKey: HostPreferences.paddingKey),
-           raw < SpacingService.paddingRange.lowerBound || raw > SpacingService.paddingRange.upperBound {
-            HostPreferences.setInteger(current.padding, forKey: HostPreferences.paddingKey)
-        }
         spacing = Double(current.spacing)
-        padding = Double(current.padding)
         appliedSpacing = current.spacing
-        appliedPadding = current.padding
 
-        if defaults.object(forKey: "initialSpacing") != nil,
-           defaults.object(forKey: "initialPadding") != nil {
+        if defaults.object(forKey: "initialSpacing") != nil {
             initialSpacing = defaults.integer(forKey: "initialSpacing")
-            initialPadding = defaults.integer(forKey: "initialPadding")
             let clampedInitialSpacing = min(
                 max(initialSpacing, SpacingService.spacingRange.lowerBound),
                 SpacingService.spacingRange.upperBound
-            )
-            let clampedInitialPadding = min(
-                max(initialPadding, SpacingService.paddingRange.lowerBound),
-                SpacingService.paddingRange.upperBound
             )
             if clampedInitialSpacing != initialSpacing {
                 initialSpacing = clampedInitialSpacing
                 defaults.set(initialSpacing, forKey: "initialSpacing")
             }
-            if clampedInitialPadding != initialPadding {
-                initialPadding = clampedInitialPadding
-                defaults.set(initialPadding, forKey: "initialPadding")
-            }
         } else {
             initialSpacing = current.spacing
-            initialPadding = current.padding
             defaults.set(initialSpacing, forKey: "initialSpacing")
-            defaults.set(initialPadding, forKey: "initialPadding")
         }
 
         if defaults.object(forKey: "autoApply") != nil {
@@ -693,24 +677,6 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func setPadding(_ value: Double) {
-        let clamped = min(
-            max(value.rounded(), Double(SpacingService.paddingRange.lowerBound)),
-            Double(SpacingService.paddingRange.upperBound)
-        )
-        guard clamped != padding else { return }
-        padding = clamped
-        spacingPhase = .idle
-        if !pendingSpacingChange {
-            pendingApplyTask?.cancel()
-            spacingPhase = .applied
-            return
-        }
-        if autoApply {
-            scheduleAutoApply()
-        }
-    }
-
     /// Called when the user releases a slider. Applies immediately instead of
     /// waiting for the debounce timer.
     func endSliderEditing() {
@@ -744,7 +710,6 @@ final class AppModel: ObservableObject {
 
     func resetSpacingToInitial() {
         spacing = Double(initialSpacing)
-        padding = Double(initialPadding)
         spacingPhase = .idle
         pendingApplyTask?.cancel()
         if autoApply {
@@ -780,10 +745,8 @@ final class AppModel: ObservableObject {
         pendingApplyTask = nil
 
         let targetSpacing = Int(spacing.rounded())
-        let targetPadding = Int(padding.rounded())
-        let matchesApplied = targetSpacing == appliedSpacing && targetPadding == appliedPadding
+        let matchesApplied = targetSpacing == appliedSpacing
         let defaultsMatch = HostPreferences.integer(forKey: HostPreferences.spacingKey) == targetSpacing
-            && HostPreferences.integer(forKey: HostPreferences.paddingKey) == targetPadding
 
         if !force && matchesApplied && defaultsMatch {
             spacingPhase = .applied
@@ -801,13 +764,11 @@ final class AppModel: ObservableObject {
         Task { @MainActor [weak self] in
             let result = await SpacingService.apply(
                 spacing: targetSpacing,
-                padding: targetPadding,
                 restartBundles: targetBundles
             )
             guard let self = self else { return }
             self.applyInFlight = false
             self.appliedSpacing = targetSpacing
-            self.appliedPadding = targetPadding
 
             if result.failed.isEmpty {
                 self.spacingPhase = .applied
