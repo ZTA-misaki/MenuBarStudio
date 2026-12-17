@@ -88,7 +88,9 @@ struct RootView: View {
                     title: "隐藏图标".localized,
                     symbol: "eye.slash.fill",
                     isSelected: model.currentTab == .hide,
-                    badge: model.hiddenCount > 0 ? "\(model.hiddenCount)" : nil,
+                    badge: model.visibilityAvailable
+                        ? (model.hiddenCount > 0 ? "\(model.hiddenCount)" : nil)
+                        : (model.isLegacyHidingActive ? "ON" : nil),
                     identifier: "nav-hide"
                 ) { model.currentTab = .hide }
 
@@ -143,31 +145,47 @@ struct RootView: View {
     }
 
     private var statusCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let nativeActive = model.isHidingActive
+        let legacyActive = model.isLegacyHidingActive
+        let anyActive = nativeActive || legacyActive
+        let blocked = model.isVisibilityBlocked
+        let title: String = {
+            if blocked { return "隐藏未生效".localized }
+            if anyActive { return "隐藏生效中".localized }
+            if model.visibilityAvailable { return "全部图标可见".localized }
+            return "兼容模式".localized
+        }()
+        let message: String = {
+            if blocked { return "部分项目暂不能安全隐藏；请到「隐藏图标」页查看原因，处理后会重试。".localized }
+            if anyActive { return "退出应用会自动恢复全部图标与系统行为。".localized }
+            if model.visibilityAvailable { return "在「隐藏图标」中挑选不想看到的菜单栏项目。".localized }
+            if model.isLegacyHidingAvailable { return "可在「隐藏图标」页试用实验性的分隔条隐藏（整段隐藏，非逐项）。".localized }
+            return "隐藏图标需要 macOS 27；图标间距、应用识别与五种语言仍可使用。".localized
+        }()
+        let dotColor: Color = blocked
+            ? Theme.amber
+            : (anyActive ? Theme.green : (model.visibilityAvailable ? Color.white.opacity(0.32) : Theme.amber.opacity(0.8)))
+        return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 7) {
-                StatusDot(color: model.isVisibilityBlocked ? Theme.amber : (model.isHidingActive ? Theme.green : Color.white.opacity(0.32)), size: 6)
-                Text(model.isVisibilityBlocked ? "隐藏未生效".localized : (model.isHidingActive ? "隐藏生效中".localized : "全部图标可见".localized))
+                StatusDot(color: dotColor, size: 6)
+                Text(title)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                 Spacer(minLength: 0)
-                if model.isHidingActive {
+                if nativeActive {
                     Text(model.isVisibilityBlocked ? L10n.f("%1$d 项待生效", model.hiddenCount) : L10n.f("%1$d 项", model.hiddenCount))
                         .font(.system(size: 10.5, weight: .semibold, design: .rounded))
                         .foregroundStyle(Theme.textSecondary)
                 }
             }
 
-            Text(
-                model.isVisibilityBlocked
-                    ? "部分项目暂不能安全隐藏；请到「隐藏图标」页查看原因，处理后会重试。".localized
-                    : (model.isHidingActive ? "退出应用会自动恢复全部图标与系统行为。".localized : "在「隐藏图标」中挑选不想看到的菜单栏项目。".localized)
-            )
+            Text(message)
                 .font(.system(size: 10.5))
                 .foregroundStyle(Theme.textTertiary)
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if model.isHidingActive {
+            if anyActive {
                 Button {
                     model.revealAll()
                 } label: {
@@ -193,7 +211,7 @@ struct RootView: View {
                 .fill(
                     LinearGradient(
                         colors: [
-                            model.isVisibilityBlocked ? Theme.amber.opacity(0.12) : (model.isHidingActive ? Theme.accentA.opacity(0.14) : Color.white.opacity(0.05)),
+                            blocked ? Theme.amber.opacity(0.12) : (anyActive ? Theme.accentA.opacity(0.14) : Color.white.opacity(0.05)),
                             Color.white.opacity(0.025),
                         ],
                         startPoint: .topLeading,
@@ -204,7 +222,7 @@ struct RootView: View {
         .overlay(
             RoundedRectangle(cornerRadius: 15, style: .continuous)
                 .strokeBorder(
-                    model.isVisibilityBlocked ? Theme.amber.opacity(0.30) : (model.isHidingActive ? Theme.accentA.opacity(0.28) : Color.white.opacity(0.08)),
+                    blocked ? Theme.amber.opacity(0.30) : (anyActive ? Theme.accentA.opacity(0.28) : Color.white.opacity(0.08)),
                     lineWidth: 1
                 )
         )

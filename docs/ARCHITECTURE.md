@@ -11,11 +11,13 @@ MenuBar Studio 1.3.1 is a single, non-sandboxed macOS 27 app built directly with
 | `MenuBarInventory` | `Sources/Services/MenuBarInventory.swift` | Parallel `AXExtrasMenuBar` scan; owner / unreadable / unnameable classification |
 | `MenuBarAppDetector` | `Sources/Services/MenuBarAppDetector.swift` | Candidate list from inventory or fallback heuristic; picker list |
 | `SpacingService` / `HostPreferences` | `Sources/Services/SpacingService.swift`, `HostPreferences.swift` | Write the two host preferences; relaunch participating apps; read/write via `CFPreferences` |
-| `VisibilityService` / `VisibilityShim` | `Sources/Services/VisibilityService.swift`, `VisibilityShim.h/.m` | Assertion lifecycle; Objective-C runtime bridge to `MenuBarClientCore` |
-| `AccessibilityPermission` | `Sources/Services/AccessibilityPermission.swift` | `AXIsProcessTrusted()` and the Settings-pane URL; opens the pane directly |
+| `VisibilityService` / `VisibilityShim` | `Sources/Services/VisibilityService.swift`, `VisibilityShim.h/.m` | Assertion lifecycle; Objective-C runtime bridge to `MenuBarClientCore` (macOS 27+ only) |
+| `LegacyDividerHider` | `Sources/Services/LegacyDividerHider.swift` | Experimental macOS 14–26 hide: bounded expanded `NSStatusItem` separator; removable, no private APIs |
+| `SystemCompatibility` | `Sources/Models/SystemCompatibility.swift` | Pure OS profile: permission flow (14–26 Accessibility / 27.0–27.2 Device Control and Data Access / 27.3+ System & App Protection Override), hiding-backend policy, QA override parsing |
+| `AccessibilityPermission` | `Sources/Services/AccessibilityPermission.swift` | `AXIsProcessTrusted()`, the Settings-pane URL, and the version-selected prompt + pane open |
 | Views | `Sources/Views/*.swift` | `RootView`, `LanguageSwitcher`, `SpacingPage`, `HidePage`, `AccessibilityCard`, `AboutPage`, shared components |
 | `AppDelegate` | `Sources/AppDelegate.swift` | `FirstClickWindow`, window, status item, menus, AppKit language refresh |
-| Localization tables | `Resources/Localization/*.json` | `zh-Hans`, `en`, `ja`, `ko`, `ru` — 219 keys each, keyed by the source Chinese string |
+| Localization tables | `Resources/Localization/*.json` | `zh-Hans`, `en`, `ja`, `ko`, `ru` — 259 keys each, keyed by the source Chinese string |
 
 Flow: launch/terminate events → `MenuBarInventory.scan()` → snapshot → `MenuBarAppDetector` candidates → spacing participants / `visibilityBlockers()` → `SpacingService` / `VisibilityService`. Services are stateless or own only their assertion handle.
 
@@ -43,7 +45,9 @@ Flow: launch/terminate events → `MenuBarInventory.scan()` → snapshot → `Me
 
 ## Hiding
 
-- **Mechanism:** `MenuBarClientCore.framework` (the assessment-mode menu bar restriction): `MBAssessmentModeConfiguration` with allowed system item IDs + bundle IDs, and `MBAssessmentModeAssertion` to activate/invalidate. `VisibilityShim.m` `dlopen`s the framework and resolves classes/selectors at runtime; if anything is missing, hiding reports an error and spacing keeps working.
+- **Backend selection (1.4.0, every launch):** `AppModel.hidingBackend` = native if `compatibility.supportsHiding` and the runtime `MBSVisibilityIsAvailable()` probe succeed; else `dividerFallback` if `compatibility.allowsLegacyDividerFallback` (macOS 14–26, or a future major where the native framework is missing); else `unavailable`. Native visibility is never treated as present on macOS 14–26.
+- **Native mechanism (macOS 27):** `MenuBarClientCore.framework` (the assessment-mode menu bar restriction): `MBAssessmentModeConfiguration` with allowed system item IDs + bundle IDs, and `MBAssessmentModeAssertion` to activate/invalidate. `VisibilityShim.m` `dlopen`s the framework and resolves classes/selectors at runtime; if anything is missing, hiding reports an error and the UI selects the fallback/explanation.
+- **Legacy separator mechanism (macOS 14–26, experimental):** `LegacyDividerHider` creates its own `NSStatusItem` (`arrow.left.and.right`, autosave name `com.zta.MenuBarStudio.legacyHideDivider`). Expanding its `length` to `max(500, min(screenWidth + 200, 4000))` pushes every status item to its left off-screen (Dozer/Hidden Bar technique). Collapsing it to `squareLength` lets the user ⌘-drag the boundary; quitting removes the item. Bounded to avoid the memory blow-up seen with ~10,000 pt on macOS 26. No private APIs and no Accessibility grant. It is section-based, not per-item; on macOS 27 it is not offered because expanded-length hiding no longer works there.
 - **Allow-list, not deny-list:** system IDs are `0..<64` minus `hiddenSystemIDs` (9 selectable: 0 battery, 1 Bluetooth, 2 clock, 3 display, 4 keyboard, 5 sound, 6 Wi‑Fi, 7 screen mirroring, 8 Control Center). Bundle IDs are the union of running apps, the app itself, pinned apps, candidates and the four system-extra bundles (`weather.menu`, `TextInputMenuAgent`, `controlcenter`, `systemuiserver`), minus `hiddenSystemBundles ∪ hiddenAppBundles`; the app's own bundle is always allowed.
 - **Blockers (hide pauses, all icons stay visible):** own app outside `/Applications`; unnameable items; visible apps outside Applications; unreadable outside apps. Any blocker invalidates the current assertion and shows localised reasons; hiding retries when state changes. Blockers are not polled on a timer.
 - **Re-evaluation:** hide toggles (140 ms debounce), language switch while hiding, **全部显示**, launch/terminate, permission changes, and re-apply 650 ms after launch.
@@ -53,7 +57,11 @@ Flow: launch/terminate events → `MenuBarInventory.scan()` → snapshot → `Me
 
 macOS 27.3 no longer shows the `AXIsProcessTrustedWithOptions(prompt: true)` alert and does not add the app to the permission list by itself. The user adds MenuBar Studio under **System Settings → Privacy & Security → System & App Protection Override** and chooses **Override System Protections** (not **Choose Apps**); the app notices the grant within ~1–2 s.
 
-- `AccessibilityPermission.beginGrantFlow()` only opens `x-apple.systempreferences:…Privacy_Accessibility`. The prompt API is not called and no request is registered, so the app may not appear under Recently Requested — use **选择 App…**.
+- **Routing (1.4.0):** `AccessibilityPermission.beginGrantFlow(for: compatibility.permissionFlow)`:
+  - macOS 14–26 → calls `AXIsProcessTrustedWithOptions(prompt: true)` (registers the app / shows the system alert), then opens `x-apple.systempreferences:…Privacy_Accessibility` (Accessibility).
+  - macOS 27.0–27.2 → same prompt call, same anchor; macOS resolves it to **Device Control and Data Access**.
+  - macOS 27.3+ → **does not call the prompt** (suppressed, ~8–10 s block and wrong pane); only opens the anchor, which resolves to **System & App Protection Override**. The user adds the app and chooses Override System Protections.
+- The card's header, 3 steps, disclosure and auto-match line are selected by `PermissionFlow`; a fallback hint tells the user where to look under Privacy & Security if a future macOS renames the pane. The button label stays `打开授权设置…` on all systems.
 - **Card (1.3.0):** compact and scannable — short title + 推荐 badge, one-line subtitle, short note, **3 short steps**, the two buttons, short feedback, and a **collapsed `为什么需要辅助功能？` disclosure** holding the long explanation (reused key). Feedback: `已打开设置页，请按上方步骤操作。` and `尚未检测到授权（%1$@ 检查）· 请按上方步骤操作。`; state is `AccessibilityFeedback` (`.none`, `.settingsOpened`, `.scanning`, `.grantedCheck(Date)`, `.notTrusted(Date)`, `.revoked`), rendered from the current language.
 - `handleAppBecameActive()` refreshes trust; a `.settingsOpened` note less than 1.2 s old is kept (so the same click's activation does not overwrite it), while a later return shows a fresh `.notTrusted`.
 - **Click delivery (1.2.1, retained):** `MenuBarPreview` is `.allowsHitTesting(false)`; `FirstClickWindow` (`NSWindow` subclass in `AppDelegate`) activates the app and makes the window key before dispatching an inactive `leftMouseDown`. Real mouse clicks on the Spacing card were re-verified in 1.3.0: **重新检查** shows `尚未检测到授权（… 检查）· 请按上方步骤操作。`, and **打开授权设置…** opens the pane (~137 ms to the settings process, pane title confirmed after loading) with `已打开设置页，请按上方步骤操作。`.
@@ -85,7 +93,7 @@ python3 Scripts/check_localization.py
 ```
 
 - Prerequisites: macOS 27, Apple Silicon, Xcode Command Line Tools (tested with Swift 6.4.4 / Apple clang 21). No Xcode project, no packages.
-- `build.sh` compiles `VisibilityShim.m` with `clang`, all `Sources/**/*.swift` with `swiftc -swift-version 5 -O -target arm64-apple-macos27.0`, copies `Resources/Info.plist`, the icon and `Resources/Localization/` into the bundle, then signs ad-hoc (`codesign --sign -`).
+- `build.sh` compiles `VisibilityShim.m` with `clang -mmacosx-version-min=14.0`, all `Sources/**/*.swift` with `swiftc -swift-version 5 -O -target arm64-apple-macos14.0`, copies `Resources/Info.plist`, the icon and `Resources/Localization/` into the bundle, then signs ad-hoc (`codesign --sign -`).
 - Bundle ID `com.zta.MenuBarStudio`; product name `MenuBar Studio`; display name `菜单栏工坊`. Build products (`dist/`, `.build/`) are git-ignored; binaries belong in Releases.
 - **Release artifacts:** `MenuBar Studio <version>.dmg` is primary (volume: `MenuBar Studio.app`, an `Applications` symlink and `安装说明.txt`; `package_dmg.sh` builds it from `dist/MenuBar Studio.app` with `hdiutil`, UDZO, HFS+). A zip is the alternative; `SHA256SUMS.txt` lists hashes. 1.3.1 is packaging-only — app code is unchanged from 1.3.0.
 - The app icon is generated by `tools/generate_icon.py` (needs Python 3.9+, numpy, Pillow, `iconutil`); see `tools/README.md`.
@@ -100,17 +108,18 @@ Sources/
 ├── Models/SystemItem.swift          9 system items, 4 system-extra bundles
 ├── Services/                        AccessibilityPermission, HostPreferences, MenuBarInventory,
 │                                    MenuBarAppDetector, SpacingService, VisibilityService,
-│                                    VisibilityShim.h/.m, Shell
+│                                    LegacyDividerHider, VisibilityShim.h/.m, Shell
 └── Views/                           RootView, LanguageSwitcher, SpacingPage, HidePage,
                                      AccessibilityCard, AboutPage, Components, Theme
-Resources/                           Info.plist, Icon/, Localization/*.json (219 keys each)
-Scripts/                             build.sh, install.sh, package_dmg.sh, check_localization.py
+Resources/                           Info.plist, Icon/, Localization/*.json (259 keys each)
+Scripts/                             build.sh, install.sh, package_dmg.sh, check_localization.py, check_compatibility.swift
 docs/                                ARCHITECTURE.md, TESTING.md, TROUBLESHOOTING.md, VERSIONS.md, screenshots/; index.html + assets/ (GitHub Pages)
 ```
 
 ## Known limits
 
 - **Live Accessibility inventory is unverified:** the permission stayed ungranted on the build machine; the grant/revoke path and `AXExtrasMenuBar` scan against real apps were not run (aggregation/safety logic was tested with a simulated snapshot). Permission UI, prompt-API removal, real-mouse clicks and localisation were verified live in fallback mode.
+- **macOS 14–26 are not yet real-device tested:** 1.4.0 builds for 14.0 and its routing, UI and divider item creation were verified on 27.3 with `--os-override` / `qaOSOverride`; the real legacy prompt, spacing effect and divider hide still need a device pass.
 - **Inactive-window first click** (`FirstClickWindow`) is code-reviewed only; real clicks were tested on an active/key window.
 - **One machine, one OS build, Apple Silicon only**; apply times (~1.1–1.5 s), the `≪` threshold and scroll numbers are observations, not guarantees. The scroll probe was temporary and removed.
 - **Private API:** `MenuBarClientCore` and the `MBSystemItemIdentifier` numeric IDs may change in a future macOS; hiding then reports an error instead of crashing.

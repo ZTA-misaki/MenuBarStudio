@@ -17,17 +17,24 @@ struct HidePage: View {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
                     header
-                    if !model.accessibilityTrusted {
-                        AccessibilityPermissionCard()
+                    if model.visibilityAvailable {
+                        if !model.accessibilityTrusted {
+                            AccessibilityPermissionCard()
+                        }
+                        statusBanner
+                        if case .failed(let message) = model.visibilityPhase {
+                            errorRow(message)
+                        }
+                        systemSection
+                        extrasSection
+                        appsSection
+                        footerNote
+                    } else {
+                        unavailableCard
+                        if model.isLegacyHidingAvailable {
+                            legacyHideCard
+                        }
                     }
-                    statusBanner
-                    if case .failed(let message) = model.visibilityPhase {
-                        errorRow(message)
-                    }
-                    systemSection
-                    extrasSection
-                    appsSection
-                    footerNote
                 }
                 .padding(.horizontal, 28)
                 .padding(.top, 14)
@@ -61,12 +68,18 @@ struct HidePage: View {
                 Text("隐藏图标".localized)
                     .font(.system(size: 29, weight: .bold, design: .rounded))
                     .foregroundStyle(Theme.textPrimary)
-                Text("点一下开关，让图标立即从菜单栏消失；再次点击即可恢复。".localized)
+                Text(
+                    model.visibilityAvailable
+                        ? "点一下开关，让图标立即从菜单栏消失；再次点击即可恢复。".localized
+                        : "当前系统不支持逐项隐藏；可在下方试用实验性的分隔条隐藏。".localized
+                )
                     .font(.system(size: 12.5))
                     .foregroundStyle(Theme.textSecondary)
             }
             Spacer(minLength: 12)
-            if model.isVisibilityBlocked {
+            if !model.visibilityAvailable {
+                PillLabel(text: "需 macOS 27".localized, symbol: "exclamationmark.triangle.fill", color: Theme.amber)
+            } else if model.isVisibilityBlocked {
                 PillLabel(text: L10n.f("%1$d 项待生效", model.hiddenCount), symbol: "exclamationmark.triangle.fill", color: Theme.amber)
             } else if model.isHidingActive {
                 PillLabel(
@@ -78,6 +91,99 @@ struct HidePage: View {
                 PillLabel(text: "全部可见".localized, symbol: "eye.fill", color: Theme.textSecondary)
             }
         }
+    }
+
+    // MARK: Compatibility (macOS 14–26)
+
+    /// Replaces the toggles on systems without the macOS 27 visibility
+    /// restriction. Hidden selections are preserved but never applied here.
+    private var unavailableCard: some View {
+        GlassCard(padding: 20, tint: Theme.amber) {
+            HStack(alignment: .top, spacing: 14) {
+                IconBadge(symbol: "eye.slash.fill", tint: Theme.amber, size: 38)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("隐藏图标需要 macOS 27".localized)
+                        .font(.system(size: 16.5, weight: .bold, design: .rounded))
+                        .foregroundStyle(Theme.textPrimary)
+                    Text(L10n.f("当前为 macOS %1$@。逐项隐藏依赖 macOS 27 的菜单栏可见性接口；在旧系统上，本应用仍可使用图标间距、辅助功能扫描与五种语言，并在下方提供实验性的分隔条隐藏。", model.compatibility.versionString))
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.textSecondary)
+                        .lineSpacing(2.5)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("前往图标间距".localized) {
+                        model.currentTab = .spacing
+                    }
+                    .buttonStyle(AccentButtonStyle())
+                    .accessibilityIdentifier("go-to-spacing")
+                    .padding(.top, 2)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityIdentifier("hide-unavailable-card")
+    }
+
+    // MARK: Experimental divider hiding (macOS 14–26, or fallback when the native framework is missing)
+
+    /// Section-based hiding using an expanded ↕ separator status item. It is
+    /// clearly labelled as experimental and non-per-item.
+    private var legacyHideCard: some View {
+        GlassCard(padding: 18, tint: Theme.accentA) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    IconBadge(symbol: "arrow.left.and.right", tint: Theme.accentA, size: 34)
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 7) {
+                            Text("分隔条隐藏（实验性）".localized)
+                                .font(.system(size: 14.5, weight: .semibold))
+                                .foregroundStyle(Theme.textPrimary)
+                            Text("实验性".localized)
+                                .font(.system(size: 9.5, weight: .bold))
+                                .foregroundStyle(Theme.accentA)
+                                .padding(.horizontal, 6)
+                                .frame(height: 17)
+                                .background(Capsule().fill(Theme.accentA.opacity(0.14)))
+                        }
+                        Text("整段隐藏 · 非逐项 · 无需辅助功能权限".localized)
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(Theme.textSecondary)
+                    }
+                }
+
+                Text("当前系统没有可用的原生逐项隐藏接口（macOS 14–26 没有该接口；未来系统更新后也可能暂时不可用）。这里用「分隔条」方式：本应用在菜单栏放一个 ↔ 分隔条；打开开关后，分隔条左侧的所有图标会被整体推出屏幕。\n1. 打开开关即可隐藏左侧图标。\n2. 调整范围：先关闭开关，按住 ⌘ 把菜单栏上的 ↔ 分隔条拖到目标位置，再重新打开。\n3. 关闭开关、点「全部恢复显示」或退出本应用即可恢复；退出应用时移除分隔条。\n无需辅助功能权限；但不能逐项选择，隐藏的是分隔条左侧的全部图标（包括位于左侧的系统图标），且为实验性功能，不同系统版本的表现可能不同。".localized)
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineSpacing(2.4)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Button {
+                    model.setLegacyDividerActive(!model.isLegacyHidingActive)
+                } label: {
+                    HStack(spacing: 9) {
+                        Text((model.isLegacyHidingActive ? "恢复左侧图标" : "隐藏左侧图标").localized)
+                            .font(.system(size: 12.5, weight: .semibold))
+                            .foregroundStyle(Theme.textPrimary)
+                        PillToggle(isOn: model.isLegacyHidingActive, width: 36, height: 22)
+                    }
+                    .padding(.horizontal, 12)
+                    .frame(height: 38)
+                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color.white.opacity(0.06)))
+                    .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Color.white.opacity(0.10), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("legacy-divider-toggle")
+
+                if model.isLegacyHidingActive {
+                    Text("生效中：分隔条左侧的图标已移出屏幕。关闭开关或退出应用即可恢复。".localized)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Theme.accentA)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("legacy-divider-active-note")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityIdentifier("legacy-hide-card")
     }
 
     // MARK: Banner
@@ -256,7 +362,9 @@ struct HidePage: View {
                 .padding(.top, 1)
             VStack(alignment: .leading, spacing: 3) {
                 Text("隐藏通过 macOS 27 的菜单栏可见性限制实现，仅在「菜单栏工坊」运行时生效；退出应用后会自动恢复所有图标。".localized)
-                Text("隐藏期间，系统时钟的「通知中心」点击与麦克风/相机指示可能受影响。同一应用的多个菜单栏图标会一起隐藏。\n授权辅助功能后，应用列表与图标数量来自实时识别；位于 Applications 之外的应用会被 macOS 在隐藏时强制隐藏，因此本应用会先暂停隐藏并提示你处理。".localized)
+                if model.visibilityAvailable {
+                    Text("隐藏期间，系统时钟的「通知中心」点击与麦克风/相机指示可能受影响。同一应用的多个菜单栏图标会一起隐藏。\n授权辅助功能后，应用列表与图标数量来自实时识别；位于 Applications 之外的应用会被 macOS 在隐藏时强制隐藏，因此本应用会先暂停隐藏并提示你处理。".localized)
+                }
             }
             .font(.system(size: 10.5))
             .foregroundStyle(Theme.textTertiary)

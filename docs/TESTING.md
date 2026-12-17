@@ -1,80 +1,62 @@
 # Testing and verification
 
-MenuBar Studio has no automated test suite or CI. This page records the latest verification (v1.3.0–v1.3.1), the evidence behind it, and what remains unverified. Release-by-release history lives in [CHANGELOG.md](../CHANGELOG.md).
+MenuBar Studio has no CI. This page records the latest verification (v1.4.0), the evidence behind it, and what remains unverified. Release-by-release history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-All live tests ran on one Apple Silicon Mac, macOS 27.3 (26C62), system language zh-Hans, in **fallback mode**: Accessibility was never granted, so the live `AXExtrasMenuBar` inventory and grant/revoke transitions remain unverified.
+All live tests ran on one Apple Silicon Mac, **macOS 27.3 (26C62)**, system language zh-Hans, in **fallback mode**: Accessibility was never granted. macOS 14–26 behaviour was exercised by **version override on this same 27.3 Mac** (see below), not on real older systems.
 
 ## Environment
 
-- App **1.3.1 (build 9)**, ad-hoc signed, run from `/Applications`; behavioural results below were measured on **1.3.0 (build 8)** — app code is identical (1.3.1 is packaging-only).
-- ~14 visible menu bar items, including Stats, State and Clash; three third-party owners took part in spacing checks.
-- No permission was granted at any point (`tccutil reset Accessibility com.zta.MenuBarStudio` did not help and does not add the app).
-- **Scroll probe (temporary):** a local-only `ScrollProbe.swift` + launch-argument hook auto-scrolled the page's `NSScrollView` at 120 Hz for 10 s and recorded `CADisplayLink` frame intervals. It was removed before release; shipped 1.3.0/1.3.1 builds do not contain it.
+- App **1.4.0 (build 10)**, ad-hoc signed, run from `/Applications`; `LC_BUILD_VERSION minos 14.0`, SDK 27.3.
+- ~14 visible menu bar items; no Accessibility grant at any point; `AXExtrasMenuBar` inventory remains unverified live.
+- **Version override (QA only):** `defaults write com.zta.MenuBarStudio qaOSOverride -string 26.6` (or `27.2`) and relaunch; cleared with `defaults delete … qaOSOverride`. A 26.6 override on 27.3 also forces the native visibility backend off (it is only available on 27+), so the legacy path can be exercised. No override is set in a released/default state.
+- Screenshots refreshed from 1.4.0 on 27.3: `docs/screenshots/spacing.jpg`, `about.jpg`, `hide-permission.jpg`. `permission-card-languages.png` / `languages.png` are carried over from 1.3.x (the 27.3 card text they show remains applicable; they predate the auto-match line).
 
-### v1.3.1 packaging (build 9)
+## v1.4.0 verification
 
-1.3.1 is packaging-only: app code, translations and screenshots are identical to 1.3.0. `Scripts/package_dmg.sh` builds `MenuBar-Studio-1.3.1.dmg` from `dist/MenuBar Studio.app` with `hdiutil` (UDZO, HFS+); the mounted volume contains `MenuBar Studio.app`, an `Applications` symlink and `安装说明.txt`. The DMG is mounted and verified, and hashes are checked against `SHA256SUMS.txt`; the zip remains an alternative. Behavioural results from 1.3.0 remain valid.
+### Build, routing and package
 
-## Manual checklist
+- `./Scripts/build.sh` succeeds with target **`arm64-apple-macos14.0`** and `-mmacosx-version-min=14.0`; `otool -l` reports `minos 14.0` / SDK 27.3; `codesign --verify --deep --strict` passes.
+- `xcrun swiftc -parse-as-library Sources/Models/SystemCompatibility.swift Scripts/check_compatibility.swift -o /tmp/check_compat && /tmp/check_compat` → **All 59 compatibility checks passed**: 14.0/15.7/26.6 → Accessibility + prompt, no native hiding; 27.0/27.2 → Device Control and Data Access + prompt; 27.3/27.4/28.0 → override, no prompt; hiding support; fallback eligibility (14–26 and 28+ yes, 27.x no); version strings; parser rejection; env/argument/defaults override precedence and real-OS fallback.
+- DMG: `MenuBar-Studio-1.4.0.dmg` (mounts; volume contains `MenuBar Studio.app`, Applications symlink, `安装说明.txt`); app reports **1.4.0 / build 10 / minos 14.0** and valid ad-hoc signature. `SHA256SUMS.txt` verified for DMG and zip. DMG SHA-256: `9dad8309eb01a82c634d3976462d2c4b776142053ac126dd43bf63ef156c75f8`; zip: `1e8591276a5299527128be6a13bd42744d8d923b9fae558a7a644f2253ca4ab2`.
+- `python3 Scripts/check_localization.py` → **259 keys × 5 tables OK** (40 new keys; en/ko/ru zero Han/CJK punctuation; ja no listed Chinese labels).
 
-- [ ] `./Scripts/build.sh` succeeds; the app launches from `/Applications` and quits cleanly.
-- [ ] Spacing: 0 / 6 / 16 pt via the sliders; values written to host preferences; only third-party owners restart; exclude chip; auto-apply off + 立即应用; 恢复初始值.
-- [ ] Hiding: system item, multi-icon app, combined selections; 全部显示; quit/relaunch; blockers (own app outside `/Applications`, visible/unreadable outside apps, unnameable items) pause hiding and explain why.
-- [ ] Permission card: compact 3-step layout; **为什么需要辅助功能？** expands/collapses; 打开授权设置… opens `系统与 App 保护覆盖`; 重新检查 shows timestamped feedback; both buttons work with **real mouse clicks** on the Spacing page (not only `AXPress`).
-- [ ] Languages: top-right switcher only; five languages apply immediately and persist; non-Chinese cards contain no Chinese labels (en/ko/ru: 0 Han & 0 CJK punctuation; ja: official labels).
-- [ ] Scroll: Icon Spacing at least as smooth as Hide Icons; no continuous animation inside scroll content.
-- [ ] `python3 Scripts/check_localization.py`: 5 × 219 keys pass.
-- [ ] Test machine restored: spacing 0 / 0, all icons visible, probes removed.
+### Three permission routes, live via overrides (on 27.3)
 
-## Latest results — v1.3.0 (build 8; behaviour unchanged in 1.3.1)
+| Override | Card header / auto-match | Steps / pane | Notes |
+| --- | --- | --- | --- |
+| none (**27.3**) | `macOS 27.3 起需手动授权…` · `已按 macOS 27.3 自动匹配授权指引。` | 3 steps → 系统与 App 保护覆盖 → `+` → 覆盖系统保护 | Fallback hint shown; About has no compatibility banner; `隐藏接口 = 可用`. English About verified (`Built for macOS 27 · works on macOS 14 and later…`). |
+| **27.2** | `macOS 27 需在「设备控制与数据访问」中授权…` · `已按 macOS 27.2 自动匹配授权指引。` | 3 steps → 隐私与安全性 → 设备控制与数据访问 → toggle / `+`; step 1 mentions prompt + 打开系统设置 | Hide page uses native per-item toggles (native framework present); no compatibility banner. |
+| **26.6** | `在「辅助功能」中授权…` · `已按 macOS 26.6 自动匹配授权指引。` | 3 steps → 隐私与安全性 → 辅助功能 → toggle / `+`; prompt step; quit/reopen fallback | `兼容模式` sidebar; About compatibility banner, `隐藏接口 = 分隔条（实验性）`, `隐藏状态 = 分隔条隐藏中`; Hide page uses the legacy card, **no** macOS 27 footer; Spacing footnote switches to the macOS 14–26 wording. |
 
-### Scroll smoothness (live; temporary probe removed before release)
+- **Card content checked via AX tree:** header, auto-match line, three steps, fallback hint, and controls all present for each route. **The 打开授权设置… button was not pressed under the 26.6/27.2 overrides on 27.3** — doing so would call the real 27.3 prompt path and could block; the prompt call itself is therefore covered by routing tests, not a live old-system run.
+- **Trust auto-detection:** the existing 1.5 s `AXIsProcessTrusted` poll and 1.2 s `settingsOpened` guard are unchanged; the 27.3 path was carried forward from 1.3.0. A live grant/revoke pass is still pending (see gaps).
 
-| Page / build | Frames / 10 s | Mean | p95 | Max | >20 ms | >33 ms |
-| --- | --- | --- | --- | --- | --- | --- |
-| Icon Spacing, before fix | 393 | 25.47 ms | 48.22 ms | 61.78 ms | 255 | 132 |
-| Hide Icons (comparison) | 1200 | 8.33 ms | 9.11 ms | 11.87 ms | 0 | 0 |
-| Icon Spacing, fixed (release build) | 1199 | 8.34 ms | 8.83 ms | 16.65 ms | 0 | 0 |
+### Native hiding (27.3, 1.4.0)
 
-- **Root cause:** the pulsing `StatusDot` in the preview footer used `withAnimation(.easeOut(duration: 1.9).repeatForever(autoreverses: false))` inside the ScrollView content. It kept invalidating the scroll-content layers every frame; `sample` showed heavy main-thread software rasterisation (`CABackingStoreUpdate_` → `ripc_DrawShading` → `rgba64_image_mark` / `rgba64_shade_axial_RGB`), made expensive by the preview's `.blur(85–95)` glows and shadows.
-- **Experiments:** replacing the three blurred circles with radial gradients (no blur) barely helped (mean 23.98 ms); replacing the preview-footer pulsing dot with a **static green dot** gave 1200 frames / 8.33 ms / 0 drops. Restoring the original blurred glows with the static dot still gave 1200 frames / 8.33 ms / 0 drops — so the look was kept.
-- **Fix:** the preview footer uses a static green dot; the sidebar `StatusDot` pulse (outside the ScrollView) is unchanged. No layout change.
-- **Probe removed:** `ScrollProbe.swift` and its `AppDelegate` hook are not part of 1.3.0. Numbers are from one machine and one scroll range; they are evidence, not a benchmark.
+- On the real 27.3 mode, toggling **蓝牙** (`hide-system-1`, AXPress) showed `已隐藏 1 项`, `隐藏生效中`, sidebar reveal button, and the tile `已隐藏`; **全部恢复显示** restored `全部图标可见` / `所有图标都在菜单栏上`. `hidingBackend` is native (`visibilityAvailable = compatibility.supportsHiding && MBSVisibilityIsAvailable()`).
+- No legacy divider was present in the AX tree after a normal launch.
 
-### Compact permission card (live)
+### Experimental separator hide (26.6 override)
 
-- Chinese card height **~311 px**, down from **~516 px** in 1.2.2 (~40% shorter).
-- The card shows: short title + 推荐 badge, one-line subtitle, short note, **3 steps**, the two buttons, short feedback, and a collapsed **为什么需要辅助功能？** disclosure. The long explanation opens on click and collapses again (toggled in zh and en).
-- Old long intro, 4-step copy and long feedback are not shown by default; their keys remain unused in the tables.
-- Feedback: `已打开设置页，请按上方步骤操作。` / `尚未检测到授权（HH:mm:ss 检查）· 请按上方步骤操作。`
-- **All five languages checked live:** switched through zh-Hans / en / ja / ko / ru. Visible permission-card text in en/ko/ru contains **0 Han characters and 0 CJK punctuation**; ja shows the official Japanese labels and no Chinese; zh-Hans shows the new short Chinese copy. Fresh screenshots are in `docs/screenshots/` — `permission-card-languages.png` is the 2076×1018 four-language montage (en/ja/ko/ru).
+- Hide page renders `兼容模式`, `隐藏图标需要 macOS 27`, and `分隔条隐藏（实验性）` with the section-hide instructions; per-item toggles are replaced.
+- Pressing **隐藏左侧图标** (AXPress) set `隐藏生效中` in the sidebar, changed the button to **恢复左侧图标**, showed `生效中：分隔条左侧的图标已移出屏幕…`, and exposed a menu-extra in the app's AX tree: **`AXMenuBarItem description="隐藏分隔条" bounds=[-1.0, 1003.5, 1714.0, 24.0]`** — width 1714 pt = widest screen (1514) + 200, i.e. the bounded expanded length. On macOS 27 expanded-length hiding no longer pushes icons off-screen, so this confirms **item creation, expansion, state, and restore**, not the old-OS visual effect.
+- Pressing **恢复左侧图标** collapses it to the visible square (`隐藏生效中` → `全部图标可见`); `legacyDividerHidden` was persisted/reset correctly. After deleting `qaOSOverride` and relaunching on 27.3, the legacy flag was cleared and no `隐藏分隔条` menu extra remained.
+- **Not yet verified on real macOS 14–26:** the visual push-off effect, ⌘-drag repositioning/autosave across launches, Live Activities/ultrawide caveats, and real mouse clicks on the toggle (it was exercised with AXPress; the button has no decorative overlay).
 
-### Real mouse clicks (1.3.0 re-check)
+### Carried-forward results (1.3.0 / 1.2.x; unchanged code paths)
 
-- **重新检查:** a real system click ran the action and showed `尚未检测到授权（14:08:45 检查）· 请按上方步骤操作。`.
-- **打开授权设置…:** a real system click opened the pane; the settings process appeared after **~137 ms**, the pane title `系统与App保护覆盖` was confirmed after loading (~2.6 s), and the card showed `已打开设置页，请按上方步骤操作。`.
-- The 1.2.1 hit-test guard is retained (`MenuBarPreview.allowsHitTesting(false)`); `FirstClickWindow` handles an inactive first click (code-reviewed only; real clicks were tested on an active/key window).
-
-### Localisation and tables (219 keys)
-
-- `python3 Scripts/check_localization.py`: all five tables have **219/219 keys**, identical key sets, matching placeholder multisets, no empty values, no stray `%`; en/ko/ru values contain **zero Han characters and zero CJK punctuation**; ja values contain no listed Chinese labels/notes. This includes the long explanation reused in the disclosure.
-- The 1.2.2 live check of the permission guide (en/ko/ru 0 Han/0 CJK; ja official labels; real macOS 27.3 names from the installed `SecurityPrivacyExtension` localisation table and Apple's localized support pages) remains valid; the 1.3.0 card copy uses the same real labels.
-- Not every page × language was inspected; translations are not native-speaker reviewed.
-
-### Carried-forward behaviour (earlier passes, unchanged)
-
-- **Spacing:** 0→16 sweep, 17/17 steps applied to 3 owners (~1.1 s/step on the pre-grace build; ~1.5 s for 4 apps on the final 1.1.0 build); label position moved monotonically; 0–6 pt kept all icons visible, ≥7 pt showed `≪` at ~14 icons.
-- **Hiding/reveal/restore:** live in fallback mode for system items, multi-icon apps, combined selections, quit/relaunch and 全部显示; trusted-mode aggregation and blockers were exercised with a simulated snapshot, not live.
-- **Permission flow:** prompt API removed (1.2.0); pane opens at the correct page via `AXPress` (~1.7 s) before the real-mouse checks; 1.2.2 localised the guide.
+- **Scroll (1.3.0, temporary probe removed before release):** Icon Spacing fixed 1199 frames / 10 s, mean 8.34 ms, p95 8.83 ms, 0 frames >20 ms; Hide Icons 1200 / 8.33 ms; pre-fix 393 / 25.47 ms. See 1.3.0 notes in CHANGELOG.
+- **Compact permission card / real mouse clicks (1.3.0):** real system clicks on 重新检查 and 打开授权设置… worked on the Spacing page; the 27.3 pane opened (~137 ms to settings process; title confirmed ~2.6 s). 1.4.0 changed card text/added lines but kept the button wiring and `.allowsHitTesting(false)` on the preview; real-mouse re-check was **not** repeated in this pass.
+- **Five languages (1.3.x):** live switches through all five on the card and old label checks passed; 1.4.0 added 40 keys and passed the strict checker; live English About page and Chinese legacy UI were inspected. The full page × language matrix was not re-inspected.
 
 ## Known gaps
 
-- **Live Accessibility inventory is unverified.** The permission stayed ungranted; the grant/revoke transitions, `AXExtrasMenuBar` scan against real apps, and trusted-mode blockers were not run live. The simulated inventory is a stand-in.
-- **Inactive-window first click** (`FirstClickWindow`) is not automated; real clicks ran on an active/key window.
-- **Translations** were not reviewed by native speakers; the localisation checker verifies consistency and the no-Chinese-label policy, not wording quality. Not every page × language was inspected.
-- **Scroll numbers** come from a temporary probe on one machine; the probe was removed before release.
-- **One machine, one OS build, one chip.** Apply times, the `≪` threshold and scroll figures are observations. No parity claim across Macs, macOS 27.0–27.2 or Intel.
-- **Private API:** `MenuBarClientCore` and the `MBSystemItemIdentifier` IDs may change in a future macOS.
-- **Screenshots:** `docs/screenshots/` includes refreshed 1.3.0 captures (`spacing.jpg`, `about.jpg`, `hide-permission.jpg`, `languages.png`, `permission-card-languages.png`) and older gallery captures (`hide.jpg`, `menubar-*.png`).
+- **Real macOS 14–26 devices/VMs are untested.** This is the main gap: prompts, TCC list membership, spacing adoption, real divider hiding and old-window layout need a device pass on at least macOS 14 (or 13/15/26) and 27.0–27.2. Report the exact build.
+- **Live Accessibility inventory and grant/revoke** remain unverified (permission never granted on the build machine); the three flows' prompt/registration behaviour on old systems was not observed live.
+- **Real mouse clicks** on the 1.4.0 card and the legacy toggle were not repeated with system input (AXPress / AX tree only); the 1.3.0 click evidence predates the new card lines.
+- **Legacy separator hide is experimental and section-based:** macOS 27 intentionally does not offer it; Live Activities, ultrawide displays and future macOS changes may affect it. The 4000 pt cap is a safety bound, not a guarantee.
+- **Future macOS updates** are handled by runtime probing and the renamed-pane hint, but cannot be guaranteed: private `MenuBarClientCore` selectors, `AXExtrasMenuBar`, or host spacing preferences may change and require an app update. The app degrades without crashing and never requires a reinstall just to run after an OS update.
+- **Translations** are not native-speaker reviewed; new legacy terms (Device Control and Data Access, pane prompts) were translated from Apple's localized news/UI terminology and should be confirmed on real localized systems.
+- **One machine, one OS build, one chip:** scroll/apply timings and version-override observations are evidence, not cross-OS benchmarks.
 
-**What would strengthen the evidence:** an actual grant/revoke pass, a live AX scan on a second Mac, native-speaker review, an inactive-window click test, and an automated UI harness.
+**What would strengthen the evidence:** a real-device pass on macOS 14 and 26 + 27.2, a live Accessibility grant/revoke, a real-mouse click on the new card/toggle, and an automated UI harness.

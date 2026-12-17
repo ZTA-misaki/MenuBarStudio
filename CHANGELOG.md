@@ -6,15 +6,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+<!-- Record changes for the next release here. -->
+
+## [1.4.0] - 2026-12-17
+
+Compatibility release: runs on macOS 14 and later (Apple Silicon), detects the running macOS at every launch, and selects the matching permission guide and hiding implementation. Native per-item hiding remains macOS 27-only; macOS 14–26 get an experimental separator hide.
+
 ### Added
 
-- **Archived Releases for v1.1.0–v1.3.0** — DMG, zip and checksums rebuilt from each git tag and published as historical Releases; v1.3.1 remains Latest. A new "Version history" section on the Pages site and [docs/VERSIONS.md](docs/VERSIONS.md) list every build with highlights and known issues. The earlier 1.0.0 / 1.0.1 prototypes were never committed and no builds were kept.
-- **GitHub Pages landing page** at <https://zta-misaki.github.io/MenuBarStudio/> — bilingual (中文 / English), static and dark-themed; built from `docs/index.html` and `docs/assets/` (CSS, JS, app icon, OG cover) using the refreshed screenshots. It links to the GitHub project, Release, docs and DMG. Pages is served from `main` / `docs`.
+- **macOS 14+ compatibility.** Deployment target lowered from macOS 27.0 to **macOS 14.0** (`Info.plist` `LSMinimumSystemVersion 14.0`; `-target arm64-apple-macos14.0`; Objective-C shim built with `-mmacosx-version-min=14.0`). App code compiles with zero availability errors for 14.0; the bundle reports `minos 14.0`.
+- **Version-aware permission routing.** New `SystemCompatibility` / `PermissionFlow` selects three guides from the real OS version: macOS 14–26 → Accessibility (+ system prompt); macOS 27.0–27.2 → Device Control and Data Access (+ system prompt); macOS 27.3+ → System & App Protection Override (manual add, no prompt). The card states `已按 macOS <version> 自动匹配授权指引。`, shows the matching header and 3 steps, and includes a fallback hint for renamed panes after future updates. `AXIsProcessTrustedWithOptions(prompt: true)` is called only on macOS 14–27.2, preserving the 27.3 no-prompt/no-block behaviour.
+- **Best-available hiding backend, re-probed every launch.** `HidingBackend` selects native `MenuBarClientCore` visibility (macOS 27+, framework probed at runtime), experimental separator fallback (macOS 14–26, or a future system whose native framework is missing), or an unavailable explanation (macOS 27.x without the framework). No assumptions about future OS versions; no reinstall required for an OS update.
+- **Separator hiding (experimental, macOS 14–26).** New `LegacyDividerHider` creates an `arrow.left.and.right` `NSStatusItem` (`autosaveName` remembers the position), expands it to a bounded width (`max(500, min(screenWidth + 200, 4000))` pt) to push every icon to its left off-screen, collapses it for Command-drag repositioning, and removes it on quit. Section-based, not per-item; no private APIs; no Accessibility grant. State is persisted; **Restore All Icons**, turning the switch off, or quitting restores everything.
+- **Compatibility UI.** About page adds a compatibility banner (`兼容模式 · macOS x.y`), a dynamic hiding-backend status (`可用` / `分隔条（实验性）` / `不可用（需 macOS 27）`), a `分隔条隐藏中` state, dynamic feature cards, version-aware spacing/hiding/permission explanations, and a compatibility-mode pill. The sidebar shows `兼容模式` / the experimental fallback hint when native hiding is unavailable; Hide Icons replaces per-item toggles with the unavailable + experimental separator cards. The permission card shows the matched guide plus a fallback hint; the Spacing footnote explains macOS 14–26 behaviour.
+- **QA version override.** `--os-override 26.6` / `--os-override=27.2`, `MENUBAR_STUDIO_OS_OVERRIDE=26.6`, or the temporary default `qaOSOverride` selects the guide/backend for compatibility testing; cleared before release and never persisted by the app.
+- **Routing self-test.** `Scripts/check_compatibility.swift` — 59 checks covering 14–28 flows, prompt safety, hiding support, fallback eligibility, version strings, parsing and override precedence. All pass.
+- **Pages & version archive (from this cycle).** Bilingual landing page at <https://zta-misaki.github.io/MenuBarStudio/>; archived Releases for v1.1.0–v1.3.0; [docs/VERSIONS.md](docs/VERSIONS.md); "Version history" section now tops out at v1.4.0 with v1.3.1 archived.
+- **Localisation: 259 keys.** 40 new keys for compatibility/legacy copy in all five tables (en/ko/ru zero Han/CJK punctuation; ja free of Chinese labels); `Scripts/check_localization.py` passes.
 
 ### Changed
 
-- Both READMEs link to the website and repository; the GitHub repository homepage points to the Pages URL. `docs/screenshots/about.jpg` was refreshed from the 1.3.1 app.
+- Version **1.4.0 (build 10)**; app icon/shell unchanged. `README.md`, `README.zh-CN.md`, `docs/TROUBLESHOOTING.md`, `docs/TESTING.md`, `docs/ARCHITECTURE.md` and `docs/VERSIONS.md` updated for macOS 14+, the three permission routes and the legacy separator hide.
+- `isHidingActive` now requires the native visibility backend; persisted per-item selections on macOS 14–26 are kept but never applied. The primary permission button keeps the label `打开授权设置…` on every system and performs the appropriate prompt + pane open.
+- About footer: `为 macOS 27 打造 · 兼容 macOS 14 及以上 · 所有数据仅保存在本机`; permission details no longer claim the 27.3-only flow on older systems.
 
+### Known limitations
+
+- macOS 14–26 runtime was verified on macOS 27.3 with version overrides (routing, UI, divider status item creation/expansion); it has **not** been tested on real macOS 14–26 hardware or VMs yet. The real legacy permission prompt, spacing effect and divider hide need a device pass (see [docs/TESTING.md](docs/TESTING.md)).
+- Separator hiding is section-based, not per-item, is experimental, and may vary across macOS versions; on macOS 27 it is not offered (native per-item hiding is used instead).
+- A future macOS that changes its private visibility framework, `AXExtrasMenuBar`, or system-preference spacing may still need an app update; the app degrades without crashing and the permission card includes a renamed-pane fallback hint.
 
 ## [1.3.1] - 2026-12-17
 

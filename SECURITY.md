@@ -1,6 +1,6 @@
 # Security Policy
 
-MenuBar Studio is a local-only macOS utility. It reads menu bar structure through Accessibility (read-only), writes two host spacing preferences, and uses an undocumented private framework to hide menu bar items. It has no network code.
+MenuBar Studio is a local-only macOS utility. It reads menu bar structure through Accessibility (read-only), writes two host spacing preferences, and — on macOS 27 only — uses an undocumented private framework to hide menu bar items. On macOS 14–26 the optional experimental hide is an ordinary expanded `NSStatusItem` separator (no private APIs, no Accessibility grant). It has no network code.
 
 ## Supported versions
 
@@ -9,7 +9,7 @@ MenuBar Studio is a local-only macOS utility. It reads menu bar structure throug
 | 1.3.x (current: 1.3.1) | Yes |
 | 1.2.x and earlier | No |
 
-Only the latest 1.3.x release receives fixes; fixes ship in the next release (no backports). macOS 27 on Apple Silicon only.
+Only the latest 1.4.x release receives fixes; fixes ship in the next release (no backports). macOS 14+ on Apple Silicon only; native per-item hiding requires macOS 27.
 
 ## Reporting a vulnerability
 
@@ -21,7 +21,7 @@ Include: impact (what an attacker could do), affected version/build + macOS buil
 
 - **No network, no telemetry.** No networking code, analytics, crash reporting, auto-update or network entitlement.
 - **Accessibility is the only permission.** Read-only `AXExtrasMenuBar` and `AXRole` checks; no Screen Recording, Input Monitoring, Full Disk Access or Automation. No window contents, keystrokes, screen contents or clipboard are read.
-- **Permission flow.** The app cannot grant itself Accessibility and never asks for the Mac password. It only opens the System Settings pane (`Privacy_Accessibility`); the user performs the add/override and password steps in macOS's own dialogs. Since 1.2.0 the prompt API is not called and no request is registered.
+- **Permission flow.** The app cannot grant itself Accessibility and never asks for the Mac password. It opens the System Settings permission anchor (`Privacy_Accessibility`) and the user performs the add/override and password steps in macOS's own dialogs. On macOS 14–27.2 the app also calls `AXIsProcessTrustedWithOptions(prompt: true)` so the system can show its prompt and register the app; on macOS 27.3+ it does not call the prompt (suppressed and blocking there). No request is registered on 27.3+.
 - **Local data.** `UserDefaults` (`com.zta.MenuBarStudio`): hidden sets, spacing exclusions, pinned apps, `autoApply`, initial spacing, known menu bar bundles/counts, `appLanguage`. Host preferences: `NSStatusItemSpacing`, `NSStatusItemSelectionPadding`. AppKit saves the window frame. No menu bar titles, inventory snapshots or accessibility-tree content are persisted. Translation tables are bundled JSON; no remote content.
 - **Hiding.** Uses `MenuBarClientCore.framework` (`MBAssessmentModeConfiguration` / `MBAssessmentModeAssertion`) via runtime lookup; the assertion is held only by the running process and released on quit, crash or **全部显示**. Hiding is an allow-list; blockers pause it rather than over-hide.
 - **Signing.** Builds are ad-hoc signed and not notarized; not App Store eligible. Releases are built from this source; no auto-update. Replacing or rebuilding can require granting Accessibility again.

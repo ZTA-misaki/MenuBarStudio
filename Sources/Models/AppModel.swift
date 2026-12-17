@@ -69,6 +69,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var hiddenAppBundles: Set<String> = []
     @Published private(set) var pinnedAppBundles: Set<String> = []
     @Published private(set) var visibilityPhase: VisibilityState = .off
+    /// Experimental macOS 14–26 hiding via an expanded separator status item.
+    /// Only meaningful when `isLegacyHidingAvailable` is true.
+    @Published private(set) var legacyDividerActive: Bool = false
 
     // MARK: Discovered apps
 
@@ -90,8 +93,12 @@ final class AppModel: ObservableObject {
     @Published private(set) var accessibilityFeedback: AccessibilityFeedback = .none
     @Published private(set) var lastAccessibilityCheck: Date?
 
+    /// OS profile captured once at launch. Selects the permission flow and
+    /// tells the UI whether macOS 27-only hiding is expected to work.
+    let compatibility: SystemCompatibility
     let visibilityAvailable: Bool
     private let visibility: VisibilityService
+    private let legacyDivider = LegacyDividerHider()
     private let defaults = UserDefaults.standard
 
     private var pendingApplyTask: Task<Void, Never>?
@@ -121,8 +128,13 @@ final class AppModel: ObservableObject {
     }()
 
     init() {
+        compatibility = SystemCompatibility.current()
         visibility = VisibilityService()
-        visibilityAvailable = visibility.isAvailable
+        // The native restriction only exists on macOS 27+. Requiring the OS
+        // profile as well as the runtime probe keeps QA overrides (for example
+        // simulating 26.6 on a 27.3 Mac) faithful and avoids calling the
+        // framework on a system that would not have it.
+        visibilityAvailable = compatibility.supportsHiding && visibility.isAvailable
         if let raw = UserDefaults.standard.string(forKey: "appLanguage"),
            let stored = AppLanguage(rawValue: raw) {
             language = stored
@@ -183,7 +195,27 @@ final class AppModel: ObservableObject {
         hiddenSystemIDs.count + hiddenSystemBundles.count + hiddenAppBundles.count
     }
 
-    var isHidingActive: Bool { hiddenCount > 0 }
+    /// Hiding is only "active" when the macOS 27 visibility restriction is
+    /// actually available. On older systems persisted selections are kept
+    /// untouched but never applied, and the UI explains why.
+    var isHidingActive: Bool { visibilityAvailable && hiddenCount > 0 }
+
+    /// Best hiding implementation for this launch. The native framework is
+    /// probed at runtime on every launch, so a macOS update that changes or
+    /// removes it selects the experimental divider fallback instead of leaving
+    /// the app broken; no reinstall is needed.
+    var hidingBackend: HidingBackend {
+        if visibilityAvailable { return .nativeVisibility }
+        if compatibility.allowsLegacyDividerFallback { return .dividerFallback }
+        return .unavailable
+    }
+
+    /// macOS 14–26 (or a future system whose native framework is missing) can
+    /// use the expanded-separator section hide.
+    var isLegacyHidingAvailable: Bool { hidingBackend == .dividerFallback }
+
+    /// True while the legacy separator is expanded and pushing icons off-screen.
+    var isLegacyHidingActive: Bool { isLegacyHidingAvailable && legacyDividerActive }
 
     /// True when hiding is requested but could not be activated safely; the
     /// visibility phase then carries the explanation shown in the UI.
@@ -363,6 +395,12 @@ final class AppModel: ObservableObject {
             knownItemCounts = stored
         }
         knownMenuBarBundles = Set(defaults.stringArray(forKey: "knownMenuBarBundles") ?? [])
+        if isLegacyHidingAvailable, defaults.bool(forKey: "legacyDividerHidden") {
+            legacyDividerActive = true
+            legacyDivider.setActive(true)
+        } else if !isLegacyHidingAvailable {
+            defaults.set(false, forKey: "legacyDividerHidden")
+        }
 
         accessibilityTrusted = AccessibilityPermission.isTrusted
         refreshCandidates()
@@ -431,6 +469,7 @@ final class AppModel: ObservableObject {
         }
         persistAll()
         visibility.invalidate()
+        legacyDivider.removeDivider()
     }
 
     // MARK: Candidate discovery & inventory
@@ -477,11 +516,13 @@ final class AppModel: ObservableObject {
     // MARK: Accessibility & live inventory
 
     /// Primary card action. macOS 27.3 no longer shows the old system prompt
-    /// and does not add the app to the permission list by itself, so this
-    /// opens the right pane directly (no prompt API, no request registration).
+    /// and does not add the app to the permission list by itself, so on 27.3+
+    /// this opens the right pane directly (no prompt API). On macOS 14–27.2 the
+    /// prompt API is still supported and is used by AccessibilityPermission to
+    /// register the app before opening the matching pane.
     /// A visible note confirms that the click did something.
     func beginAccessibilityGrantFlow() {
-        AccessibilityPermission.beginGrantFlow()
+        AccessibilityPermission.beginGrantFlow(for: compatibility.permissionFlow)
         lastAccessibilityCheck = Date()
         accessibilityFeedback = .settingsOpened
     }
@@ -825,6 +866,11 @@ final class AppModel: ObservableObject {
     }
 
     func revealAll() {
+        if legacyDividerActive {
+            legacyDividerActive = false
+            defaults.set(false, forKey: "legacyDividerHidden")
+            legacyDivider.setActive(false)
+        }
         hiddenSystemIDs.removeAll()
         hiddenSystemBundles.removeAll()
         hiddenAppBundles.removeAll()
@@ -832,6 +878,16 @@ final class AppModel: ObservableObject {
         pendingVisibilityTask?.cancel()
         pendingVisibilityTask = nil
         applyVisibilityNow()
+    }
+
+    /// Experimental macOS 14–26 hide: expands/collapses the ↕ separator status
+    /// item. Turning it off keeps the small separator in the menu bar so it can
+    /// be Command-dragged; quitting removes the separator entirely.
+    func setLegacyDividerActive(_ active: Bool) {
+        guard isLegacyHidingAvailable else { return }
+        legacyDividerActive = active
+        defaults.set(active, forKey: "legacyDividerHidden")
+        legacyDivider.setActive(active)
     }
 
     /// Adds an arbitrary running app from the picker and hides it right away.

@@ -11,7 +11,7 @@ BUILD="$ROOT/.build"
 mkdir -p "$BUILD" "$DIST"
 
 echo "==> Compiling Objective-C visibility shim…"
-xcrun clang -fobjc-arc -O2 -c "$ROOT/Sources/Services/VisibilityShim.m" -o "$BUILD/VisibilityShim.o"
+xcrun clang -fobjc-arc -O2 -mmacosx-version-min=14.0 -c "$ROOT/Sources/Services/VisibilityShim.m" -o "$BUILD/VisibilityShim.o"
 
 echo "==> Compiling Swift sources…"
 SOURCES=()
@@ -22,7 +22,7 @@ done < <(find "$ROOT/Sources" -name '*.swift' | sort)
 swiftc \
   -swift-version 5 \
   -O \
-  -target arm64-apple-macos27.0 \
+  -target arm64-apple-macos14.0 \
   -import-objc-header "$ROOT/Sources/Services/VisibilityShim.h" \
   "${SOURCES[@]}" \
   "$BUILD/VisibilityShim.o" \

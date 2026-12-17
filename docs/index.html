@@ -4,24 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>MenuBar Studio · 菜单栏工坊 — 轻量的 macOS 27 菜单栏工具</title>
-  <meta name="description" id="meta-desc" content="MenuBar Studio 是一款轻量、纯本地的 macOS 27 菜单栏工具：实时预览调节图标间距，隐藏不需要的图标，支持五种语言。免费开源（MIT）。">
+  <title>MenuBar Studio · 菜单栏工坊 — 轻量的 macOS 14+ 菜单栏工具</title>
+  <meta name="description" id="meta-desc" content="MenuBar Studio 是一款轻量、纯本地的 macOS 14+ 菜单栏工具：自动识别系统版本并匹配授权指引，实时预览图标间距；macOS 27 逐项隐藏图标，旧系统提供实验性分隔条隐藏。支持五种语言，免费开源（MIT）。">
   <meta name="theme-color" content="#070912">
   <link rel="canonical" href="https://zta-misaki.github.io/MenuBarStudio/">
-  <link rel="icon" type="image/png" href="assets/app-icon.png?v=1.3.1">
+  <link rel="icon" type="image/png" href="assets/app-icon.png?v=1.4.0">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MenuBar Studio">
   <meta property="og:title" content="MenuBar Studio · 菜单栏工坊">
-  <meta property="og:description" content="轻量、纯本地的 macOS 27 菜单栏工具：实时预览调节图标间距，隐藏不需要的图标，支持五种语言。免费开源（MIT）。">
+  <meta property="og:description" content="轻量、纯本地的 macOS 14+ 菜单栏工具：自动匹配授权指引，实时预览图标间距；macOS 27 逐项隐藏，旧系统实验性分隔条隐藏。五种语言，开源 MIT。">
   <meta property="og:url" content="https://zta-misaki.github.io/MenuBarStudio/">
   <meta property="og:image" content="https://zta-misaki.github.io/MenuBarStudio/assets/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MenuBar Studio · 菜单栏工坊">
-  <meta name="twitter:description" content="轻量、纯本地的 macOS 27 菜单栏工具：实时预览调节图标间距，隐藏不需要的图标，支持五种语言。">
+  <meta name="twitter:description" content="轻量、纯本地的 macOS 14+ 菜单栏工具：自动匹配授权指引，实时预览图标间距；macOS 27 逐项隐藏，旧系统实验性分隔条隐藏。">
   <meta name="twitter:image" content="https://zta-misaki.github.io/MenuBarStudio/assets/og-cover.jpg">
-  <link rel="stylesheet" href="assets/site.css?v=1.3.1">
+  <link rel="stylesheet" href="assets/site.css?v=1.4.0">
 </head>
 <body id="top">
   <a class="skip" href="#main" data-i18n="skip">跳到主内容</a>
@@ -29,10 +29,10 @@
   <header class="nav">
     <div class="wrap nav-inner">
       <a class="brand" href="#top" aria-label="MenuBar Studio">
-        <img src="assets/app-icon.png?v=1.3.1" alt="" width="35" height="35">
+        <img src="assets/app-icon.png?v=1.4.0" alt="" width="35" height="35">
         <span class="brand-text">
           <span class="brand-name">MenuBar Studio</span>
-          <span class="brand-sub">macOS 27</span>
+          <span class="brand-sub">macOS 14+</span>
         </span>
       </a>
 
@@ -53,7 +53,7 @@
           <button type="button" class="lang-btn" data-lang="zh" aria-pressed="true" title="简体中文">中</button>
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" title="English">EN</button>
         </div>
-        <a class="btn btn-primary btn-sm" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.1/MenuBar-Studio-1.3.1.dmg">
+        <a class="btn btn-primary btn-sm" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.0/MenuBar-Studio-1.4.0.dmg">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
           <span data-i18n="nav.download">下载 DMG</span>
         </a>
@@ -66,15 +66,15 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <div class="pill"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.badge">v1.3.1 · macOS 27 · Apple Silicon · 开源 MIT</span></div>
+          <div class="pill"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.badge">v1.4.0 · macOS 14+ · Apple Silicon · 开源 MIT</span></div>
           <h1 data-i18n-html="hero.title">让菜单栏，<br><span class="grad">井然有序。</span></h1>
-          <p class="lead" data-i18n="hero.lead">MenuBar Studio 是一款轻量、纯本地的 macOS 27 菜单栏工具。拖动滑块实时预览图标间距，一键隐藏不需要的图标——五种语言，无网络、无遥测。</p>
+          <p class="lead" data-i18n="hero.lead">MenuBar Studio 是一款轻量、纯本地的 macOS 14+ 菜单栏工具。启动时自动识别系统版本并匹配授权指引：图标间距实时预览，macOS 27 逐项隐藏图标，旧系统提供实验性的分隔条隐藏。五种语言，无网络、无遥测。</p>
 
           <div class="cta-row">
-            <a class="btn btn-primary btn-lg" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.1/MenuBar-Studio-1.3.1.dmg">
+            <a class="btn btn-primary btn-lg" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.0/MenuBar-Studio-1.4.0.dmg">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
               <span data-i18n="hero.download">下载 DMG</span>
-              <span class="btn-meta">2.8 MB</span>
+              <span class="btn-meta">2.9 MB</span>
             </a>
             <a class="btn btn-ghost btn-lg" href="https://github.com/ZTA-misaki/MenuBarStudio" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
@@ -84,7 +84,7 @@
           </div>
 
           <div class="hero-links">
-            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.3.1" target="_blank" rel="noopener" data-i18n="hero.release">v1.3.1 更新说明</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.0" target="_blank" rel="noopener" data-i18n="hero.release">v1.4.0 更新说明</a>
             <span class="sep" aria-hidden="true">·</span>
             <a href="https://github.com/ZTA-misaki/MenuBarStudio/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener" data-i18n="hero.docs">安装与授权指引</a>
             <span class="sep" aria-hidden="true">·</span>
@@ -101,7 +101,7 @@
         <div class="hero-visual">
           <div class="hero-glow" aria-hidden="true"></div>
           <figure class="shot">
-            <img src="screenshots/spacing.jpg?v=1.3.1" width="1600" height="1231" alt="MenuBar Studio 图标间距页：拖动滑块实时预览图标间距" data-i18n-alt="hero.shotAlt" fetchpriority="high" decoding="async">
+            <img src="screenshots/spacing.jpg?v=1.4.0" width="1600" height="1231" alt="MenuBar Studio 图标间距页：拖动滑块实时预览图标间距" data-i18n-alt="hero.shotAlt" fetchpriority="high" decoding="async">
           </figure>
           <div class="float-tag tag-top"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.tag1">实时预览</span></div>
           <div class="float-tag tag-bottom"><span data-i18n="hero.tag2">5 种语言 · 纯本地</span></div>
@@ -115,7 +115,7 @@
         <div class="sec-head">
           <span class="eyebrow">FEATURES</span>
           <h2 data-i18n="features.title">小而顺滑，只做该做的事。</h2>
-          <p data-i18n="features.lead">一个原生小工具，把菜单栏整理得恰到好处。没有账号、没有订阅、没有后台守护进程。</p>
+          <p data-i18n="features.lead">一个原生小工具，把菜单栏整理得恰到好处。自动适配 macOS 14–27 的授权流程与可用功能；没有账号、没有订阅、没有后台守护进程。</p>
         </div>
 
         <div class="features">
@@ -127,7 +127,7 @@
           <article class="feature">
             <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.2A10.8 10.8 0 0 1 12 5c5 0 9 4.5 9 7 0 .9-.4 2-1.2 3.1"/><path d="M6.2 6.7C4 8.2 3 10.2 3 12c0 2.5 4 7 9 7 1.7 0 3.2-.4 4.5-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></div>
             <h3 data-i18n="f2.t">隐藏图标</h3>
-            <p data-i18n="f2.d">隐藏 9 个系统项目、4 组扩展，或整个应用的图标；「全部显示」或退出即恢复。</p>
+            <p data-i18n="f2.d">macOS 27 可逐项隐藏 9 个系统项目、4 组扩展或整个应用的图标；macOS 14–26 提供实验性的分隔条隐藏（整段、非逐项）。「全部显示」或退出即恢复。</p>
           </article>
           <article class="feature">
             <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.8 5.7 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.7-3.8-9S9.5 5.5 12 3z"/></svg></div>
@@ -163,15 +163,15 @@
         </div>
         <div class="gallery">
           <figure class="g-card">
-            <img src="screenshots/hide-permission.jpg?v=1.3.1" width="1600" height="1231" loading="lazy" alt="隐藏图标页与紧凑权限卡" data-i18n-alt="g1.alt">
+            <img src="screenshots/hide-permission.jpg?v=1.4.0" width="1600" height="1231" loading="lazy" alt="隐藏图标页与紧凑权限卡" data-i18n-alt="g1.alt">
             <figcaption data-i18n="g1.cap">隐藏图标 · 紧凑权限卡</figcaption>
           </figure>
           <figure class="g-card">
-            <img src="screenshots/about.jpg?v=1.3.1" width="1600" height="1231" loading="lazy" alt="关于页 · 工作原理与隐私说明" data-i18n-alt="g2.alt">
+            <img src="screenshots/about.jpg?v=1.4.0" width="1600" height="1231" loading="lazy" alt="关于页 · 工作原理与隐私说明" data-i18n-alt="g2.alt">
             <figcaption data-i18n="g2.cap">关于 · 工作原理</figcaption>
           </figure>
           <figure class="g-card g-wide">
-            <img src="screenshots/permission-card-languages.png?v=1.3.1" width="2076" height="1018" loading="lazy" alt="English、日本語、한국어、Русский 四种语言的权限引导卡片" data-i18n-alt="g3.alt">
+            <img src="screenshots/permission-card-languages.png?v=1.4.0" width="2076" height="1018" loading="lazy" alt="English、日本語、한국어、Русский 四种语言的权限引导卡片" data-i18n-alt="g3.alt">
             <figcaption data-i18n="g3.cap">四种语言的权限引导 · English / 日本語 / 한국어 / Русский（中文同样完整）</figcaption>
           </figure>
         </div>
@@ -184,7 +184,30 @@
         <div class="sec-head">
           <span class="eyebrow">GET STARTED</span>
           <h2 data-i18n="install.title">三步，和凌乱的菜单栏说再见。</h2>
-          <p data-i18n="install.lead">需要 macOS 27（Apple Silicon）。下载、拖入、按提示授权即可，无需安装其他组件。</p>
+          <p data-i18n="install.lead">需要 macOS 14 及以上（Apple Silicon）。下载、拖入、按卡片指引授权即可；隐藏图标在 macOS 27 上逐项可用，旧系统提供实验性的分隔条隐藏。</p>
+        </div>
+
+
+        <div class="compat-strip" aria-labelledby="compat-title">
+          <p class="compat-label" id="compat-title" data-i18n="compat.label">自动识别 macOS 版本，切换授权指引与隐藏方式</p>
+          <div class="compat-grid">
+            <div class="compat-card">
+              <span class="compat-os">macOS 27.3+</span>
+              <strong data-i18n="compat.c1.flow">系统与 App 保护覆盖 · 手动添加</strong>
+              <span data-i18n="compat.c1.note">原生逐项隐藏</span>
+            </div>
+            <div class="compat-card">
+              <span class="compat-os">macOS 27.0–27.2</span>
+              <strong data-i18n="compat.c2.flow">设备控制与数据访问 · 系统提示 + 开关</strong>
+              <span data-i18n="compat.c2.note">原生逐项隐藏</span>
+            </div>
+            <div class="compat-card">
+              <span class="compat-os">macOS 14–26</span>
+              <strong data-i18n="compat.c3.flow">辅助功能 · 系统提示 + 开关</strong>
+              <span data-i18n="compat.c3.note">实验性分隔条隐藏（整段）</span>
+            </div>
+          </div>
+          <p class="compat-foot" data-i18n="compat.foot">每次启动重新检测；macOS 更新后无需重装。</p>
         </div>
 
         <div class="install-panel">
@@ -192,7 +215,7 @@
             <article class="step">
               <span class="step-n">01</span>
               <h3 data-i18n="s1.t">下载并打开 DMG</h3>
-              <p data-i18n="s1.d">下载 2.8 MB 的 DMG 安装包，双击打开。</p>
+              <p data-i18n="s1.d">下载 2.9 MB 的 DMG 安装包，双击打开。</p>
             </article>
             <article class="step">
               <span class="step-n">02</span>
@@ -201,31 +224,31 @@
             </article>
             <article class="step">
               <span class="step-n">03</span>
-              <h3 data-i18n="s3.t">授权辅助功能（可选）</h3>
-              <p data-i18n="s3.d">点卡片上的「打开授权设置…」，按 3 步在「系统与App保护覆盖」添加应用；未授权也能在受限后备模式下使用。</p>
+              <h3 data-i18n="s3.t">授权辅助功能（自动匹配系统）</h3>
+              <p data-i18n="s3.d">点「打开授权设置…」，卡片会按系统显示 3 步：27.3+ 在「系统与 App 保护覆盖」手动添加；27.0–27.2 在「设备控制与数据访问」允许；macOS 14–26 在「辅助功能」中开启。返回后约 1–2 秒自动识别。</p>
             </article>
           </div>
 
           <div class="install-actions">
-            <a class="btn btn-primary btn-lg" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.1/MenuBar-Studio-1.3.1.dmg">
+            <a class="btn btn-primary btn-lg" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.0/MenuBar-Studio-1.4.0.dmg">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
               <span data-i18n="install.download">下载 DMG</span>
-              <span class="btn-meta">2.8 MB</span>
+              <span class="btn-meta">2.9 MB</span>
             </a>
             <a class="btn btn-ghost btn-lg" href="https://github.com/ZTA-misaki/MenuBarStudio" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
               <span data-i18n="install.github">GitHub 项目</span>
               <span class="arrow" aria-hidden="true">↗</span>
             </a>
-            <a class="quiet-link" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.3.1" target="_blank" rel="noopener" data-i18n="install.release">Release 说明与全部附件 ↗</a>
+            <a class="quiet-link" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.0" target="_blank" rel="noopener" data-i18n="install.release">Release 说明与全部附件 ↗</a>
           </div>
 
           <div class="install-meta">
-            <span data-i18n="install.meta">macOS 27 · Apple Silicon · MIT License · 2.8 MB</span>
+            <span data-i18n="install.meta">macOS 14+ · Apple Silicon · MIT License · 2.9 MB</span>
             <span class="sep" aria-hidden="true">·</span>
-            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.1/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.0/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
             <span class="sep" aria-hidden="true">·</span>
-            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.1/MenuBar-Studio-1.3.1.zip" target="_blank" rel="noopener">ZIP</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.0/MenuBar-Studio-1.4.0.zip" target="_blank" rel="noopener">ZIP</a>
           </div>
         </div>
       </div>
@@ -236,8 +259,8 @@
       <div class="wrap">
         <div class="sec-head">
           <span class="eyebrow">VERSION HISTORY</span>
-          <h2 data-i18n="versions.title">从 1.1.0 到 1.3.1。</h2>
-          <p data-i18n="versions.lead">每个历史版本都已归档到 GitHub Releases，可下载 DMG、zip 与校验值。旧版本仅作对比与回退，建议使用最新的 1.3.1。</p>
+          <h2 data-i18n="versions.title">从 1.1.0 到 1.4.0。</h2>
+          <p data-i18n="versions.lead">每个历史版本都已归档到 GitHub Releases，可下载 DMG、zip 与校验值。v1.4.0 支持 macOS 14 及以上；旧版本仅作对比与回退，建议使用最新版。</p>
         </div>
 
         <div class="versions">
@@ -248,8 +271,17 @@
           </div>
 
           <div class="v-row v-latest">
-            <span class="v-tag">v1.3.1 <em data-i18n="versions.latest">最新</em></span>
-            <span class="v-desc" data-i18n="v131.desc">精简权限卡、顺滑滚动、DMG 安装包</span>
+            <span class="v-tag">v1.4.0 <em data-i18n="versions.latest">最新</em></span>
+            <span class="v-desc" data-i18n="v140.desc">macOS 14+ · 自动匹配三档授权 · 旧系统实验性分隔条隐藏</span>
+            <span class="v-links">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.0/MenuBar-Studio-1.4.0.dmg" target="_blank" rel="noopener">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.0" target="_blank" rel="noopener">Release ↗</a>
+            </span>
+          </div>
+
+          <div class="v-row">
+            <span class="v-tag">v1.3.1</span>
+            <span class="v-desc" data-i18n="v131.desc">首个公开版：DMG、精简权限卡与五语（仅 macOS 27）</span>
             <span class="v-links">
               <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.1/MenuBar-Studio-1.3.1.dmg" target="_blank" rel="noopener">DMG ↗</a>
               <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.3.1" target="_blank" rel="noopener">Release ↗</a>
@@ -310,7 +342,7 @@
             </span>
           </div>
 
-          <p class="v-note" data-i18n="versions.note">更早的 1.0.0 / 1.0.1 是尚未入库的本地原型，没有保留构建；Git 历史自 1.1.0 开始。1.3.1 为当前推荐版本（Latest）。</p>
+          <p class="v-note" data-i18n="versions.note">更早的 1.0.0 / 1.0.1 是尚未入库的本地原型，没有保留构建；Git 历史自 1.1.0 开始。macOS 14–26 的旧系统隐藏为实验性的分隔条方式；1.4.0 为当前推荐版本（Latest）。</p>
         </div>
       </div>
     </section>
@@ -338,14 +370,14 @@
       <div class="footer-top">
         <div class="footer-brand">
           <a class="brand" href="#top" aria-label="MenuBar Studio">
-            <img src="assets/app-icon.png?v=1.3.1" alt="" width="34" height="34">
+            <img src="assets/app-icon.png?v=1.4.0" alt="" width="34" height="34">
             <span class="brand-text">
               <span class="brand-name">MenuBar Studio</span>
-              <span class="brand-sub">macOS 27</span>
+              <span class="brand-sub">macOS 14+</span>
             </span>
           </a>
           <p data-i18n="footer.tagline">让菜单栏，井然有序。</p>
-          <p class="fine" data-i18n="footer.note">纯本地运行 · 无网络 · 无遥测 · 开源 MIT</p>
+          <p class="fine" data-i18n="footer.note">纯本地运行 · 无网络 · 无遥测 · 开源 MIT · 兼容 macOS 14+</p>
         </div>
 
         <div class="footer-cols">
@@ -367,10 +399,10 @@
           </div>
           <div>
             <h4 data-i18n="footer.col3">下载</h4>
-            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.3.1" target="_blank" rel="noopener" data-i18n="footer.release">最新 Release</a>
-            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.1/MenuBar-Studio-1.3.1.dmg" target="_blank" rel="noopener">DMG</a>
-            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.1/MenuBar-Studio-1.3.1.zip" target="_blank" rel="noopener">ZIP</a>
-            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.1/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.0" target="_blank" rel="noopener" data-i18n="footer.release">最新 Release</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.0/MenuBar-Studio-1.4.0.dmg" target="_blank" rel="noopener">DMG</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.0/MenuBar-Studio-1.4.0.zip" target="_blank" rel="noopener">ZIP</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.0/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
             <a href="https://github.com/ZTA-misaki/MenuBarStudio/tree/main/docs/screenshots" target="_blank" rel="noopener" data-i18n="footer.screenshots">全部截图</a>
           </div>
         </div>
@@ -384,6 +416,6 @@
     </div>
   </footer>
 
-  <script src="assets/site.js?v=1.3.1"></script>
+  <script src="assets/site.js?v=1.4.0"></script>
 </body>
 </html>
