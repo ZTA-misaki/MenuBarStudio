@@ -80,6 +80,7 @@ The interface is available in Simplified Chinese, English, Japanese, Korean and 
 - [Contributing](CONTRIBUTING.md) — build, localisation, PR rules
 - [Security](SECURITY.md) — permissions, local data, reporting
 - [Changelog](CHANGELOG.md) — release history
+- [Version history](docs/VERSIONS.md) — archived v1.1.0–v1.3.0 builds with notes and links
 - [All screenshots](docs/screenshots/)
 
 ## License

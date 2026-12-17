@@ -1,0 +1,15 @@
+# Version history
+
+**v1.3.1 is the current recommended release.** Older builds are archived for reference and rollback; each has known issues that were fixed in a later version (listed below). Every archived Release ships a DMG, zip and `SHA256SUMS.txt`, rebuilt from its git tag. 1.0.0 / 1.0.1 were local prototypes before this repository existed; no builds were kept.
+
+| Version | Highlights | Known issue, fixed later | Download |
+| --- | --- | --- | --- |
+| **v1.3.1** | Compact permission card, smooth scrolling, DMG installer. | — (current, **Latest**) | [DMG](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.1/MenuBar-Studio-1.3.1.dmg) · [Release](https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.3.1) |
+| v1.3.0 | Compact 3-step card + collapsed explanation; scroll jank fixed; concise docs. | Zip only; no DMG (added in 1.3.1). App behaviour identical to 1.3.1. | [DMG](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.0/MenuBar-Studio-1.3.0.dmg) · [Release](https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.3.0) |
+| v1.2.2 | Permission guide fully localised with the real macOS 27.3 system labels (en / ja / ko / ru). | Verbose permission card; Icon Spacing scrolling less smooth (fixed in 1.3.0). | [DMG](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.2.2/MenuBar-Studio-1.2.2.dmg) · [Release](https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.2.2) |
+| v1.2.1 | Real mouse clicks on the Icon Spacing permission card fixed. | Non-Chinese permission cards still contained Chinese labels (fixed in 1.2.2). | [DMG](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.2.1/MenuBar-Studio-1.2.1.dmg) · [Release](https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.2.1) |
+| v1.2.0 | Five languages, persistent top-right language switcher; blocking prompt API removed. | Real mouse clicks on the Spacing permission card still intercepted by the preview (fixed in 1.2.1). | [DMG](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.2.0/MenuBar-Studio-1.2.0.dmg) · [Release](https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.2.0) |
+| v1.1.1 | Manual macOS 27.3 permission flow; Re-check always gives timestamped feedback. | `打开授权设置…` could block ~8–10 s and open the wrong pane (fixed in 1.2.0); Spacing card real clicks intercepted (fixed in 1.2.1). | [DMG](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.1.1/MenuBar-Studio-1.1.1.dmg) · [Release](https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.1.1) |
+| v1.1.0 | First complete build: cross-Mac menu bar inventory, per-app counts, safety blockers. Chinese UI only. | The old permission button only called the legacy prompt on macOS 27.3 (fixed in 1.1.1). | [DMG](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.1.0/MenuBar-Studio-1.1.0.dmg) · [Release](https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.1.0) |
+
+The same table with download links is on the [website](https://zta-misaki.github.io/MenuBarStudio/#versions). Full notes for each version are in [CHANGELOG.md](../CHANGELOG.md).

@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Archived Releases for v1.1.0–v1.3.0** — DMG, zip and checksums rebuilt from each git tag and published as historical Releases; v1.3.1 remains Latest. A new "Version history" section on the Pages site and [docs/VERSIONS.md](docs/VERSIONS.md) list every build with highlights and known issues. The earlier 1.0.0 / 1.0.1 prototypes were never committed and no builds were kept.
 - **GitHub Pages landing page** at <https://zta-misaki.github.io/MenuBarStudio/> — bilingual (中文 / English), static and dark-themed; built from `docs/index.html` and `docs/assets/` (CSS, JS, app icon, OG cover) using the refreshed screenshots. It links to the GitHub project, Release, docs and DMG. Pages is served from `main` / `docs`.
 
 ### Changed

@@ -105,7 +105,7 @@ Sources/
                                      AccessibilityCard, AboutPage, Components, Theme
 Resources/                           Info.plist, Icon/, Localization/*.json (219 keys each)
 Scripts/                             build.sh, install.sh, package_dmg.sh, check_localization.py
-docs/                                ARCHITECTURE.md, TESTING.md, TROUBLESHOOTING.md, screenshots/; index.html + assets/ (GitHub Pages)
+docs/                                ARCHITECTURE.md, TESTING.md, TROUBLESHOOTING.md, VERSIONS.md, screenshots/; index.html + assets/ (GitHub Pages)
 ```
 
 ## Known limits

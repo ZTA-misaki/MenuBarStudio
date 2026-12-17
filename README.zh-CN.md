@@ -80,6 +80,7 @@ MenuBar Studio 只读使用辅助功能，按应用归组并统计菜单栏项�
 - [贡献指南](CONTRIBUTING.md)——构建、本地化与 PR 规则
 - [安全策略](SECURITY.md)——权限、本地数据与漏洞报告
 - [更新日志](CHANGELOG.md)——版本历史
+- [历史版本](docs/VERSIONS.md)——v1.1.0–v1.3.0 的归档构建、说明与链接
 - [全部截图](docs/screenshots/)
 
 ## 许可

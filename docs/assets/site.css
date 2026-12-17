@@ -260,6 +260,37 @@ h2 { margin: 0; font-size: clamp(29px, 3.6vw, 42px); line-height: 1.18; letter-s
 .install-meta a { color: #c5cae3; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
 .install-meta a:hover { color: #fff; }
 
+/* Version history */
+.versions-section { padding-top: 84px; }
+.versions {
+  border: 1px solid var(--stroke); border-radius: 22px; overflow: hidden;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.018));
+}
+.v-row {
+  display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 18px; align-items: center;
+  padding: 14px 22px; border-top: 1px solid rgba(255, 255, 255, 0.06); font-size: 13px;
+}
+.v-head {
+  border-top: 0; padding: 11px 22px; background: rgba(255, 255, 255, 0.028);
+  font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: var(--dim); text-transform: uppercase;
+}
+.v-tag {
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  font-family: var(--mono); font-size: 12px; font-weight: 600; color: #d7d2f4;
+}
+.v-tag em {
+  font-style: normal; font-family: var(--font); font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.04em; color: #0c0d18; padding: 3px 7px; border-radius: 999px;
+  background: linear-gradient(135deg, #c4b5ff, #9ec2ff);
+}
+.v-desc { color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+.v-links { display: inline-flex; align-items: center; gap: 14px; white-space: nowrap; font-size: 11.5px; }
+.v-links a { color: #c9c4e8; border-bottom: 1px solid rgba(255, 255, 255, 0.15); padding-bottom: 1px; }
+.v-links a:hover { color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+.v-latest { background: linear-gradient(90deg, rgba(157, 140, 255, 0.11), rgba(157, 140, 255, 0)); }
+.v-latest .v-desc { color: #e7e2fc; }
+.v-note { margin: 0; padding: 14px 22px 16px; border-top: 1px solid rgba(255, 255, 255, 0.06); font-size: 11px; color: var(--dim); line-height: 1.75; }
+
 /* Star band */
 .star-wrap { padding: 0 0 76px; }
 .star-band {
@@ -333,6 +364,12 @@ h2 { margin: 0; font-size: clamp(29px, 3.6vw, 42px); line-height: 1.18; letter-s
   .install-panel { padding: 26px 20px 24px; border-radius: 22px; }
   .install-actions .btn { flex: 1 1 100%; }
   .quiet-link { margin: 4px 0 0; }
+  .versions-section { padding-top: 60px; }
+  .v-head { display: none; }
+  .v-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 13px 16px; }
+  .v-links { grid-column: 2; grid-row: 1; justify-self: end; gap: 11px; }
+  .v-desc { grid-column: 1 / -1; }
+  .v-note { padding: 12px 16px 14px; }
   .star-wrap { padding-bottom: 50px; }
   .star-band { padding: 22px 20px; }
   .star-band .btn { width: 100%; }
