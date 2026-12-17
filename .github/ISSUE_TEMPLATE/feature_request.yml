@@ -12,7 +12,7 @@ body:
         - macOS 27 and Apple Silicon only.
         - No third-party dependencies, no network access, no telemetry.
         - Hiding works per app (or per built-in system item) through a private macOS allow-list mechanism; persistent hiding after quit and per-icon hiding inside one app are not possible with the current mechanism.
-        - The UI is available in Simplified Chinese, English, Japanese, Korean and Russian; the top-right switcher is the only language control (no sidebar entry, language page or menu item).
+        - The UI is available in Simplified Chinese, English, Japanese, Korean and Russian; the top-right switcher is the only language control (no sidebar entry, language page or menu item). The non-Chinese permission cards are fully localised with the real macOS 27.3 System Settings labels for that language and contain no Chinese labels; Simplified Chinese keeps the Chinese labels.
 
         Please search existing issues first.
 

@@ -7,6 +7,14 @@ Checks, for every language:
   * the same multiset of printf placeholders (%1$@, %2$d, ...) per key;
   * no stray or malformed % placeholders.
 
+Fully-localised policy:
+  * en, ko and ru must contain NO Han characters and NO CJK punctuation
+    (U+3000–U+303F, U+FF00–U+FFEF) anywhere.  In particular the permission
+    guide uses the real macOS labels of that language, never the Chinese
+    labels in parentheses.
+  * ja is Japanese and naturally uses kanji, kana and Japanese punctuation,
+    but must not contain Chinese system labels or “Chinese UI” notes.
+
 Usage: python3 Scripts/check_localization.py
 Exits 0 when all five tables pass, 1 otherwise.
 """
@@ -23,13 +31,27 @@ LOCALIZATION_DIR = ROOT / "Resources" / "Localization"
 LANGUAGES = ["zh-Hans", "en", "ja", "ko", "ru"]
 PLACEHOLDER = re.compile(r"%[0-9]+\$[@d]")
 
-# Han characters are allowed in non-Chinese values only inside 「…」 (the
-# macOS 27.3 System Settings labels kept verbatim for the permission guide).
 HAN = re.compile(r"[\u4e00-\u9fff]")
+CJK_PUNCTUATION = re.compile(r"[\u3000-\u303f\uff00-\uffef]")
 
-
-def strip_quoted_labels(value: str) -> str:
-    return re.sub(r"「[^」]*」", "", value)
+# Japanese is allowed to use kanji, but not the Chinese macOS labels or
+# Chinese-only notes that used to be kept for reference.
+JA_FORBIDDEN = [
+    "隐私与安全性",
+    "系统与App保护覆盖",
+    "系统与 App 保护覆盖",
+    "覆盖系统保护",
+    "最近请求",
+    "选择 App",
+    "选择 Apps",
+    "选取App",
+    "应用程序",
+    "允许系统与App保护覆盖",
+    "允许系统与 App 保护覆盖",
+    "修改设置",
+    "中国語",
+    "中文",
+]
 
 
 def load(language: str) -> dict[str, str]:
@@ -65,17 +87,25 @@ def main() -> int:
             stripped = PLACEHOLDER.sub("", value)
             if "%" in stripped:
                 failures.append(f"{language}: stray % for {key[:50]!r}: {value[:80]!r}")
-            if language != "zh-Hans" and language != "ja":
-                if HAN.search(strip_quoted_labels(value)):
-                    failures.append(f"{language}: Han text outside 「…」 for {key[:50]!r}")
-        print(f"{language:7s} {len(table):3d} keys  OK" if not any(f.startswith(language + ":") for f in failures) else f"{language:7s} FAIL")
+            if language in {"en", "ko", "ru"}:
+                if HAN.search(value):
+                    failures.append(f"{language}: Han characters remain for {key[:50]!r}: {value[:80]!r}")
+                if CJK_PUNCTUATION.search(value):
+                    failures.append(f"{language}: CJK punctuation remains for {key[:50]!r}: {value[:80]!r}")
+            elif language == "ja":
+                for forbidden in JA_FORBIDDEN:
+                    if forbidden in value:
+                        failures.append(f"ja: Chinese label/note {forbidden!r} remains for {key[:50]!r}")
+                        break
+        ok = not any(f.startswith(language + ":") for f in failures)
+        print(f"{language:7s} {len(table):3d} keys  {'OK' if ok else 'FAIL'}")
 
     if failures:
         print("\nFAILURES:")
         for failure in failures:
             print(" -", failure)
         return 1
-    print("\nAll five localization tables are consistent.")
+    print("\nAll five localization tables are consistent (en/ko/ru contain no Han characters or CJK punctuation).")
     return 0
 
 

@@ -8,6 +8,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 <!-- Record changes for the next release here. -->
 
+## [1.2.2] - 2026-12-17
+
+Completes the localisation of the permission flow: the English, Japanese, Korean and Russian permission cards no longer show any Chinese system labels, and use the real macOS 27.3 UI names for each language.
+
+### Changed
+
+- **Permission guide fully localised.** All six permission-flow strings in `en`, `ja`, `ko` and `ru` were rewritten with the actual macOS 27.3 System Settings names for that language — no Chinese labels, no “Chinese UI: …” notes, no Chinese parentheses. Labels were taken from the installed macOS 27.3 `SecurityPrivacyExtension.appex` `Localizable.loctable` and cross-checked against Apple's localized support article for each language ([en-us](https://support.apple.com/en-us/149699), [ja-jp](https://support.apple.com/ja-jp/149699), [ko-kr](https://support.apple.com/ko-kr/149699), [ru-ru](https://support.apple.com/ru-ru/149699)), plus an English MacWhisper walkthrough.
+- **About → 权限与隐私** now uses the same official names in all four non-Chinese languages (e.g. ja 「システムとアプリの保護の上書き」, ko “시스템 및 앱 보호 기능 오버라이드”, ru «Обход защиты системы и приложений»).
+- **Stricter validation.** `Scripts/check_localization.py` now requires en/ko/ru to contain **zero** Han characters and **zero** CJK punctuation (U+3000–U+303F, U+FF00–U+FFEF) anywhere; Japanese may use kanji, kana and Japanese punctuation but is rejected if a listed Chinese system label or note remains. All five 210-key tables pass.
+- **Punctuation cleanup.** Korean quotation marks were normalised to Korean quotes (no `「…」`); English's remaining `「≪」` became `“≪”`; all remaining CJK punctuation was removed from en/ko/ru.
+- New screenshot `docs/screenshots/permission-card-languages.png` — the permission card in English, 日本語, 한국어 and Русский. Layout and other screenshots are unchanged.
+
+### Fixed
+
+- Chinese System Settings labels and “Chinese UI” notes no longer appear in non-Chinese permission cards. Wrong or literal translations were replaced with the real macOS UI names — for example ja 「最近の要求」 (not 「最近のリクエスト」), 「アプリを選択…」 (not 「Appを選択…」), 「システムとアプリの保護の上書き」 (not 「システムとAppの保護の上書き」); ko “시스템 및 앱 보호 기능 오버라이드” (not “덮어쓰기”); ru «Обход защиты системы и приложений» (not «Переопределение…»), «Недавно запрошено» (not «Недавние запросы»), «Выбрать приложение…».
+- This supersedes the 1.2.0/1.2.1 policy of keeping the Chinese label in parentheses for reference. Those historical entries describe earlier behaviour; the current en/ja/ko/ru tables contain no Chinese labels or notes (en/ko/ru: no Han characters or CJK punctuation at all; ja: official Japanese labels only).
+
 ## [1.2.1] - 2026-12-17
 
 Fixes a hit-testing bug that swallowed real mouse clicks on the Icon Spacing page's permission card.
@@ -32,9 +49,9 @@ Adds a five-language interface and removes the blocking prompt-API delay from th
 - **Five interface languages:** Simplified Chinese (`zh-Hans`), English (`en`), Japanese (`ja`), Korean (`ko`) and Russian (`ru`), selectable at any time. App names are localised too (菜单栏工坊 / MenuBar Studio / メニューバー工房 / 메뉴바 스튜디오 / MenuBar Studio).
 - **Persistent top-right language switcher.** A segmented control (globe + localised `语言设置 / Language Settings` label + all five native language names, active pill in the accent gradient) is pinned above every page and stays visible on Spacing, Hide and About. One click applies immediately without a restart and saves the choice. It is the only language-setting area: there is no language entry in the sidebar, no separate language page, and no language item in the app menu or menu bar menu.
 - **Localization infrastructure.** `Sources/Localization/Localization.swift` (`AppLanguage`, `L10n.t/f`, `L10n.current`, `String.localized`) with five JSON tables in `Resources/Localization/` (210 keys each, keyed by the original Simplified Chinese UI string; missing keys fall back to Chinese, then the key). `Scripts/build.sh` copies the tables into `Contents/Resources/Localization`. The default language is the first supported one in macOS preferred languages, else Simplified Chinese; the choice is stored in `appLanguage` and restored on launch.
-- **Whole-UI coverage:** window title, sidebar, page text, system-item names and details, preview-strip sample text, permission card and feedback, menus, status-bar menu, tooltips and dynamic notes. In the non-Chinese languages the permission guide shows the macOS 27.3 system labels in the interface language, with the original Chinese label in parentheses for Chinese macOS; the About → 权限与隐私 paragraph uses the target-language system names only. App-owned labels remain normally localised.
+- **Whole-UI coverage:** window title, sidebar, page text, system-item names and details, preview-strip sample text, permission card and feedback, menus, status-bar menu, tooltips and dynamic notes. In 1.2.0 the non-Chinese permission guide kept the Chinese system labels in parentheses for reference (superseded in 1.2.2, which uses only the real macOS 27.3 names for each language); the About → 权限与隐私 paragraph uses the target-language system names only. App-owned labels remain normally localised.
 - **Language-independent dynamic state:** spacing apply notes (`SpacingApplyNote`), `SpacingPhase.failed(Int)`, permission feedback (`AccessibilityFeedback`) and hiding blockers are derived from the current language instead of stored as fixed strings, so state produced before a switch re-renders in the new language. Changing language re-runs the visibility evaluation when hiding is active; AppKit menus, window title and status-item tooltip refresh via the `appLanguageDidChange` notification.
-- **`Scripts/check_localization.py`** validates the five tables: key-set parity with `zh-Hans`, printf placeholder parity, no empty values, no stray `%`, and no Han characters outside the parenthesised Chinese label references in 「…」 for en/ko/ru.
+- **`Scripts/check_localization.py`** validates the five tables: key-set parity with `zh-Hans`, printf placeholder parity, no empty values, no stray `%`; in 1.2.0 it allowed Han characters only inside the parenthesised Chinese label references in 「…」 for en/ko/ru (the stricter 1.2.2 rules are described above).
 
 ### Changed
 
