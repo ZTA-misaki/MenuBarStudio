@@ -13,7 +13,7 @@ All live tests ran on one Apple Silicon Mac, macOS 27.3 (26C62), system language
 
 ### v1.3.1 packaging (build 9)
 
-1.3.1 is packaging-only: app code, translations and screenshots are identical to 1.3.0. `Scripts/package_dmg.sh` builds `MenuBar Studio 1.3.1.dmg` from `dist/MenuBar Studio.app` with `hdiutil` (UDZO, HFS+); the mounted volume contains `MenuBar Studio.app`, an `Applications` symlink and `安装说明.txt`. The DMG is mounted and verified, and hashes are checked against `SHA256SUMS.txt`; the zip remains an alternative. Behavioural results from 1.3.0 remain valid.
+1.3.1 is packaging-only: app code, translations and screenshots are identical to 1.3.0. `Scripts/package_dmg.sh` builds `MenuBar-Studio-1.3.1.dmg` from `dist/MenuBar Studio.app` with `hdiutil` (UDZO, HFS+); the mounted volume contains `MenuBar Studio.app`, an `Applications` symlink and `安装说明.txt`. The DMG is mounted and verified, and hashes are checked against `SHA256SUMS.txt`; the zip remains an alternative. Behavioural results from 1.3.0 remain valid.
 
 ## Manual checklist
 

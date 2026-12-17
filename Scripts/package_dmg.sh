@@ -18,7 +18,7 @@ fi
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"
 BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")"
 VOLNAME="MenuBar Studio $VERSION"
-DMG="$DIST/MenuBar Studio $VERSION.dmg"
+DMG="$DIST/MenuBar-Studio-$VERSION.dmg"
 STAGE="$BUILD_DIR/dmg-stage"
 
 echo "==> Staging MenuBar Studio $VERSION (build $BUILD)…"

@@ -14,8 +14,8 @@ Packaging-only release: no app behaviour changes; app code is identical to 1.3.0
 
 ### Changed
 
-- **DMG installer as the primary download.** `MenuBar Studio 1.3.1.dmg` (UDZO, HFS+; the volume contains `MenuBar Studio.app`, an `Applications` symlink for drag-install and `安装说明.txt`) — open it and drag the app into Applications. `MenuBar Studio 1.3.1.zip` remains available as an alternative, and `SHA256SUMS.txt` lists checksums.
-- New reproducible `Scripts/package_dmg.sh` builds the DMG from `dist/MenuBar Studio.app` with `hdiutil` (stages the app, an Applications symlink and the install notes; verifies the image).
+- **DMG installer as the primary download.** `MenuBar-Studio-1.3.1.dmg` (UDZO, HFS+; the volume contains `MenuBar Studio.app`, an `Applications` symlink for drag-install and `安装说明.txt`) — open it and drag the app into Applications. `MenuBar-Studio-1.3.1.zip` remains available as an alternative, and `SHA256SUMS.txt` lists checksums.
+- New reproducible `Scripts/package_dmg.sh` builds the DMG from `dist/MenuBar Studio.app` with `hdiutil` (stages the app, an Applications symlink and the install notes; verifies the image). Release assets are hyphenated with no spaces so `SHA256SUMS.txt` matches the files exactly as downloaded from GitHub.
 - Version bumped to 1.3.1 (build 9); screenshots, translations and app behaviour are unchanged from 1.3.0.
 
 ## [1.3.0] - 2026-12-17

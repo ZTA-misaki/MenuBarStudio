@@ -49,7 +49,7 @@ On macOS 27.3 macOS no longer shows the old authorization prompt and does not ad
 
 ## Install, reset and uninstall
 
-- **Install from the DMG:** open `MenuBar Studio 1.3.1.dmg`, drag `MenuBar Studio.app` onto the `Applications` shortcut (or into `/Applications`), then eject the volume. A zip is also available as an alternative; `SHA256SUMS.txt` lists checksums.
+- **Install from the DMG:** open `MenuBar-Studio-1.3.1.dmg`, drag `MenuBar Studio.app` onto the `Applications` shortcut (or into `/Applications`), then eject the volume. A zip is also available as an alternative; `SHA256SUMS.txt` lists checksums.
 - **"Cannot verify the developer" / quarantined:** right-click the app → **Open**, or run `xattr -dr com.apple.quarantine "/Applications/MenuBar Studio.app"`. Releases are ad-hoc signed and not notarized; download only the DMG or zip from this repository's Releases page, or build from source.
 - **Run it from `/Applications`:** macOS 27 hides apps from other locations while hiding is active, and MenuBar Studio pauses hiding if it runs elsewhere.
 - **Reset settings:**
