@@ -6,7 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-<!-- Record changes for the next release here. -->
+### Added
+
+- **GitHub Pages landing page** at <https://zta-misaki.github.io/MenuBarStudio/> — bilingual (中文 / English), static and dark-themed; built from `docs/index.html` and `docs/assets/` (CSS, JS, app icon, OG cover) using the refreshed screenshots. It links to the GitHub project, Release, docs and DMG. Pages is served from `main` / `docs`.
+
+### Changed
+
+- Both READMEs link to the website and repository; the GitHub repository homepage points to the Pages URL. `docs/screenshots/about.jpg` was refreshed from the 1.3.1 app.
+
 
 ## [1.3.1] - 2026-12-17
 

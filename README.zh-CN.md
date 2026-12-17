@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
+**在线主页：** [zta-misaki.github.io/MenuBarStudio](https://zta-misaki.github.io/MenuBarStudio/) · **GitHub：** [ZTA-misaki/MenuBarStudio](https://github.com/ZTA-misaki/MenuBarStudio)
+
 **轻量的 macOS 27 菜单栏管理工具：实时预览调节图标间距，隐藏不需要的菜单栏项目。**
 
 ![MenuBar Studio — 图标间距页](docs/screenshots/spacing.jpg)

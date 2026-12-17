@@ -14,6 +14,7 @@ python3 Scripts/check_localization.py
 
 - `Sources/` holds the complete implementation; there is no Xcode project or package manager. `Resources/Info.plist`, `Resources/Icon/` and `Resources/Localization/` feed the bundle. `Scripts/` builds and validates; `tools/` regenerates the icon.
 - Do not commit `dist/`, `.build/`, DMG or zip artifacts; binaries belong in Releases. Do not change the bundle ID (`com.zta.MenuBarStudio`) or product name (`MenuBar Studio`).
+- **Website:** the GitHub Pages landing page is plain HTML/CSS/JS in `docs/index.html` + `docs/assets/` (no build step). Pages serves it from `main` / `docs`; keep it short, static and keep the GitHub project link visible. Preview with `python3 -m http.server 8765 --directory docs`.
 
 ## Code rules
 

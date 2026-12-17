@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
+**Website:** [zta-misaki.github.io/MenuBarStudio](https://zta-misaki.github.io/MenuBarStudio/) · **GitHub:** [ZTA-misaki/MenuBarStudio](https://github.com/ZTA-misaki/MenuBarStudio)
+
 **A lightweight macOS 27 menu bar manager: tune icon spacing with live preview, and hide the menu bar items you don't need.**
 
 ![MenuBar Studio — Icon Spacing page](docs/screenshots/spacing.jpg)
