@@ -1,52 +1,97 @@
+<div align="center">
+  <a href="https://zta-misaki.github.io/MenuBarStudio/">
+    <img src="docs/assets/readme-banner.jpg" alt="MenuBar Studio 1.4.1 — Your menu bar, in perfect order. One page. Real-time icon spacing. Native icon hiding. Five languages." width="100%">
+  </a>
+</div>
+
+<p align="center">
+  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg"><img src="https://img.shields.io/badge/Download-DMG-6A58EF?style=for-the-badge&logo=apple&logoColor=white" alt="Download DMG"></a>
+  <a href="https://zta-misaki.github.io/MenuBarStudio/"><img src="https://img.shields.io/badge/Website-Live-0F9C8C?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website"></a>
+  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1"><img src="https://img.shields.io/badge/Release-1.4.1-B4770F?style=for-the-badge&logo=github&logoColor=white" alt="Release 1.4.1"></a>
+</p>
+
+<p align="center">
+  <img alt="latest release" src="https://img.shields.io/github/v/release/ZTA-misaki/MenuBarStudio?style=flat-square&label=release&color=6a58ef">
+  <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0f9c8c?style=flat-square">
+  <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-2f3542?style=flat-square&logo=apple&logoColor=white">
+  <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple%20Silicon-arm64-2f3542?style=flat-square">
+  <img alt="5 languages" src="https://img.shields.io/badge/languages-5-b4770f?style=flat-square">
+  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg"><img alt="DMG size" src="https://img.shields.io/badge/DMG-2.9%20MB-6a58ef?style=flat-square"></a>
+</p>
+
+<p align="center"><sub><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://zta-misaki.github.io/MenuBarStudio/">Website</a> · <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1">v1.4.1 release</a></sub></p>
+
 # MenuBar Studio · 菜单栏工坊
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+**One page. Real-time icon spacing. Native icon hiding. Five languages.**
 
-**Website:** [zta-misaki.github.io/MenuBarStudio](https://zta-misaki.github.io/MenuBarStudio/) · **GitHub:** [ZTA-misaki/MenuBarStudio](https://github.com/ZTA-misaki/MenuBarStudio)
+MenuBar Studio (菜单栏工坊) is a free, local-first macOS menu bar manager for **macOS 14 and later on Apple Silicon**. Drag one slider and the real menu bar adopts the new icon spacing; hide menu bar items natively on macOS 27 (or use an experimental separator hide on macOS 14–26); switch the whole app between five languages. No mock preview, no network, no telemetry, no account.
 
-**A lightweight, local-first macOS menu bar manager: tune icon spacing in real time and hide menu bar items (native per-item hiding on macOS 27; experimental separator hide on older systems) — all on one page.**
+> **New in 1.4.1 — the one-page refresh.** The ineffective **Selection Padding** slider and the redundant **mock live preview** are gone: the real menu bar is the preview. Everything now lives on a single scrolling dashboard, with a compact permission card and about/status card. **[What changed ↓](#whats-new-in-141)** · **[Release notes](https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1)**
 
-![MenuBar Studio — single-page dashboard](docs/screenshots/dashboard.jpg)
-
-MenuBar Studio (菜单栏工坊) is a small SwiftUI + AppKit utility for **macOS 14 and later on Apple Silicon**. It detects the running macOS version at every launch and selects the best permission flow and hiding implementation available there.
+**Jump to:** [Screenshots](#screenshots) · [Watch the 66 s film](#watch-the-66-second-film) · [Install](#install) · [Permissions by macOS](#permissions-by-macos) · [What's new](#whats-new-in-141) · [Verified & pending](#verified--pending) · [Docs](#docs)
 
 ## Highlights
 
-- **Version-aware permissions.**
-  The permission card follows the running macOS: macOS 14–26 → Privacy & Security → **Accessibility** (system prompt works); macOS 27.0–27.2 → **Device Control and Data Access** (prompt works); macOS 27.3+ → **System & App Protection Override** (manual add, no prompt). A fallback hint covers pane renames after future macOS updates.
-- **All controls on one page.**
-  A single dashboard brings icon spacing, icon hiding, permissions and a compact about/status card together. No sidebar, no page switching; the language switcher and quit action stay pinned in the header. The permission steps and privacy explanation expand in place only when needed.
-- **Icon spacing, live in the menu bar.**
-  One 0–16 pt slider adjusts third-party menu bar icon spacing; the real menu bar is the preview, so there is no mock preview widget. macOS 14–26 use the same `NSStatusItemSpacing` host preference; built-in icons there may only update after logging in again. (The ineffective Selection Padding slider from 1.4.0 has been removed; its leftover preference is cleaned up at launch.)
-- **Hide icons — natively on 27, experimentally on older systems.**
-  On macOS 27, hide 9 built-in items, 4 groups of extras, or every icon of an app; quitting or **Restore All Icons** restores everything. On macOS 14–26, **Separator hiding (experimental)** expands a ↔ divider to push every icon left of it off-screen — section-based, not per-item, and removed on quit.
-- **Five languages.**
-  简体中文, English, 日本語, 한국어, Русский — switch from the top-right control; the choice is saved. Permission cards use the real pane names of the current macOS mode in each language.
-- **Local-only and read-only.**
-  No network, telemetry or analytics. Accessibility is used read-only for `AXExtrasMenuBar`; no Screen Recording, Input Monitoring or Full Disk Access. The legacy separator hide needs no Accessibility permission.
-- **Small and smooth.**
-  Native SwiftUI/AppKit, no third-party dependencies. Spacing, hiding, permissions and about/status are sections of one smooth scrolling dashboard.
+- **One page, no page switching.** Icon spacing, hiding (system items, extension groups, apps), permissions, language and a compact about/status card live in one smoothly scrolling dashboard. The language switcher and Quit stay pinned in the header; permission steps expand in place only when needed.
+- **The real menu bar is the preview.** A single **0–16 pt** slider changes third-party icon spacing; release to apply, or turn off auto-apply. No mock strip, no fake sample icons. Only apps that actually own icons are relaunched.
+- **Hide icons — natively on 27, experimentally on older systems.** On macOS 27, hide **9 built-in items**, **4 extension groups** or every icon of an app; **Show All** or quitting restores everything. On macOS 14–26, **Separator hiding (experimental)** pushes every icon left of a ↔ divider off-screen — section-based, not per-item, and removed on quit.
+- **Version-aware permissions.** At every launch the permission card follows the running macOS: **14–26 → Accessibility** · **27.0–27.2 → Device Control and Data Access** · **27.3+ → System & App Protection Override**. A fallback hint covers future pane renames.
+- **Local-only and read-only.** No network, telemetry or analytics. Accessibility is used only for read-only `AXExtrasMenuBar` discovery — never window contents or keystrokes. No Screen Recording, Input Monitoring or Full Disk Access.
+- **Small, native, open source (MIT).** SwiftUI + AppKit, no third-party dependencies, a ~2.9 MB DMG. Every line, build script and packaging script is in this repository.
 
-## Requirements
+## Screenshots
 
-- **macOS 14 Sonoma or later** on **Apple Silicon** — built with target `arm64-apple-macos14.0`, tested on macOS 27.3. Intel, Windows and Linux are not supported.
-- **Accessibility** for automatic discovery; without it the app uses a limited fallback mode. The legacy separator hide needs no Accessibility grant.
-- **Xcode Command Line Tools** to build from source.
+<p align="center">
+  <a href="docs/screenshots/dashboard.jpg"><img src="docs/screenshots/highlight-hero.jpg" alt="MenuBar Studio 1.4.1 on macOS 27.3 — icon spacing at 12 pt applied to five apps, Battery hidden, Show All available" width="100%"></a>
+</p>
+<p align="center"><sub><b>1.4.1 on macOS 27.3</b> — spacing at 12 pt, applied to 5 apps; Battery hidden. <a href="docs/screenshots/dashboard.jpg">See the full window →</a></sub></p>
+
+| Icon spacing · drag, live | Hide icons · one click, restore any time |
+| :---: | :---: |
+| <img src="docs/screenshots/highlight-spacing.jpg" alt="Icon spacing close-up: the slider at 12 pt, applied to 5 apps in 1.5 s"> | <img src="docs/screenshots/highlight-hide.jpg" alt="Hide icons close-up: Battery hidden, with the hidden count and Show All"> |
+| <sub>0–16 pt · third-party icons only; 5 apps in 1.5 s</sub> | <sub>Battery hidden · header, section and about card stay in sync</sub> |
+
+<p align="center"><img src="docs/screenshots/highlight-permission.jpg" alt="Permission guide close-up: the three manual macOS 27.3 steps, expanded in place" width="100%"></p>
+<p align="center"><sub><b>Permission guide, matched to macOS 27.3</b> — three manual steps expand in place; Re-check reports a timestamped result.</sub></p>
+
+## Watch the 66-second film
+
+[![Watch the 66-second MenuBar Studio 1.4.1 release film — one page, real-time icon spacing, native icon hiding](docs/assets/promo-cover.jpg)](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1-Release-1080p.mp4)
+
+<sub>▶ **Play / download the film** — 1080p MP4, 33 MB, no voice-over. Every interaction is a real 1.4.1 screen capture on macOS 27.3, zoomed to the control being used. The spacing drag segment is ~2.4× faster; the other chapters are real time. No mock UI, no motion graphics.</sub>
 
 ## Install
 
-**From a release.** Download the latest **DMG** (v1.4.1) from this repository's **Releases** page, open it and drag `MenuBar Studio.app` into `/Applications`. A **zip** is also attached as an alternative; `SHA256SUMS.txt` lists checksums. Releases are ad-hoc signed and **not notarized**: on first launch, right-click the app → **Open** (or run `xattr -dr com.apple.quarantine "/Applications/MenuBar Studio.app"`). On macOS 27, run the app from `/Applications` so the visibility restriction can keep its own icon visible.
+**Requirements:** macOS 14 Sonoma or later · Apple Silicon (arm64) · ~2.9 MB. Full walkthrough and traps: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
-**From source.**
+### From a release (recommended)
+
+1. Download **[MenuBar-Studio-1.4.1.dmg](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg)** from Releases.
+2. Open the DMG and drag **MenuBar Studio** into **Applications**.
+3. Launch it. If macOS says the developer can't be verified, right-click the app → **Open** — the build is ad-hoc signed and **not notarized** — or run:
+
+   ```bash
+   xattr -dr com.apple.quarantine "/Applications/MenuBar Studio.app"
+   ```
+
+4. Follow the in-app permission card (see [Permissions by macOS](#permissions-by-macos)). On macOS 27, run the app from `/Applications` so hiding can't hide its own icon.
+5. Prefer a ZIP? [MenuBar-Studio-1.4.1.zip](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.zip) · [SHA256SUMS.txt](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/SHA256SUMS.txt) (`shasum -a 256 -c SHA256SUMS.txt`).
+
+> Download only from this repository's Releases and verify the checksum. Releases are ad-hoc signed, not notarized.
+
+### From source
 
 ```bash
-./Scripts/build.sh     # → dist/MenuBar Studio.app (deployment target macOS 14.0)
-./Scripts/install.sh   # build, install to /Applications, launch
+./Scripts/build.sh     # → dist/MenuBar Studio.app  (deployment target macOS 14.0)
+./Scripts/install.sh   # build, install into /Applications, launch
 ```
 
-## First run
+Requires Xcode Command Line Tools (`xcode-select --install`). For a DMG: `./Scripts/package_dmg.sh` (see [Scripts](Scripts/)).
 
-MenuBar Studio detects the running macOS version at launch and shows the matching guide on the compact permission card; click **Show permission steps** to expand the three steps (the card states the detected version):
+## Permissions by macOS
+
+The app detects the running macOS at launch and shows the matching guide in the compact permission card; click **Show permission steps** to expand the three steps.
 
 | Your macOS | Permission pane | Grant flow |
 | --- | --- | --- |
@@ -54,45 +99,51 @@ MenuBar Studio detects the running macOS version at launch and shows the matchin
 | **27.0–27.2** | Privacy & Security → **Device Control and Data Access** | Click **Open Permission Settings…**; accept the prompt; turn on MenuBar Studio (or **+** → Applications). |
 | **27.3+** | Privacy & Security → **System & App Protection Override** | Click **Open Permission Settings…** → **+** → MenuBar Studio → **Override System Protections** (not **Choose Apps**) → confirm the warnings, enter your password, **Modify Settings**. |
 
-Return to the window: trust is detected in about 1–2 s. If it still isn't active, quit and reopen the app. On macOS 27.3+ the old prompt is suppressed; on 27.2 and earlier the app calls it before opening the pane. Without the grant the app runs in a limited **fallback mode** (spacing works; inventory is estimated). Walkthrough and traps: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
-
-## Languages
-
-The interface is available in Simplified Chinese, English, Japanese, Korean and Russian. Switch any time from the globe control in the top bar; the choice is saved. Permission labels use the real pane names for the current macOS mode in each language.
-
-*The `languages.png` / `permission-card-languages.png` images in the screenshot folder were captured on the earlier multi-page layout (1.4.0) and have not been re-shot for the single-page dashboard yet.*
-
-## Good to know
-
-- **Older macOS is not yet real-device tested.** 1.4.0/1.4.1 build for macOS 14.0 and their three permission routes, capability fallback, legacy UI and divider toggle were verified on 27.3 using the `--os-override` QA switch; the legacy system prompt, spacing and divider hide still need validation on actual macOS 14–26 Macs.
-- **Experimental separator hide (macOS 14–26).** In the **Hide Icons** section → **Separator hiding (experimental)**. Turn the switch on to push everything left of the ↔ separator off-screen. To move the boundary, turn the switch off, hold **⌘** and drag the separator, then turn it on again. Quitting removes the separator and restores all icons. It cannot hide individual items; system icons left of the divider are hidden too.
-- **Future macOS updates.** The native visibility framework is re-probed on every launch and the app never assumes it is present: if it disappears after an OS update, the app falls back to the separator method (on non-27 systems) or shows an explanation, without a reinstall. A future macOS that changes its private APIs or pane names may still need an app update; the permission card includes a fallback hint for renamed panes.
-- **`≪` overflow.** With many icons, large spacing can fold items behind `≪`; lower the spacing (or hide a few icons on macOS 27).
-- **Not native-reviewed.** Translations are checked for consistency and no-Chinese-label rules, not by native speakers.
+Return to the window: trust is detected in about 1–2 s. If it still isn't active, quit and reopen the app. Without the grant the app runs in a limited **fallback mode** (spacing works; the inventory is estimated). Walkthrough and traps: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
 ## What's new in 1.4.1
 
-- **Single-page dashboard redesign.** Sidebar and page switching are gone; icon spacing, hiding (system items, extras, apps and add-app), permissions, language and a compact about/status card all live on one page. The permission card is a compact banner with collapsible steps, the About content is condensed into a status card, and hide tiles were tightened so labels stay readable at the minimum window width.
-- **Live-preview widget removed.** `MenuBarPreview` (the mock menu bar strip, sample icons and `6 + spacing * 0.95` gap) is gone: the real menu bar updates live, so the mock was redundant. Preview labels, the “拖动即预览 / live preview” badge and preview-only localisation keys were removed (now 256 keys × 5 tables).
-- **Selection Padding removed.** See [CHANGELOG.md](CHANGELOG.md#141---2026-12-17); old `NSStatusItemSelectionPadding` / `initialPadding` values are cleaned up at launch.
-- **New screenshots.** `dashboard.jpg`, `dashboard-hidden.jpg`, `dashboard-lower.jpg`, `permission-steps.jpg`; the earlier separate pages remain only as historical captures.
+- **Single-page dashboard.** The sidebar and page switching are gone: spacing, hiding (system items, extras, apps and add-app), permissions, language and a compact about/status card live on one page. The permission card is a compact banner with collapsible steps and a separate "Why Accessibility?" disclosure.
+- **Mock preview removed.** `MenuBarPreview` (the fake menu bar strip, sample icons and `6 + spacing * 0.95` formula) is gone; the real menu bar is live. Preview-only labels, the "drag to preview" badge and preview localisation keys were removed (now 256 keys × 5 tables).
+- **Selection Padding removed.** The ineffective slider is gone; old `NSStatusItemSelectionPadding` / `initialPadding` values are cleaned up at launch. One 0–16 pt spacing slider remains.
+- **Tighter cards, new captures, 66 s film.** Hide tiles were tightened, the About page became a compact status card, and the [screenshots](#screenshots) above plus a real-screen [release film](#watch-the-66-second-film) were captured on 1.4.1.
 
-## What's new in 1.4.0
+**Before that:** 1.4.0 lowered the deployment target to macOS 14.0, added the three version-aware permission routes and introduced the experimental separator hide for macOS 14–26. Full details: [CHANGELOG.md](CHANGELOG.md) · [docs/VERSIONS.md](docs/VERSIONS.md).
 
-- **macOS 14+ compatibility & automatic routing.** Deployment target lowered to macOS 14.0; `SystemCompatibility` selects Accessibility (14–26), Device Control and Data Access (27.0–27.2) or System & App Protection Override (27.3+) guidance; hiding selects native visibility, experimental separator fallback, or unavailable based on a runtime probe; no reinstall for OS updates.
-- **Legacy hiding (experimental).** Expanded separator `NSStatusItem` with a bounded width (≤ 4000 pt) on macOS 14–26; no private APIs, no Accessibility grant; restore on toggle off, **Restore All Icons**, or quit.
-- **Compatibility UI & docs.** About compatibility banner, capability status, version-aware spacing/hiding notes, permission fallback hint, 259 localisation keys, 59 routing checks (`Scripts/check_compatibility.swift`), and refreshed Pages/version archive.
+## Verified & pending
+
+Tested on one Apple Silicon Mac, **macOS 27.3**, in **fallback mode** (Accessibility was never granted). Details and exact gaps: [docs/TESTING.md](docs/TESTING.md).
+
+| Area | Status |
+| --- | --- |
+| macOS 27.3 single-page UI — spacing, hide/reveal, permission steps, add-app, English↔Chinese switch | **Verified live** on 27.3 |
+| Build, `codesign --verify --deep --strict`, 59 routing checks, 256 keys × 5 tables | **Verified** |
+| macOS 14–26 permission routes, legacy UI and separator hide | **Routing-tested only** via version override on 27.3 — **not yet tested on real older Macs** |
+| Granted-Accessibility UI and live `AXExtrasMenuBar` inventory | **Pending** — permission was never granted during testing |
+| Japanese / Korean / Russian layouts, physical trackpad scroll, old-system layouts | **Pending** — see [docs/TESTING.md](docs/TESTING.md) |
+
+## Good to know
+
+- **Experimental separator hide (macOS 14–26).** In **Hide Icons → Separator hiding (experimental)**, turn the switch on to push everything left of the ↔ separator off-screen. To move the boundary, turn it off, hold **⌘** and drag the separator, then turn it on again. Quitting removes the separator and restores all icons. It cannot hide individual items; system icons left of the divider are hidden too.
+- **Future macOS updates.** The native visibility framework is re-probed at every launch; if it disappears after an OS update, the app falls back to the separator method (non-27 systems) or explains what is unavailable, without a reinstall. A future macOS that changes private APIs or pane names may still need an app update; the permission card includes a fallback hint for renamed panes.
+- **`≪` overflow.** With many icons, large spacing can fold items behind `≪`; lower the spacing, or hide a few icons on macOS 27.
+- **Translations.** Checked for consistency, placeholders and strict no-Chinese-label rules — **not** native-reviewed.
+- **Not notarized.** Releases are ad-hoc signed; the first launch may need right-click → Open or the `xattr` command above.
 
 ## Docs
 
 - [Architecture](docs/ARCHITECTURE.md) — components, compatibility routing, spacing/hiding, permission flow
-- [Testing](docs/TESTING.md) — verified behaviour, numbers, known gaps
+- [Testing & verification](docs/TESTING.md) — what was verified, how, and every known gap
 - [Troubleshooting](docs/TROUBLESHOOTING.md) — permissions per macOS, hiding, spacing, install
 - [Contributing](CONTRIBUTING.md) — build, localisation, PR rules
 - [Security](SECURITY.md) — permissions, local data, reporting
-- [Changelog](CHANGELOG.md) — release history
+- [Changelog](CHANGELOG.md) — full release history
 - [Version history](docs/VERSIONS.md) — archived v1.1.0–v1.4.1 builds with notes and links
-- [All screenshots](docs/screenshots/)
+- [All screenshots](docs/screenshots/) · [Website source](docs/index.html)
+
+## Contributing & security
+
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR; report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). If MenuBar Studio makes your menu bar a little calmer, a ⭐ or a bug report helps.
 
 ## License
 
