@@ -29,7 +29,7 @@ MenuBar Studio (菜单栏工坊) is a free, local-first macOS menu bar manager f
 
 > **New in 1.4.1 — the one-page refresh.** The ineffective **Selection Padding** slider and the redundant **mock live preview** are gone: the real menu bar is the preview. Everything now lives on a single scrolling dashboard, with a compact permission card and about/status card. **[What changed ↓](#whats-new-in-141)** · **[Release notes](https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1)**
 
-**Jump to:** [Screenshots](#screenshots) · [Watch the 66 s film](#watch-the-66-second-film) · [Install](#install) · [Permissions by macOS](#permissions-by-macos) · [What's new](#whats-new-in-141) · [Verified & pending](#verified--pending) · [Docs](#docs)
+**Jump to:** [Screenshots](#screenshots) · [Install](#install) · [Permissions by macOS](#permissions-by-macos) · [What's new](#whats-new-in-141) · [Verified & pending](#verified--pending) · [Docs](#docs)
 
 ## Highlights
 
@@ -55,11 +55,6 @@ MenuBar Studio (菜单栏工坊) is a free, local-first macOS menu bar manager f
 <p align="center"><img src="docs/screenshots/highlight-permission.jpg" alt="Permission guide close-up: the three manual macOS 27.3 steps, expanded in place" width="100%"></p>
 <p align="center"><sub><b>Permission guide, matched to macOS 27.3</b> — three manual steps expand in place; Re-check reports a timestamped result.</sub></p>
 
-## Watch the 66-second film
-
-[![Watch the 66-second MenuBar Studio 1.4.1 release film — one page, real-time icon spacing, native icon hiding](docs/assets/promo-cover.jpg)](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1-Release-1080p.mp4)
-
-<sub>▶ **Play / download the film** — 1080p MP4, 33 MB, no voice-over. Every interaction is a real 1.4.1 screen capture on macOS 27.3, zoomed to the control being used. The spacing drag segment is ~2.4× faster; the other chapters are real time. No mock UI, no motion graphics.</sub>
 
 ## Install
 
@@ -106,7 +101,7 @@ Return to the window: trust is detected in about 1–2 s. If it still isn't acti
 - **Single-page dashboard.** The sidebar and page switching are gone: spacing, hiding (system items, extras, apps and add-app), permissions, language and a compact about/status card live on one page. The permission card is a compact banner with collapsible steps and a separate "Why Accessibility?" disclosure.
 - **Mock preview removed.** `MenuBarPreview` (the fake menu bar strip, sample icons and `6 + spacing * 0.95` formula) is gone; the real menu bar is live. Preview-only labels, the "drag to preview" badge and preview localisation keys were removed (now 256 keys × 5 tables).
 - **Selection Padding removed.** The ineffective slider is gone; old `NSStatusItemSelectionPadding` / `initialPadding` values are cleaned up at launch. One 0–16 pt spacing slider remains.
-- **Tighter cards, new captures, 66 s film.** Hide tiles were tightened, the About page became a compact status card, and the [screenshots](#screenshots) above plus a real-screen [release film](#watch-the-66-second-film) were captured on 1.4.1.
+- **Tighter cards and new captures.** Hide tiles were tightened, the About page became a compact status card, and the [screenshots](#screenshots) above were captured on 1.4.1.
 
 **Before that:** 1.4.0 lowered the deployment target to macOS 14.0, added the three version-aware permission routes and introduced the experimental separator hide for macOS 14–26. Full details: [CHANGELOG.md](CHANGELOG.md) · [docs/VERSIONS.md](docs/VERSIONS.md).
 
