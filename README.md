@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://zta-misaki.github.io/MenuBarStudio/">
-    <img src="docs/assets/readme-banner.jpg" alt="MenuBar Studio 1.4.1 — Your menu bar, in perfect order. One page. Real-time icon spacing. Native icon hiding. Five languages." width="100%">
+    <img src="docs/assets/readme-banner-en.jpg" alt="MenuBar Studio 1.4.1 — Your menu bar, in perfect order. One page. Real-time icon spacing. Native icon hiding. Five languages." width="100%">
   </a>
 </div>
 
@@ -43,16 +43,16 @@ MenuBar Studio (菜单栏工坊) is a free, local-first macOS menu bar manager f
 ## Screenshots
 
 <p align="center">
-  <a href="docs/screenshots/dashboard.jpg"><img src="docs/screenshots/highlight-hero.jpg" alt="MenuBar Studio 1.4.1 on macOS 27.3 — icon spacing at 12 pt applied to five apps, Battery hidden, Show All available" width="100%"></a>
+  <a href="docs/screenshots/en/dashboard.jpg"><img src="docs/screenshots/en/highlight-hero.jpg" alt="MenuBar Studio 1.4.1 on macOS 27.3 — icon spacing at 12 pt applied to three apps, Battery hidden, Show All available" width="100%"></a>
 </p>
-<p align="center"><sub><b>1.4.1 on macOS 27.3</b> — spacing at 12 pt, applied to 5 apps; Battery hidden. <a href="docs/screenshots/dashboard.jpg">See the full window →</a></sub></p>
+<p align="center"><sub><b>1.4.1 on macOS 27.3</b> — spacing at 12 pt, applied to 3 apps; Battery hidden. <a href="docs/screenshots/en/dashboard.jpg">See the full window →</a></sub></p>
 
 | Icon spacing · drag, live | Hide icons · one click, restore any time |
 | :---: | :---: |
-| <img src="docs/screenshots/highlight-spacing.jpg" alt="Icon spacing close-up: the slider at 12 pt, applied to 5 apps in 1.5 s"> | <img src="docs/screenshots/highlight-hide.jpg" alt="Hide icons close-up: Battery hidden, with the hidden count and Show All"> |
-| <sub>0–16 pt · third-party icons only; 5 apps in 1.5 s</sub> | <sub>Battery hidden · header, section and about card stay in sync</sub> |
+| <img src="docs/screenshots/en/highlight-spacing.jpg" alt="Icon spacing close-up: the slider at 12 pt, applied to 3 apps in 1.5 s"> | <img src="docs/screenshots/en/highlight-hide.jpg" alt="Hide icons close-up: Battery hidden, with the hidden count and Show All"> |
+| <sub>0–16 pt · third-party icons only; 3 apps in 1.5 s</sub> | <sub>Battery hidden · header, section and about card stay in sync</sub> |
 
-<p align="center"><img src="docs/screenshots/highlight-permission.jpg" alt="Permission guide close-up: the three manual macOS 27.3 steps, expanded in place" width="100%"></p>
+<p align="center"><img src="docs/screenshots/en/highlight-permission.jpg" alt="Permission guide close-up: the three manual macOS 27.3 steps, expanded in place" width="100%"></p>
 <p align="center"><sub><b>Permission guide, matched to macOS 27.3</b> — three manual steps expand in place; Re-check reports a timestamped result.</sub></p>
 
 
