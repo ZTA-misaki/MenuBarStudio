@@ -22,13 +22,17 @@ Include: impact (what an attacker could do), affected version/build + macOS buil
 ## Security-relevant properties
 
 - **No network, no telemetry.** No networking code, analytics, crash reporting, auto-update or network entitlement.
-- **Permission model follows macOS.** MenuBar Studio never grants itself anything and never asks for the Mac password; all permission and password steps happen in macOS's own System Settings / system dialogs.
-  | Your macOS | Permission pane the app opens | What it is used for |
-  | --- | --- | --- |
-  | **14–26** | Privacy & Security → **Accessibility** | Read-only `AXExtrasMenuBar` discovery. The system prompt is used. |
-  | **27.0–27.2** | Privacy & Security → **Device Control and Data Access** | The same read-only discovery under the newer pane. The system prompt is used. |
-  | **27.3+** | Privacy & Security → **System & App Protection Override** | The same read-only discovery; the user manually adds the app and confirms the override. The old prompt is suppressed on 27.3+ and is not called. |
-  No Screen Recording, Input Monitoring, Full Disk Access or Automation is requested. No window contents, keystrokes, screen contents or clipboard are read.
+
+**Permission model follows macOS.** MenuBar Studio never grants itself anything and never asks for the Mac password; all permission and password steps happen in macOS's own System Settings / system dialogs.
+
+| Your macOS | Permission pane the app opens | What it is used for |
+| --- | --- | --- |
+| **14–26** | Privacy & Security → **Accessibility** | Read-only `AXExtrasMenuBar` discovery. The system prompt is used. |
+| **27.0–27.2** | Privacy & Security → **Device Control and Data Access** | The same read-only discovery under the newer pane. The system prompt is used. |
+| **27.3+** | Privacy & Security → **System & App Protection Override** | The same read-only discovery; the user manually adds the app and confirms the override. The old prompt is suppressed on 27.3+ and is not called. |
+
+No Screen Recording, Input Monitoring, Full Disk Access or Automation is requested. No window contents, keystrokes, screen contents or clipboard are read.
+
 - **Read-only discovery.** Accessibility is used for `AXExtrasMenuBar` / `AXRole` checks only. Menu bar titles, inventory snapshots and accessibility-tree content are not persisted.
 - **Hiding.** On macOS 27 the app uses `MenuBarClientCore.framework` (`MBAssessmentModeConfiguration` / `MBAssessmentModeAssertion`) via runtime lookup; the assertion is held only by the running process and released on quit, crash or **Show All / 全部显示**. Hiding is an allow-list; safety blockers pause it rather than over-hide. On macOS 14–26 the experimental separator hide is an ordinary expanded `NSStatusItem` and needs no Accessibility grant.
 - **Local data.**
