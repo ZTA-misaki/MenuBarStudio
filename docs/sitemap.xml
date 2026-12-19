@@ -11,4 +11,14 @@
       <image:title>MenuBar Studio 1.4.1 — one-page macOS menu bar manager</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://zta-misaki.github.io/MenuBarStudio/en/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://zta-misaki.github.io/MenuBarStudio/assets/og-cover.jpg</image:loc>
+      <image:title>MenuBar Studio 1.4.1 — one-page macOS menu bar manager</image:title>
+    </image:image>
+  </url>
 </urlset>

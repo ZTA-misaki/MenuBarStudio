@@ -8,6 +8,9 @@
   <meta name="description" id="meta-desc" content="MenuBar Studio 是一款轻量、纯本地的 macOS 14+ 菜单栏工具：自动识别系统版本并匹配授权指引，实时调节图标间距；macOS 27 逐项隐藏图标，旧系统提供实验性分隔条隐藏。所有功能集中在一页仪表盘，五种语言，免费开源（MIT）。">
   <meta name="theme-color" content="#070912">
   <link rel="canonical" href="https://zta-misaki.github.io/MenuBarStudio/">
+  <link rel="alternate" hreflang="zh-CN" href="https://zta-misaki.github.io/MenuBarStudio/">
+  <link rel="alternate" hreflang="en" href="https://zta-misaki.github.io/MenuBarStudio/en/">
+  <link rel="alternate" hreflang="x-default" href="https://zta-misaki.github.io/MenuBarStudio/">
   <link rel="icon" type="image/png" href="assets/app-icon.png?v=1.4.1">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MenuBar Studio">
@@ -72,7 +75,7 @@
         </span>
       </a>
 
-      <nav class="nav-links" aria-label="主导航">
+      <nav class="nav-links" aria-label="主导航" data-i18n-aria="aria.nav">
         <a href="#features" data-i18n="nav.features">功能</a>
         <a href="#preview" data-i18n="nav.preview">界面</a>
         <a href="#film" data-i18n="nav.film">视频</a>
@@ -87,11 +90,11 @@
       </nav>
 
       <div class="nav-tools">
-        <div class="lang" role="group" aria-label="语言 / Language">
-          <button type="button" class="lang-btn" data-lang="zh" aria-pressed="true" title="简体中文">中</button>
-          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" title="English">EN</button>
+        <div class="lang" role="group" aria-label="语言 / Language" data-i18n-aria="aria.lang">
+          <button type="button" class="lang-btn" data-lang="zh" aria-pressed="true" aria-label="简体中文" lang="zh-CN" title="简体中文">中</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" aria-label="English" lang="en" title="English">EN</button>
         </div>
-        <a class="btn btn-primary btn-sm" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg">
+        <a class="btn btn-primary btn-sm" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg" aria-label="Download MenuBar Studio DMG">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
           <span data-i18n="nav.download">下载 DMG</span>
         </a>
@@ -100,13 +103,21 @@
   </header>
 
   <main id="main">
+    <nav class="mobile-jump" aria-label="页面导航" data-i18n-aria="aria.jump">
+      <a href="#features" data-i18n="nav.features">功能</a>
+      <a href="#preview" data-i18n="nav.preview">界面</a>
+      <a href="#film" data-i18n="nav.film">视频</a>
+      <a href="#install" data-i18n="nav.install">安装</a>
+      <a href="#faq" data-i18n="nav.faq">说明</a>
+      <a href="#versions" data-i18n="nav.versions">版本</a>
+    </nav>
     <!-- Hero -->
     <section class="hero">
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <div class="pill"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.badge">v1.4.1 · macOS 14+ · Apple Silicon · 开源 MIT</span></div>
           <h1 data-i18n-html="hero.title">让菜单栏，<br><span class="grad">井然有序。</span></h1>
-          <p class="lead" data-i18n="hero.lead">MenuBar Studio 是一款轻量、纯本地的 macOS 14+ 菜单栏工具。所有功能集中在一页仪表盘。启动时自动识别系统版本并匹配授权指引：拖动滑块，真实菜单栏立即采用新间距（无需模拟预览）；macOS 27 逐项隐藏图标，旧系统提供实验性的分隔条隐藏。五种语言，无网络、无遥测。</p>
+          <p class="lead" data-i18n="hero.lead">MenuBar Studio 是一款轻量、纯本地的 macOS 14+ 菜单栏工具。所有功能集中在一页仪表盘。启动时自动识别系统版本并匹配授权指引：拖动滑块，真实菜单栏立即采用新间距；macOS 27 逐项隐藏图标，旧系统提供实验性的分隔条隐藏。五种语言，无网络、无遥测。</p>
 
           <div class="cta-row">
             <a class="btn btn-primary btn-lg" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg">
@@ -122,7 +133,7 @@
           </div>
 
           <div class="hero-links">
-            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1" target="_blank" rel="noopener" data-i18n="hero.release">v1.4.1 新变化：单页仪表盘 · 删选中边距与模拟预览</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1" target="_blank" rel="noopener" data-i18n="hero.release">v1.4.1 新变化：单页仪表盘、更紧凑的权限与状态卡</a>
             <span class="sep" aria-hidden="true">·</span>
             <a href="https://github.com/ZTA-misaki/MenuBarStudio/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener" data-i18n="hero.docs">安装与授权指引</a>
             <span class="sep" aria-hidden="true">·</span>
@@ -239,7 +250,7 @@
             <a class="btn btn-ghost btn-lg" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1" target="_blank" rel="noopener" data-i18n="film.notes">1.4.1 更新说明</a>
           </div>
         </div>
-        <a class="film-poster" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1-Release-1080p.mp4" target="_blank" rel="noopener" aria-label="观看 66 秒真机实录发布片">
+        <a class="film-poster" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1-Release-1080p.mp4" target="_blank" rel="noopener" aria-label="观看 66 秒真机实录发布片" data-i18n-aria="film.posterAria">
           <img src="assets/promo-cover.jpg?v=1.4.1" width="1280" height="720" loading="lazy" decoding="async" alt="MenuBar Studio 1.4.1 发布片封面：所有功能，一页搞定。" data-i18n-alt="film.alt">
           <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
           <span class="film-badge">66 s · 1080p</span>
@@ -279,6 +290,8 @@
           <p class="compat-foot" data-i18n="compat.foot">每次启动重新检测；macOS 更新后无需重装。</p>
         </div>
 
+        <p class="verify-note"><span data-i18n="install.verify">真机验证环境：macOS 27.3 / Apple Silicon / 后备模式（未授予辅助功能）。旧系统 14–26 与授权后界面尚未实测。</span> <a href="#faq" data-i18n="install.verifyLink">查看验证范围 →</a></p>
+
         <div class="install-panel">
           <div class="steps">
             <article class="step">
@@ -293,8 +306,8 @@
             </article>
             <article class="step">
               <span class="step-n">03</span>
-              <h3 data-i18n="s3.t">授权辅助功能（自动匹配系统）</h3>
-              <p data-i18n="s3.d">点「打开授权设置…」，卡片会按系统显示 3 步：27.3+ 在「系统与 App 保护覆盖」手动添加；27.0–27.2 在「设备控制与数据访问」允许；macOS 14–26 在「辅助功能」中开启。返回后约 1–2 秒自动识别。</p>
+              <h3 data-i18n="s3.t">完成系统授权（自动匹配系统）</h3>
+              <p data-i18n="s3.d">点「打开授权设置…」，卡片会按系统显示 3 步：27.3+ 在「系统与 App 保护覆盖」手动添加；27.0–27.2 在「设备控制与数据访问」允许；macOS 14–26 在「辅助功能」中开启。密码只在 macOS 系统弹窗内输入，应用不会看到或保存。</p>
             </article>
           </div>
 
@@ -379,91 +392,91 @@
           <p data-i18n="versions.lead">每个历史版本都已归档到 GitHub Releases，可下载 DMG、zip 与校验值。v1.4.1 是单页仪表盘新版，删除了无效的「选中边距」与实时预览；旧版本仅作对比与回退，建议使用最新版。</p>
         </div>
 
-        <div class="versions">
-          <div class="v-row v-head" aria-hidden="true">
-            <span>VERSION</span>
-            <span data-i18n="versions.col2">内容</span>
-            <span data-i18n="versions.col3">下载</span>
+        <div class="versions" role="table" aria-label="Version history">
+          <div class="v-row v-head" role="row">
+            <span role="columnheader">VERSION</span>
+            <span role="columnheader" data-i18n="versions.col2">内容</span>
+            <span role="columnheader" data-i18n="versions.col3">下载</span>
           </div>
 
-          <div class="v-row v-latest">
-            <span class="v-tag">v1.4.1 <em data-i18n="versions.latest">最新</em></span>
-            <span class="v-desc" data-i18n="v141.desc">单页仪表盘 · 删除选中边距与实时预览 · 紧凑权限卡与关于卡</span>
-            <span class="v-links">
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg" target="_blank" rel="noopener">DMG ↗</a>
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1" target="_blank" rel="noopener">Release ↗</a>
+          <div class="v-row v-latest" role="row">
+            <span class="v-tag" role="cell">v1.4.1 <em data-i18n="versions.latest">最新</em></span>
+            <span class="v-desc" role="cell" data-i18n="v141.desc">单页仪表盘 · 删除选中边距与实时预览 · 紧凑权限卡与关于卡</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg" target="_blank" rel="noopener" aria-label="v1.4.1 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1" target="_blank" rel="noopener" aria-label="v1.4.1 Release notes">Release ↗</a>
             </span>
           </div>
 
-          <div class="v-row">
-            <span class="v-tag">v1.4.0</span>
-            <span class="v-desc" data-i18n="v140.desc">多页 UI（含无效选中边距与模拟预览）· macOS 14+ · 三档授权 · 旧系统实验性隐藏</span>
-            <span class="v-links">
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.0/MenuBar-Studio-1.4.0.dmg" target="_blank" rel="noopener">DMG ↗</a>
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.0" target="_blank" rel="noopener">Release ↗</a>
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.4.0</span>
+            <span class="v-desc" role="cell" data-i18n="v140.desc">多页 UI（含无效选中边距与模拟预览）· macOS 14+ · 三档授权 · 旧系统实验性隐藏</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.0/MenuBar-Studio-1.4.0.dmg" target="_blank" rel="noopener" aria-label="v1.4.0 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.0" target="_blank" rel="noopener" aria-label="v1.4.0 Release notes">Release ↗</a>
             </span>
           </div>
 
-          <div class="v-row">
-            <span class="v-tag">v1.3.1</span>
-            <span class="v-desc" data-i18n="v131.desc">DMG 安装包：App + Applications 快捷方式 + 安装说明</span>
-            <span class="v-links">
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.1/MenuBar-Studio-1.3.1.dmg" target="_blank" rel="noopener">DMG ↗</a>
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.3.1" target="_blank" rel="noopener">Release ↗</a>
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.3.1</span>
+            <span class="v-desc" role="cell" data-i18n="v131.desc">DMG 安装包：App + Applications 快捷方式 + 安装说明</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.1/MenuBar-Studio-1.3.1.dmg" target="_blank" rel="noopener" aria-label="v1.3.1 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.3.1" target="_blank" rel="noopener" aria-label="v1.3.1 Release notes">Release ↗</a>
             </span>
           </div>
 
-          <div class="v-row">
-            <span class="v-tag">v1.3.0</span>
-            <span class="v-desc" data-i18n="v130.desc">权限卡精简、滚动修复、文档精简</span>
-            <span class="v-links">
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.0/MenuBar-Studio-1.3.0.dmg" target="_blank" rel="noopener">DMG ↗</a>
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.3.0" target="_blank" rel="noopener">Release ↗</a>
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.3.0</span>
+            <span class="v-desc" role="cell" data-i18n="v130.desc">权限卡精简、滚动修复、文档精简</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.0/MenuBar-Studio-1.3.0.dmg" target="_blank" rel="noopener" aria-label="v1.3.0 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.3.0" target="_blank" rel="noopener" aria-label="v1.3.0 Release notes">Release ↗</a>
             </span>
           </div>
 
-          <div class="v-row">
-            <span class="v-tag">v1.2.2</span>
-            <span class="v-desc" data-i18n="v122.desc">非中文权限卡完全本地化，真实系统名称</span>
-            <span class="v-links">
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.2.2/MenuBar-Studio-1.2.2.dmg" target="_blank" rel="noopener">DMG ↗</a>
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.2.2" target="_blank" rel="noopener">Release ↗</a>
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.2.2</span>
+            <span class="v-desc" role="cell" data-i18n="v122.desc">非中文权限卡完全本地化，真实系统名称</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.2.2/MenuBar-Studio-1.2.2.dmg" target="_blank" rel="noopener" aria-label="v1.2.2 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.2.2" target="_blank" rel="noopener" aria-label="v1.2.2 Release notes">Release ↗</a>
             </span>
           </div>
 
-          <div class="v-row">
-            <span class="v-tag">v1.2.1</span>
-            <span class="v-desc" data-i18n="v121.desc">修复权限卡真实鼠标点击被拦截</span>
-            <span class="v-links">
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.2.1/MenuBar-Studio-1.2.1.dmg" target="_blank" rel="noopener">DMG ↗</a>
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.2.1" target="_blank" rel="noopener">Release ↗</a>
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.2.1</span>
+            <span class="v-desc" role="cell" data-i18n="v121.desc">修复权限卡真实鼠标点击被拦截</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.2.1/MenuBar-Studio-1.2.1.dmg" target="_blank" rel="noopener" aria-label="v1.2.1 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.2.1" target="_blank" rel="noopener" aria-label="v1.2.1 Release notes">Release ↗</a>
             </span>
           </div>
 
-          <div class="v-row">
-            <span class="v-tag">v1.2.0</span>
-            <span class="v-desc" data-i18n="v120.desc">五种语言、右上角常驻语言切换器</span>
-            <span class="v-links">
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.2.0/MenuBar-Studio-1.2.0.dmg" target="_blank" rel="noopener">DMG ↗</a>
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.2.0" target="_blank" rel="noopener">Release ↗</a>
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.2.0</span>
+            <span class="v-desc" role="cell" data-i18n="v120.desc">五种语言、右上角常驻语言切换器</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.2.0/MenuBar-Studio-1.2.0.dmg" target="_blank" rel="noopener" aria-label="v1.2.0 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.2.0" target="_blank" rel="noopener" aria-label="v1.2.0 Release notes">Release ↗</a>
             </span>
           </div>
 
-          <div class="v-row">
-            <span class="v-tag">v1.1.1</span>
-            <span class="v-desc" data-i18n="v111.desc">macOS 27.3 手动授权流程与带时间反馈</span>
-            <span class="v-links">
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.1.1/MenuBar-Studio-1.1.1.dmg" target="_blank" rel="noopener">DMG ↗</a>
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.1.1" target="_blank" rel="noopener">Release ↗</a>
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.1.1</span>
+            <span class="v-desc" role="cell" data-i18n="v111.desc">macOS 27.3 手动授权流程与带时间反馈</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.1.1/MenuBar-Studio-1.1.1.dmg" target="_blank" rel="noopener" aria-label="v1.1.1 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.1.1" target="_blank" rel="noopener" aria-label="v1.1.1 Release notes">Release ↗</a>
             </span>
           </div>
 
-          <div class="v-row">
-            <span class="v-tag">v1.1.0</span>
-            <span class="v-desc" data-i18n="v110.desc">首个版本：菜单栏清单、间距与隐藏</span>
-            <span class="v-links">
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.1.0/MenuBar-Studio-1.1.0.dmg" target="_blank" rel="noopener">DMG ↗</a>
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.1.0" target="_blank" rel="noopener">Release ↗</a>
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.1.0</span>
+            <span class="v-desc" role="cell" data-i18n="v110.desc">首个版本：菜单栏清单、间距与隐藏</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.1.0/MenuBar-Studio-1.1.0.dmg" target="_blank" rel="noopener" aria-label="v1.1.0 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.1.0" target="_blank" rel="noopener" aria-label="v1.1.0 Release notes">Release ↗</a>
             </span>
           </div>
 

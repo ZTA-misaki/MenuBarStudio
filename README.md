@@ -99,7 +99,7 @@ The app detects the running macOS at launch and shows the matching guide in the 
 | **27.0–27.2** | Privacy & Security → **Device Control and Data Access** | Click **Open Permission Settings…**; accept the prompt; turn on MenuBar Studio (or **+** → Applications). |
 | **27.3+** | Privacy & Security → **System & App Protection Override** | Click **Open Permission Settings…** → **+** → MenuBar Studio → **Override System Protections** (not **Choose Apps**) → confirm the warnings, enter your password, **Modify Settings**. |
 
-Return to the window: trust is detected in about 1–2 s. If it still isn't active, quit and reopen the app. Without the grant the app runs in a limited **fallback mode** (spacing works; the inventory is estimated). Walkthrough and traps: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+Return to the window: trust is detected in about 1–2 s. If it still isn't active, quit and reopen the app. **Permission and password dialogs are handled by macOS — MenuBar Studio never sees or stores your password.** Without the grant the app runs in a limited **fallback mode** (spacing works; the inventory is estimated). Walkthrough and traps: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md), [SECURITY.md](SECURITY.md).
 
 ## What's new in 1.4.1
 

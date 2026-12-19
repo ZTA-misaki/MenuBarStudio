@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>MenuBar Studio — a one-page macOS menu bar manager for macOS 14+</title>
+  <meta name="description" id="meta-desc" content="MenuBar Studio is a lightweight, fully local menu bar utility for macOS 14 and later: detects your macOS version for the permission guide, adjusts icon spacing live, hides icons per-item on macOS 27 with an experimental separator hide on older systems. Every control on one dashboard, five languages, free and open source (MIT).">
+  <meta name="theme-color" content="#070912">
+  <link rel="canonical" href="https://zta-misaki.github.io/MenuBarStudio/en/">
+  <link rel="alternate" hreflang="zh-CN" href="https://zta-misaki.github.io/MenuBarStudio/">
+  <link rel="alternate" hreflang="en" href="https://zta-misaki.github.io/MenuBarStudio/en/">
+  <link rel="alternate" hreflang="x-default" href="https://zta-misaki.github.io/MenuBarStudio/">
+  <link rel="icon" type="image/png" href="../assets/app-icon.png?v=1.4.1">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MenuBar Studio">
+  <meta property="og:title" content="MenuBar Studio — your menu bar, in perfect order.">
+  <meta property="og:description" content="A local-first, single-page macOS 14+ menu bar manager: real-time icon spacing, native icon hiding on macOS 27, version-aware permissions, five languages. Free and open source (MIT).">
+  <meta property="og:url" content="https://zta-misaki.github.io/MenuBarStudio/en/">
+  <meta name="robots" content="index,follow">
+  <meta property="og:image" content="https://zta-misaki.github.io/MenuBarStudio/assets/og-cover.jpg?v=1.4.1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MenuBar Studio 1.4.1 — Your menu bar, in perfect order. One page, real-time icon spacing, native icon hiding.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MenuBar Studio — your menu bar, in perfect order.">
+  <meta name="twitter:description" content="A local-first, single-page macOS 14+ menu bar manager: real-time icon spacing, native icon hiding on macOS 27, version-aware permissions, five languages.">
+  <meta name="twitter:image" content="https://zta-misaki.github.io/MenuBarStudio/assets/og-cover.jpg?v=1.4.1">
+  <meta name="twitter:image:alt" content="MenuBar Studio 1.4.1 — Your menu bar, in perfect order.">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "MenuBar Studio",
+    "alternateName": "菜单栏工坊",
+    "url": "https://zta-misaki.github.io/MenuBarStudio/en/",
+    "description": "A local-first, single-page macOS menu bar manager for macOS 14+ on Apple Silicon: real-time icon spacing, native icon hiding on macOS 27, version-aware permissions, five languages, open source MIT.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "macOS 14 or later",
+    "processorRequirements": "Apple Silicon (arm64)",
+    "softwareVersion": "1.4.1",
+    "datePublished": "2026-12-17",
+    "dateModified": "2026-12-20",
+    "downloadUrl": "https://github.com/ZTA-misaki/MenuBarStudio/releases/latest",
+    "installUrl": "https://github.com/ZTA-misaki/MenuBarStudio/releases/latest",
+    "softwareHelp": "https://zta-misaki.github.io/MenuBarStudio/en/#install",
+    "image": "https://zta-misaki.github.io/MenuBarStudio/assets/og-cover.jpg?v=1.4.1",
+    "screenshot": [
+      "https://zta-misaki.github.io/MenuBarStudio/screenshots/highlight-hero.jpg?v=1.4.1",
+      "https://zta-misaki.github.io/MenuBarStudio/screenshots/highlight-spacing.jpg?v=1.4.1",
+      "https://zta-misaki.github.io/MenuBarStudio/screenshots/highlight-hide.jpg?v=1.4.1"
+    ],
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+    "license": "https://opensource.org/license/mit",
+    "author": {"@type": "Organization", "name": "MenuBar Studio contributors"},
+    "isAccessibleForFree": true,
+    "inLanguage": ["en", "zh-CN"]
+  }
+  </script>
+  <link rel="stylesheet" href="../assets/site.css?v=1.4.2">
+</head>
+<body id="top">
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="MenuBar Studio">
+        <img src="../assets/app-icon.png?v=1.4.1" alt="" width="35" height="35">
+        <span class="brand-text">
+          <span class="brand-name">MenuBar Studio</span>
+          <span class="brand-sub">macOS 14+</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation" data-i18n-aria="aria.nav">
+        <a href="#features" data-i18n="nav.features">Features</a>
+        <a href="#preview" data-i18n="nav.preview">Preview</a>
+        <a href="#film" data-i18n="nav.film">Film</a>
+        <a href="#install" data-i18n="nav.install">Install</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
+        <a href="#versions" data-i18n="nav.versions">Versions</a>
+        <a class="nav-gh" href="https://github.com/ZTA-misaki/MenuBarStudio" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>
+          <span data-i18n="nav.github">GitHub</span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      </nav>
+
+      <div class="nav-tools">
+        <div class="lang" role="group" aria-label="Interface language" data-i18n-aria="aria.lang">
+          <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false" aria-label="简体中文" lang="zh-CN" title="简体中文">中</button>
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true" aria-label="English" lang="en" title="English">EN</button>
+        </div>
+        <a class="btn btn-primary btn-sm" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg" aria-label="Download MenuBar Studio DMG">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 20h16"></path></svg>
+          <span data-i18n="nav.download">Download DMG</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <nav class="mobile-jump" aria-label="Page sections" data-i18n-aria="aria.jump">
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#preview" data-i18n="nav.preview">Preview</a>
+      <a href="#film" data-i18n="nav.film">Film</a>
+      <a href="#install" data-i18n="nav.install">Install</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      <a href="#versions" data-i18n="nav.versions">Versions</a>
+    </nav>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="pill"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.badge">v1.4.1 · macOS 14+ · Apple Silicon · Open-source MIT</span></div>
+          <h1 data-i18n-html="hero.title">Your menu bar,<br><span class="grad">in perfect order.</span></h1>
+          <p class="lead" data-i18n="hero.lead">MenuBar Studio is a lightweight, fully local menu bar utility for macOS 14 and later, with every control on one dashboard. At launch it detects your macOS version and matches the permission guide: drag the slider and the real menu bar adopts the spacing right away; per-item hiding on macOS 27, and an experimental separator hide on older systems. Five languages, no network, no telemetry.</p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 20h16"></path></svg>
+              <span data-i18n="hero.download">Download DMG</span>
+              <span class="btn-meta">2.9 MB</span>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/ZTA-misaki/MenuBarStudio" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>
+              <span data-i18n="hero.github">GitHub project</span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <div class="hero-links">
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1" target="_blank" rel="noopener" data-i18n="hero.release">New in 1.4.1: one page, tighter permission &amp; status cards</a>
+            <span class="sep" aria-hidden="true">·</span>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener" data-i18n="hero.docs">Setup &amp; permission guide</a>
+            <span class="sep" aria-hidden="true">·</span>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1-Release-1080p.mp4" target="_blank" rel="noopener" data-i18n="hero.film">▶ 66-second real-screen film</a>
+          </div>
+
+          <div class="stats">
+            <div class="stat"><strong>0–16 <small>pt</small></strong><span data-i18n="hero.stat1">spacing range</span></div>
+            <div class="stat"><strong>5</strong><span data-i18n="hero.stat2">interface languages</span></div>
+            <div class="stat"><strong>0</strong><span data-i18n="hero.stat3">network requests</span></div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-glow" aria-hidden="true"></div>
+          <figure class="shot">
+            <img src="../screenshots/highlight-hero.jpg?v=1.4.1" width="1600" height="752" alt="MenuBar Studio highlight close-up: icon spacing set to 12 pt and applied to 5 apps, with Battery hidden and one-click restore" data-i18n-alt="hero.shotAlt" fetchpriority="high" decoding="async">
+          </figure>
+          <div class="float-tag tag-top"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.tag1">Drag → live</span></div>
+          <div class="float-tag tag-bottom"><span data-i18n="hero.tag2">Hide · restore in one click</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">FEATURES</span>
+          <h2 data-i18n="features.title">Small, smooth, and focused.</h2>
+          <p data-i18n="features.lead">A native little utility that puts your menu bar in order. It adapts to the permission flow and capabilities of macOS 14–27. No account, no subscription, no background daemon.</p>
+        </div>
+
+        <div class="features">
+          <article class="feature">
+            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="14" y2="7"></line><line x1="18" y1="7" x2="20" y2="7"></line><circle cx="16" cy="7" r="2"></circle><line x1="4" y1="17" x2="6" y2="17"></line><line x1="10" y1="17" x2="20" y2="17"></line><circle cx="8" cy="17" r="2"></circle></svg></div>
+            <h3 data-i18n="f1.t">Live in the menu bar</h3>
+            <p data-i18n="f1.d">Drag the slider and the real menu bar adopts the new spacing; release to apply, and only third-party apps that actually own icons are relaunched.</p>
+          </article>
+          <article class="feature">
+            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"></path><path d="M10.6 5.2A10.8 10.8 0 0 1 12 5c5 0 9 4.5 9 7 0 .9-.4 2-1.2 3.1"></path><path d="M6.2 6.7C4 8.2 3 10.2 3 12c0 2.5 4 7 9 7 1.7 0 3.2-.4 4.5-1.1"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg></div>
+            <h3 data-i18n="f2.t">Hide icons</h3>
+            <p data-i18n="f2.d">On macOS 27, hide 9 built-in items, 4 extension groups, or every icon from an app; macOS 14–26 offer an experimental separator hide (section-based, not per-item). “Show All” or quitting restores everything.</p>
+          </article>
+          <article class="feature">
+            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.5 2.5 3.8 5.7 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.7-3.8-9S9.5 5.5 12 3z"></path></svg></div>
+            <h3 data-i18n="f3.t">Five languages</h3>
+            <p data-i18n="f3.d">简体中文, English, 日本語, 한국어, Русский — switch from the top-right corner anytime; your choice is remembered.</p>
+          </article>
+          <article class="feature">
+            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-2.8 8.2-7 10-4.2-1.8-7-5.5-7-10V6l7-3z"></path><path d="m9 12 2 2 4-4"></path></svg></div>
+            <h3 data-i18n="f4.t">Local &amp; read-only</h3>
+            <p data-i18n="f4.d">No network, no telemetry. Accessibility is used only for read-only menu bar discovery — never window contents or keystrokes.</p>
+          </article>
+          <article class="feature">
+            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"></path></svg></div>
+            <h3 data-i18n="f5.t">One-page dashboard</h3>
+            <p data-i18n="f5.d">Icon spacing, hiding, permissions and about/status live on a single page — no sidebar, no page switching.</p>
+          </article>
+          <article class="feature">
+            <div class="f-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"></path><path d="m16 7 5 5-5 5"></path><path d="m13.5 4-3 16"></path></svg></div>
+            <h3 data-i18n="f6.t">Open source, MIT</h3>
+            <p data-i18n="f6.d">Source, build scripts and the DMG packager live on GitHub — audit, tweak, and build it yourself.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Preview / gallery -->
+    <section id="preview" class="section section-tint">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">A CLOSER LOOK</span>
+          <h2 data-i18n="gallery.title">Every detail, considered.</h2>
+          <p data-i18n="gallery.lead">Zoomed in on three real highlights: spacing that takes effect instantly, one-click hiding with instant restore, and a permission guide matched to your macOS.</p>
+        </div>
+        <div class="gallery">
+          <figure class="g-card">
+            <img src="../screenshots/highlight-spacing.jpg?v=1.4.1" width="1200" height="776" loading="lazy" alt="Icon spacing close-up: slider at 12 pt with the real menu bar applied — 5 apps, 1.5 s" data-i18n-alt="g1.alt">
+            <figcaption data-i18n="g1.cap">Icon spacing · 12 pt applied to 5 apps</figcaption>
+          </figure>
+          <figure class="g-card">
+            <img src="../screenshots/highlight-hide.jpg?v=1.4.1" width="1200" height="776" loading="lazy" alt="Hide icons close-up: Battery hidden, with the header and hide section showing one hidden item and the Show All button" data-i18n-alt="g2.alt">
+            <figcaption data-i18n="g2.cap">Hide icons · one click, restore anytime</figcaption>
+          </figure>
+          <figure class="g-card g-wide">
+            <img src="../screenshots/highlight-permission.jpg?v=1.4.1" width="1600" height="368" loading="lazy" alt="Permission guide close-up: macOS 27.3-matched three-step manual override guide with Open Permission Settings, Re-check and Hide steps" data-i18n-alt="g3.alt">
+            <figcaption data-i18n="g3.cap">Permission guide · matched to your macOS</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Film -->
+    <section id="film" class="section film-section">
+      <div class="wrap film-grid">
+        <div class="film-copy">
+          <span class="eyebrow">SEE IT MOVE</span>
+          <h2 data-i18n="film.title">66 seconds. Watch it actually run.</h2>
+          <p class="film-lead" data-i18n="film.lead">No mock UI, no motion graphics: the whole film is a real capture of 1.4.1 on macOS 27.3. Drag the slider and real menu bar icons actually loosen; hide Battery and Clock, then restore them with one click; open the permission steps and switch through all five languages.</p>
+          <ul class="film-facts">
+            <li data-i18n="film.f1">Real screen capture — no simulated UI</li>
+            <li data-i18n="film.f2">Each interaction zoomed to the control it changes</li>
+            <li data-i18n="film.f3">Drag segment ≈2.4× faster; everything else real time</li>
+            <li data-i18n="film.f4">66 s · 1080p · no voice-over</li>
+          </ul>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1-Release-1080p.mp4" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+              <span data-i18n="film.watch">Watch the 66 s film</span>
+              <span class="btn-meta">MP4 · 33 MB</span>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1" target="_blank" rel="noopener" data-i18n="film.notes">1.4.1 release notes</a>
+          </div>
+        </div>
+        <a class="film-poster" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1-Release-1080p.mp4" target="_blank" rel="noopener" aria-label="Watch the 66-second real-screen release film" data-i18n-aria="film.posterAria">
+          <img src="../assets/promo-cover.jpg?v=1.4.1" width="1280" height="720" loading="lazy" decoding="async" alt="MenuBar Studio 1.4.1 release-film cover — every feature, on one page." data-i18n-alt="film.alt">
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg></span>
+          <span class="film-badge">66 s · 1080p</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Install -->
+    <section id="install" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">GET STARTED</span>
+          <h2 data-i18n="install.title">Three steps to a calmer menu bar.</h2>
+          <p data-i18n="install.lead">Requires macOS 14 or later (Apple Silicon). Download, drag, and follow the card's permission guide; per-item hiding is available on macOS 27, while older systems offer an experimental separator hide.</p>
+        </div>
+
+
+        <div class="compat-strip" aria-labelledby="compat-title">
+          <p class="compat-label" id="compat-title" data-i18n="compat.label">Detects your macOS version and selects the permission guide and hiding method</p>
+          <div class="compat-grid">
+            <div class="compat-card">
+              <span class="compat-os">macOS 27.3+</span>
+              <strong data-i18n="compat.c1.flow">System &amp; App Protection Override · manual add</strong>
+              <span data-i18n="compat.c1.note">Native per-item hiding</span>
+            </div>
+            <div class="compat-card">
+              <span class="compat-os">macOS 27.0–27.2</span>
+              <strong data-i18n="compat.c2.flow">Device Control and Data Access · prompt + toggle</strong>
+              <span data-i18n="compat.c2.note">Native per-item hiding</span>
+            </div>
+            <div class="compat-card">
+              <span class="compat-os">macOS 14–26</span>
+              <strong data-i18n="compat.c3.flow">Accessibility · prompt + toggle</strong>
+              <span data-i18n="compat.c3.note">Experimental separator hide (section)</span>
+            </div>
+          </div>
+          <p class="compat-foot" data-i18n="compat.foot">Re-checked at every launch; no reinstall needed after macOS updates.</p>
+        </div>
+
+        <p class="verify-note"><span data-i18n="install.verify">Live test environment: macOS 27.3 / Apple Silicon / fallback mode (Accessibility was never granted). Older macOS 14–26 and the granted-Accessibility UI are still untested.</span> <a href="#faq" data-i18n="install.verifyLink">See the verification scope →</a></p>
+
+        <div class="install-panel">
+          <div class="steps">
+            <article class="step">
+              <span class="step-n">01</span>
+              <h3 data-i18n="s1.t">Download &amp; open the DMG</h3>
+              <p data-i18n="s1.d">Get the 2.9 MB DMG installer and open it.</p>
+            </article>
+            <article class="step">
+              <span class="step-n">02</span>
+              <h3 data-i18n="s2.t">Drag to Applications</h3>
+              <p data-i18n="s2.d">Drag MenuBar Studio.app into Applications. If macOS warns it can’t be verified on first launch, right-click the app → Open (ad-hoc signed, not notarized).</p>
+            </article>
+            <article class="step">
+              <span class="step-n">03</span>
+              <h3 data-i18n="s3.t">Complete the system permission (version-aware)</h3>
+              <p data-i18n="s3.d">Click “Show permission steps” to expand the 3 steps matched to your macOS: 27.3+ adds the app under “System &amp; App Protection Override”; 27.0–27.2 allows it in “Device Control and Data Access”; macOS 14–26 uses “Accessibility”. Your password is entered only in macOS’s own dialog — the app never sees or stores it.</p>
+            </article>
+          </div>
+
+          <div class="install-actions">
+            <a class="btn btn-primary btn-lg" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 20h16"></path></svg>
+              <span data-i18n="install.download">Download DMG</span>
+              <span class="btn-meta">2.9 MB</span>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/ZTA-misaki/MenuBarStudio" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>
+              <span data-i18n="install.github">GitHub project</span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="quiet-link" href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1" target="_blank" rel="noopener" data-i18n="install.release">Release notes &amp; all assets ↗</a>
+          </div>
+
+          <div class="install-meta">
+            <span data-i18n="install.meta">macOS 14+ · Apple Silicon · MIT License · 2.9 MB</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+            <span class="sep" aria-hidden="true">·</span>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.zip" target="_blank" rel="noopener">ZIP</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- FAQ -->
+    <section id="faq" class="section faq-section">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">FAQ · GOOD TO KNOW</span>
+          <h2 data-i18n="faq.title">The honest answers, up front.</h2>
+          <p data-i18n="faq.lead">Straight answers on compatibility, permissions, installation, restore — and exactly what has not been verified yet.</p>
+        </div>
+        <div class="faq-grid">
+          <details class="faq" open="">
+            <summary data-i18n="faq.q1">Which Macs and macOS versions are supported?</summary>
+            <p data-i18n="faq.a1">macOS 14 Sonoma or later on Apple Silicon; Intel is not supported. 1.4.1 is verified on macOS 27.3; the macOS 14–26 legacy branch has only been routing-tested through version overrides on 27.3 — not yet on real older Macs.</p>
+          </details>
+          <details class="faq">
+            <summary data-i18n="faq.q2">How much has actually been verified?</summary>
+            <p data-i18n="faq.a2">Live verification of 1.4.1 ran on macOS 27.3 in fallback mode (Accessibility was never granted): the granted-Accessibility UI, the live menu bar inventory, older systems and the separator hide still need a real-device pass. These limits are stated in the README and docs/TESTING.md instead of pretending everything is verified.</p>
+          </details>
+          <details class="faq">
+            <summary data-i18n="faq.q3">Is my menu bar data uploaded? What permissions are needed?</summary>
+            <p data-i18n="faq.a3">No. No network, telemetry or account. Accessibility is used only to read menu bar items — never window contents or keystrokes — and the app requests no Screen Recording, Input Monitoring or Full Disk Access. Permission and password prompts are handled by macOS; the app never sees or stores your password. Without the grant it runs in a fallback mode: spacing still works and the icon list is estimated. The legacy separator hide needs no Accessibility permission.</p>
+          </details>
+          <details class="faq">
+            <summary data-i18n="faq.q4">Why does macOS say it can't verify the developer?</summary>
+            <p data-i18n="faq.a4">Apps in Releases are ad-hoc signed and not notarized. If the first launch is blocked, right-click the app → Open, or run xattr -dr com.apple.quarantine "/Applications/MenuBar Studio.app". Download only from this repository's Releases and check SHA256SUMS.txt.</p>
+          </details>
+          <details class="faq">
+            <summary data-i18n="faq.q5">I changed the spacing, but some icons didn't move?</summary>
+            <p data-i18n="faq.a5">The slider only affects third-party app icons; system icons are fixed by macOS. The app restarts third-party apps that own icons; on older systems some icons may only update after a re-login. With many icons, large spacing can fold items into ≪ — lower the spacing, or hide a few icons on macOS 27.</p>
+          </details>
+          <details class="faq">
+            <summary data-i18n="faq.q6">How do I restore hidden icons? Can older systems hide items individually?</summary>
+            <p data-i18n="faq.a6">macOS 27 supports native per-item hiding (9 built-in items, 4 extension groups, or a whole app); Show All or quitting restores everything. macOS 14–26 offers an experimental separator hide — section-based, not per-item — and quitting or toggling it off removes the separator and restores icons. Hold ⌘ and drag the separator to move the boundary.</p>
+          </details>
+          <details class="faq">
+            <summary data-i18n="faq.q7">Why did 1.4.1 remove the mock preview and Selection Padding?</summary>
+            <p data-i18n="faq.a7">The real menu bar already updates live; the mock strip was redundant and once blocked clicks on the permission card. Selection Padding had no effect on macOS 27.3 and only confused things. 1.4.1 removes both, cleans up old preferences, and brings everything onto one dashboard page.</p>
+          </details>
+          <details class="faq">
+            <summary data-i18n="faq.q8">Where do I report a problem?</summary>
+            <p data-i18n="faq.a8">Open an issue on GitHub Issues; report security problems privately as described in SECURITY.md. Past releases, checksums and release notes live under Releases.</p>
+          </details>
+        </div>
+        <p class="faq-more"><a href="https://github.com/ZTA-misaki/MenuBarStudio/blob/main/docs/TESTING.md" target="_blank" rel="noopener" data-i18n="faq.more">Read the full verification log in docs/TESTING.md →</a></p>
+      </div>
+    </section>
+
+    <!-- Version history -->
+    <section id="versions" class="section section-tint versions-section">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">VERSION HISTORY</span>
+          <h2 data-i18n="versions.title">From 1.1.0 to 1.4.1.</h2>
+          <p data-i18n="versions.lead">Every past build is archived on GitHub Releases with a DMG, zip and checksums. v1.4.1 is the single-page dashboard refresh, removing the ineffective Selection Padding slider and the mock preview; older versions are for reference or rollback — use the latest.</p>
+        </div>
+
+        <div class="versions" role="table" aria-label="Version history">
+          <div class="v-row v-head" role="row">
+            <span role="columnheader">VERSION</span>
+            <span role="columnheader" data-i18n="versions.col2">Highlights</span>
+            <span role="columnheader" data-i18n="versions.col3">Download</span>
+          </div>
+
+          <div class="v-row v-latest" role="row">
+            <span class="v-tag" role="cell">v1.4.1 <em data-i18n="versions.latest">Latest</em></span>
+            <span class="v-desc" role="cell" data-i18n="v141.desc">Single-page dashboard · Selection Padding and live preview removed · compact permission/about cards</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg" target="_blank" rel="noopener" aria-label="v1.4.1 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1" target="_blank" rel="noopener" aria-label="v1.4.1 Release notes">Release ↗</a>
+            </span>
+          </div>
+
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.4.0</span>
+            <span class="v-desc" role="cell" data-i18n="v140.desc">Multi-page UI (ineffective Selection Padding + mock preview) · macOS 14+ · three permission routes · legacy hide</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.0/MenuBar-Studio-1.4.0.dmg" target="_blank" rel="noopener" aria-label="v1.4.0 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.0" target="_blank" rel="noopener" aria-label="v1.4.0 Release notes">Release ↗</a>
+            </span>
+          </div>
+
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.3.1</span>
+            <span class="v-desc" role="cell" data-i18n="v131.desc">DMG installer: app + Applications shortcut + setup notes</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.1/MenuBar-Studio-1.3.1.dmg" target="_blank" rel="noopener" aria-label="v1.3.1 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.3.1" target="_blank" rel="noopener" aria-label="v1.3.1 Release notes">Release ↗</a>
+            </span>
+          </div>
+
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.3.0</span>
+            <span class="v-desc" role="cell" data-i18n="v130.desc">Compact card, scroll fix, slimmer docs</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.3.0/MenuBar-Studio-1.3.0.dmg" target="_blank" rel="noopener" aria-label="v1.3.0 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.3.0" target="_blank" rel="noopener" aria-label="v1.3.0 Release notes">Release ↗</a>
+            </span>
+          </div>
+
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.2.2</span>
+            <span class="v-desc" role="cell" data-i18n="v122.desc">Fully localised permission guide with real system labels</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.2.2/MenuBar-Studio-1.2.2.dmg" target="_blank" rel="noopener" aria-label="v1.2.2 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.2.2" target="_blank" rel="noopener" aria-label="v1.2.2 Release notes">Release ↗</a>
+            </span>
+          </div>
+
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.2.1</span>
+            <span class="v-desc" role="cell" data-i18n="v121.desc">Fixed real mouse clicks on the permission card</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.2.1/MenuBar-Studio-1.2.1.dmg" target="_blank" rel="noopener" aria-label="v1.2.1 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.2.1" target="_blank" rel="noopener" aria-label="v1.2.1 Release notes">Release ↗</a>
+            </span>
+          </div>
+
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.2.0</span>
+            <span class="v-desc" role="cell" data-i18n="v120.desc">Five languages, persistent top-right switcher</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.2.0/MenuBar-Studio-1.2.0.dmg" target="_blank" rel="noopener" aria-label="v1.2.0 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.2.0" target="_blank" rel="noopener" aria-label="v1.2.0 Release notes">Release ↗</a>
+            </span>
+          </div>
+
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.1.1</span>
+            <span class="v-desc" role="cell" data-i18n="v111.desc">Manual macOS 27.3 permission flow &amp; timestamped feedback</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.1.1/MenuBar-Studio-1.1.1.dmg" target="_blank" rel="noopener" aria-label="v1.1.1 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.1.1" target="_blank" rel="noopener" aria-label="v1.1.1 Release notes">Release ↗</a>
+            </span>
+          </div>
+
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.1.0</span>
+            <span class="v-desc" role="cell" data-i18n="v110.desc">First release: menu bar inventory, spacing &amp; hiding</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.1.0/MenuBar-Studio-1.1.0.dmg" target="_blank" rel="noopener" aria-label="v1.1.0 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.1.0" target="_blank" rel="noopener" aria-label="v1.1.0 Release notes">Release ↗</a>
+            </span>
+          </div>
+
+          <p class="v-note" data-i18n="versions.note">The earlier 1.0.0 / 1.0.1 were local prototypes never committed, and no builds were kept; git history starts at 1.1.0. Legacy hiding on macOS 14–26 is an experimental separator method; 1.4.1 is the current recommended (Latest) version.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- GitHub CTA -->
+    <section class="star-wrap">
+      <div class="wrap">
+        <div class="star-band">
+          <div>
+            <h2 data-i18n="cta.title">Like this little tool?</h2>
+            <p data-i18n="cta.desc">Browse the source on GitHub, open an issue, or share it with a friend.</p>
+          </div>
+          <a class="btn btn-primary" href="https://github.com/ZTA-misaki/MenuBarStudio" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>
+            <span data-i18n="cta.button">View on GitHub</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="MenuBar Studio">
+            <img src="../assets/app-icon.png?v=1.4.1" alt="" width="34" height="34">
+            <span class="brand-text">
+              <span class="brand-name">MenuBar Studio</span>
+              <span class="brand-sub">macOS 14+</span>
+            </span>
+          </a>
+          <p data-i18n="footer.tagline">Your menu bar, in perfect order.</p>
+          <p class="fine" data-i18n="footer.note">Fully local · no network · no telemetry · open source (MIT) · macOS 14+</p>
+        </div>
+
+        <div class="footer-cols">
+          <div>
+            <h4 data-i18n="footer.col1">Project</h4>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio" target="_blank" rel="noopener" data-i18n="footer.repo">GitHub repository</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio#readme" target="_blank" rel="noopener">README</a>
+            <a href="#versions" data-i18n="footer.versions">Version history</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="footer.changelog">Changelog</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/issues" target="_blank" rel="noopener" data-i18n="footer.issues">Issues</a>
+          </div>
+          <div>
+            <h4 data-i18n="footer.col2">Docs</h4>
+            <a href="#faq" data-i18n="footer.faq">FAQ</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener">Architecture</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/blob/main/docs/TESTING.md" target="_blank" rel="noopener">Testing</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener">Troubleshooting</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
+          </div>
+          <div>
+            <h4 data-i18n="footer.col3">Download</h4>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1" target="_blank" rel="noopener" data-i18n="footer.release">Latest release</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg" target="_blank" rel="noopener">DMG</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1-Release-1080p.mp4" target="_blank" rel="noopener" data-i18n="footer.film">66 s release film</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.zip" target="_blank" rel="noopener">ZIP</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/tree/main/docs/screenshots" target="_blank" rel="noopener" data-i18n="footer.screenshots">All screenshots</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 MenuBar Studio contributors · <a href="https://github.com/ZTA-misaki/MenuBarStudio/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></span>
+        <span data-i18n="footer.disclaimer">Not affiliated with Apple; macOS is a trademark of Apple Inc.</span>
+        <span data-i18n="footer.updated">Site updated: 2026-12-20</span>
+        <a class="to-top" href="#top" data-i18n="footer.top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/site.js?v=1.4.2"></script>
+
+
+</body></html>

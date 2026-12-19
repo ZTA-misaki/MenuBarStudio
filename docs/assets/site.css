@@ -464,3 +464,45 @@ section[id] { scroll-margin-top: 86px; }
   .film-poster .play svg { width: 23px; height: 23px; }
   .faq summary { font-size: 13.2px; }
 }
+
+/* ---------- Accessibility, contrast & narrow-screen pass (1.4.2) ---------- */
+:root { --btn-grad: linear-gradient(135deg, #6b55e8 0%, #6f58ea 52%, #4d65cc 100%); }
+.btn-meta { opacity: 0.92; }
+.lang { gap: 3px; padding: 2px; border-radius: 12px; }
+.lang-btn { min-width: 38px; min-height: 40px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; }
+.v-links a { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 2px; }
+html { overflow-x: clip; }
+.hero { overflow: hidden; }
+.verify-note {
+  margin: 0 0 14px; padding: 9px 13px; border-radius: 12px; font-size: 11.5px; line-height: 1.7; color: #c9c3df;
+  background: rgba(243, 195, 108, 0.055); border: 1px dashed rgba(243, 195, 108, 0.34);
+}
+.verify-note a { color: #f3d59c; border-bottom: 1px solid rgba(243, 195, 108, 0.4); padding-bottom: 1px; }
+.verify-note a:hover { color: #fff; border-color: #fff; }
+.mobile-jump { display: none; }
+@media (max-width: 1020px) {
+  .mobile-jump { display: flex; gap: 7px; overflow-x: auto; padding: 11px 20px 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .mobile-jump::-webkit-scrollbar { display: none; }
+  .mobile-jump a { flex: none; font-size: 11.5px; color: var(--muted); border: 1px solid var(--stroke); background: rgba(255, 255, 255, 0.035); border-radius: 99px; padding: 6px 11px; white-space: nowrap; }
+  .mobile-jump a:hover { color: #fff; border-color: var(--stroke-strong); }
+}
+@media (max-width: 420px) {
+  .wrap { padding: 0 16px; }
+  .nav-inner { gap: 8px; }
+  .brand { gap: 8px; }
+  .brand img { width: 30px; height: 30px; }
+  .brand-name { font-size: 14px; }
+  .nav-tools { gap: 6px; }
+  .lang-btn { min-width: 34px; min-height: 36px; padding: 0 7px; }
+  .nav-tools .btn-sm { width: 36px; height: 36px; padding: 0; border-radius: 11px; }
+  .nav-tools .btn-sm svg { display: block; width: 16px; height: 16px; }
+  .nav-tools .btn-sm span[data-i18n="nav.download"] { display: none; }
+  .hero-links { gap: 6px 8px; font-size: 12px; }
+  .stats { gap: 16px; }
+  .stat strong { font-size: 20px; }
+  .film-copy .cta-row .btn { flex: 1 1 100%; }
+  .v-links { gap: 4px; }
+  .v-links a { padding: 8px 4px; }
+  .faq { padding: 0 13px; }
+  .mobile-jump { padding: 9px 16px 0; }
+}

@@ -14,10 +14,10 @@
       "nav.download": "下载 DMG",
       "hero.badge": "v1.4.1 · macOS 14+ · Apple Silicon · 开源 MIT",
       "hero.title": "让菜单栏，<br><span class=\"grad\">井然有序。</span>",
-      "hero.lead": "MenuBar Studio 是一款轻量、纯本地的 macOS 14+ 菜单栏工具，所有功能集中在一页仪表盘。启动时自动识别系统版本并匹配授权指引：拖动滑块，真实菜单栏立即采用新间距（无需模拟预览）；macOS 27 逐项隐藏图标，旧系统提供实验性的分隔条隐藏。五种语言，无网络、无遥测。",
+      "hero.lead": "MenuBar Studio 是一款轻量、纯本地的 macOS 14+ 菜单栏工具，所有功能集中在一页仪表盘。启动时自动识别系统版本并匹配授权指引：拖动滑块，真实菜单栏立即采用新间距；macOS 27 逐项隐藏图标，旧系统提供实验性的分隔条隐藏。五种语言，无网络、无遥测。",
       "hero.download": "下载 DMG",
       "hero.github": "GitHub 项目",
-      "hero.release": "v1.4.1 新变化：单页仪表盘 · 删选中边距与模拟预览",
+      "hero.release": "v1.4.1 新变化：单页仪表盘、更紧凑的权限与状态卡",
       "hero.docs": "安装与授权指引",
       "hero.film": "▶ 66 秒真机实录",
       "hero.stat1": "间距可调",
@@ -50,6 +50,8 @@
       "g3.alt": "权限引导特写：macOS 27.3 自动匹配的三步手动授权指引，含打开授权设置、重新检查和收起步骤",
       "install.title": "三步，和凌乱的菜单栏说再见。",
       "install.lead": "需要 macOS 14 及以上（Apple Silicon）。下载、拖入、按卡片指引授权即可；隐藏图标在 macOS 27 上逐项可用，旧系统提供实验性的分隔条隐藏。",
+      "install.verify": "真机验证环境：macOS 27.3 / Apple Silicon / 后备模式（未授予辅助功能）。旧系统 14–26 与授权后界面尚未实测。",
+      "install.verifyLink": "查看验证范围 →",
       "film.title": "66 秒，看它真的跑起来。",
       "film.lead": "不是模拟演示，也不是后期动画：全片是 1.4.1 在 macOS 27.3 上的真机录制。拖动滑块，真实菜单栏的图标真的松开；点一下，电池与时钟真的消失、再恢复；权限步骤与五种语言逐一切换。",
       "film.f1": "真机录屏 · 无模拟界面",
@@ -63,8 +65,8 @@
       "s1.d": "下载 2.9 MB 的 DMG 安装包，双击打开。",
       "s2.t": "拖进「应用程序」",
       "s2.d": "把 MenuBar Studio.app 拖入 Applications。首次启动若提示无法验证，请右键 App →「打开」（ad-hoc 签名，未公证）。",
-      "s3.t": "授权辅助功能（自动匹配系统）",
-      "s3.d": "点「查看授权步骤」展开按系统匹配的 3 步：27.3+ 在「系统与 App 保护覆盖」手动添加；27.0–27.2 在「设备控制与数据访问」允许；macOS 14–26 在「辅助功能」中开启。返回后约 1–2 秒自动识别。",
+      "s3.t": "完成系统授权（自动匹配系统）",
+      "s3.d": "点「查看授权步骤」展开按系统匹配的 3 步：27.3+ 在「系统与 App 保护覆盖」手动添加；27.0–27.2 在「设备控制与数据访问」允许；macOS 14–26 在「辅助功能」中开启。密码只在 macOS 系统弹窗内输入，应用不会看到或保存。",
       "install.download": "下载 DMG",
       "install.github": "GitHub 项目",
       "install.release": "Release 说明与全部附件 ↗",
@@ -79,7 +81,7 @@
       "faq.q2": "验证到了什么程度？",
       "faq.a2": "1.4.1 的真机验证在 macOS 27.3、未授予辅助功能的后备模式下完成：授权后的界面、真实菜单栏清单、旧系统与分隔条隐藏仍待真机实测。我们把这些限制写在 README 与 docs/TESTING.md 里，而不是假装都已经验证。",
       "faq.q3": "我的菜单栏数据会被上传吗？需要什么权限？",
-      "faq.a3": "不会。应用无网络、无遥测、无账号；辅助功能仅用于只读识别菜单栏项目，不读取窗口内容或按键，也不申请屏幕录制、输入监控或完全磁盘访问。未授权时进入后备模式：间距仍可用，图标清单按运行状态估算；旧系统分隔条隐藏无需辅助功能。",
+      "faq.a3": "不会。应用无网络、无遥测、无账号；辅助功能仅用于只读识别菜单栏项目，不读取窗口内容或按键，也不申请屏幕录制、输入监控或完全磁盘访问。权限与密码步骤由 macOS 系统弹窗处理，应用不会看到或保存你的密码。未授权时进入后备模式：间距仍可用，图标清单按运行状态估算；旧系统分隔条隐藏无需辅助功能。",
       "faq.q4": "第一次打开提示「无法验证开发者」怎么办？",
       "faq.a4": "Releases 中的 App 为 ad-hoc 签名、未经 Apple 公证。首次打开若被拦截，右键 App →「打开」，或执行 xattr -dr com.apple.quarantine \"/Applications/MenuBar Studio.app\"。请只从本仓库 Releases 下载，并用 SHA256SUMS.txt 核对校验值。",
       "faq.q5": "为什么调了间距，有些图标没反应？",
@@ -118,6 +120,10 @@
       "footer.faq": "常见问题",
       "footer.film": "66 秒发布片",
       "footer.updated": "网站更新：2026-12-20",
+      "aria.nav": "主导航",
+      "aria.lang": "界面语言",
+      "aria.jump": "页面导航",
+      "film.posterAria": "观看 66 秒真机实录发布片",
       "footer.disclaimer": "与 Apple 无关联；macOS 是 Apple Inc. 的商标。",
       "footer.top": "回到顶部 ↑",
       "compat.label": "自动识别 macOS 版本，切换授权指引与隐藏方式",
@@ -144,10 +150,10 @@
       "nav.download": "Download DMG",
       "hero.badge": "v1.4.1 · macOS 14+ · Apple Silicon · Open-source MIT",
       "hero.title": "Your menu bar,<br><span class=\"grad\">in perfect order.</span>",
-      "hero.lead": "MenuBar Studio is a lightweight, fully local menu bar utility for macOS 14 and later, with every control on one dashboard. At launch it detects your macOS version and matches the permission guide: drag the slider and the real menu bar adopts the spacing right away (no mock preview); per-item hiding on macOS 27, and an experimental separator hide on older systems. Five languages, no network, no telemetry.",
+      "hero.lead": "MenuBar Studio is a lightweight, fully local menu bar utility for macOS 14 and later, with every control on one dashboard. At launch it detects your macOS version and matches the permission guide: drag the slider and the real menu bar adopts the spacing right away; per-item hiding on macOS 27, and an experimental separator hide on older systems. Five languages, no network, no telemetry.",
       "hero.download": "Download DMG",
       "hero.github": "GitHub project",
-      "hero.release": "New in 1.4.1: one page · no Selection Padding · no mock preview",
+      "hero.release": "New in 1.4.1: one page, tighter permission & status cards",
       "hero.docs": "Setup & permission guide",
       "hero.film": "▶ 66-second real-screen film",
       "hero.stat1": "spacing range",
@@ -180,6 +186,8 @@
       "g3.alt": "Permission guide close-up: macOS 27.3-matched three-step manual override guide with Open Permission Settings, Re-check and Hide steps",
       "install.title": "Three steps to a calmer menu bar.",
       "install.lead": "Requires macOS 14 or later (Apple Silicon). Download, drag, and follow the card's permission guide; per-item hiding is available on macOS 27, while older systems offer an experimental separator hide.",
+      "install.verify": "Live test environment: macOS 27.3 / Apple Silicon / fallback mode (Accessibility was never granted). Older macOS 14–26 and the granted-Accessibility UI are still untested.",
+      "install.verifyLink": "See the verification scope →",
       "film.title": "66 seconds. Watch it actually run.",
       "film.lead": "No mock UI, no motion graphics: the whole film is a real capture of 1.4.1 on macOS 27.3. Drag the slider and real menu bar icons actually loosen; hide Battery and Clock, then restore them with one click; open the permission steps and switch through all five languages.",
       "film.f1": "Real screen capture — no simulated UI",
@@ -193,8 +201,8 @@
       "s1.d": "Get the 2.9 MB DMG installer and open it.",
       "s2.t": "Drag to Applications",
       "s2.d": "Drag MenuBar Studio.app into Applications. If macOS warns it can’t be verified on first launch, right-click the app → Open (ad-hoc signed, not notarized).",
-      "s3.t": "Grant Accessibility (version-aware)",
-      "s3.d": "Click “Show permission steps” to expand the 3 steps matched to your macOS: 27.3+ adds the app under “System & App Protection Override”; 27.0–27.2 allows it in “Device Control and Data Access”; macOS 14–26 uses “Accessibility”. It’s detected in ~1–2 seconds after you return.",
+      "s3.t": "Complete the system permission (version-aware)",
+      "s3.d": "Click “Show permission steps” to expand the 3 steps matched to your macOS: 27.3+ adds the app under “System & App Protection Override”; 27.0–27.2 allows it in “Device Control and Data Access”; macOS 14–26 uses “Accessibility”. Your password is entered only in macOS’s own dialog — the app never sees or stores it.",
       "install.download": "Download DMG",
       "install.github": "GitHub project",
       "install.release": "Release notes & all assets ↗",
@@ -209,7 +217,7 @@
       "faq.q2": "How much has actually been verified?",
       "faq.a2": "Live verification of 1.4.1 ran on macOS 27.3 in fallback mode (Accessibility was never granted): the granted-Accessibility UI, the live menu bar inventory, older systems and the separator hide still need a real-device pass. These limits are stated in the README and docs/TESTING.md instead of pretending everything is verified.",
       "faq.q3": "Is my menu bar data uploaded? What permissions are needed?",
-      "faq.a3": "No. No network, telemetry or account. Accessibility is used only to read menu bar items — never window contents or keystrokes — and the app requests no Screen Recording, Input Monitoring or Full Disk Access. Without the grant it runs in a fallback mode: spacing still works and the icon list is estimated. The legacy separator hide needs no Accessibility permission.",
+      "faq.a3": "No. No network, telemetry or account. Accessibility is used only to read menu bar items — never window contents or keystrokes — and the app requests no Screen Recording, Input Monitoring or Full Disk Access. Permission and password prompts are handled by macOS; the app never sees or stores your password. Without the grant it runs in a fallback mode: spacing still works and the icon list is estimated. The legacy separator hide needs no Accessibility permission.",
       "faq.q4": "Why does macOS say it can't verify the developer?",
       "faq.a4": "Apps in Releases are ad-hoc signed and not notarized. If the first launch is blocked, right-click the app → Open, or run xattr -dr com.apple.quarantine \"/Applications/MenuBar Studio.app\". Download only from this repository's Releases and check SHA256SUMS.txt.",
       "faq.q5": "I changed the spacing, but some icons didn't move?",
@@ -248,6 +256,10 @@
       "footer.faq": "FAQ",
       "footer.film": "66 s release film",
       "footer.updated": "Site updated: 2026-12-20",
+      "aria.nav": "Main navigation",
+      "aria.lang": "Interface language",
+      "aria.jump": "Page sections",
+      "film.posterAria": "Watch the 66-second real-screen release film",
       "footer.disclaimer": "Not affiliated with Apple; macOS is a trademark of Apple Inc.",
       "footer.top": "Back to top ↑",
       "compat.label": "Detects your macOS version and selects the permission guide and hiding method",
@@ -265,6 +277,7 @@
 
   const buttons = Array.from(document.querySelectorAll(".lang-btn"));
   const metaDesc = document.getElementById("meta-desc");
+  const onEnPath = /\/en\/?$/.test(location.pathname);
   let saved = null;
   try { saved = localStorage.getItem("mb-lang"); } catch (e) { /* private mode */ }
 
@@ -289,6 +302,10 @@
       const key = el.getAttribute("data-i18n-alt");
       if (key in t) el.setAttribute("alt", t[key]);
     });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-aria");
+      if (key in t) el.setAttribute("aria-label", t[key]);
+    });
     if (metaDesc) metaDesc.setAttribute("content", t["meta.desc"]);
 
     buttons.forEach((b) => {
@@ -299,9 +316,19 @@
     try { localStorage.setItem("mb-lang", lang); } catch (e) { /* ignore */ }
   }
 
-  buttons.forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+  buttons.forEach((b) => b.addEventListener("click", () => {
+    const lang = b.dataset.lang;
+    const wantEnPath = lang === "en";
+    const isFile = location.protocol === "file:";
+    if (!isFile && wantEnPath !== onEnPath) {
+      try { localStorage.setItem("mb-lang", lang); } catch (e) { /* ignore */ }
+      location.href = onEnPath ? "../" : "en/";
+      return;
+    }
+    applyLang(lang);
+  }));
 
   const browserLang = (navigator.language || "zh").toLowerCase();
-  const initial = saved && dict[saved] ? saved : (browserLang.startsWith("zh") ? "zh" : "en");
+  const initial = onEnPath ? "en" : (saved && dict[saved] ? saved : (browserLang.startsWith("zh") ? "zh" : "en"));
   applyLang(initial);
 })();
