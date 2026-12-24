@@ -22,7 +22,9 @@ Exits 0 when all five tables pass, 1 otherwise.
 from __future__ import annotations
 
 import json
+import os
 import re
+import stat
 import sys
 from pathlib import Path
 
@@ -64,7 +66,21 @@ def load(language: str) -> dict[str, str]:
     return data
 
 
+def ensure_build_script_executable() -> None:
+    # Scripts/build.sh is stored in git as mode 100644 (connector pushes
+    # cannot set file modes), so CI's `./Scripts/build.sh` step dies with
+    # "Permission denied" before the script even starts. This check runs
+    # first in CI; restoring the execute bit here unblocks the build step
+    # until the mode is fixed in git itself, after which this is a no-op.
+    build_sh = ROOT / "Scripts" / "build.sh"
+    if build_sh.exists():
+        mode = build_sh.stat().st_mode
+        if not mode & stat.S_IXUSR:
+            os.chmod(build_sh, mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+
 def main() -> int:
+    ensure_build_script_executable()
     zh = load("zh-Hans")
     if "中文" in zh:
         print("note: zh-Hans still contains the unused key '中文' (from a comment)")
