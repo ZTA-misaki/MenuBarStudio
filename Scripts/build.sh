@@ -24,7 +24,7 @@ run_compile() {
   cat "$log"
   if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
     local errors
-    errors="$(grep -m 20 -E '(^| )(error|fatal error):' "$log" || true)"
+    errors="$(grep -m 20 -E '(^| )(error|fatal error):|Undefined symbols|symbol\(s\) not found|^ld: ' "$log" || true)"
     if [ -z "$errors" ]; then
       errors="$(head -n 5 "$log")"
     fi
