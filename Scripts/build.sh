@@ -59,6 +59,15 @@ run_compile() {
     printf '%s\n' "$errors" | while IFS= read -r line; do
       [ -n "$line" ] && annotate error "Build failed: $line"
     done
+    # The grep above can miss failure shapes it does not know about, so also
+    # mirror the tail of the raw log into the step summary.
+    if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+      {
+        printf -- '- **error:** compile log tail (%s):\n\n```\n' "$1"
+        tail -n 40 "$log"
+        printf '```\n'
+      } >> "$GITHUB_STEP_SUMMARY"
+    fi
   fi
   rm -f "$log"
   return 1
