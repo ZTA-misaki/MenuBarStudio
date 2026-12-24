@@ -392,16 +392,7 @@ final class AppModel: ObservableObject {
             refreshInventory()
         }
 
-        // The user may flip the Accessibility switch in System Settings while
-        // this app keeps running. Polling the cheap trust check lets the UI
-        // and the inventory come alive as soon as permission is granted.
-        let timer = Timer(timeInterval: 1.5, repeats: true) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.checkAccessibilityStatus()
-            }
-        }
-        RunLoop.main.add(timer, forMode: .common)
-        permissionTimer = timer
+        schedulePermissionTimer()
 
         launchObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didLaunchApplicationNotification,
@@ -543,10 +534,27 @@ final class AppModel: ObservableObject {
     /// Called by the permission timer and when the app becomes active again.
     /// Grants take effect without restarting the app: trust flips, the
     /// inventory scans, candidates refresh.
+    /// The user may flip the Accessibility switch in System Settings while
+    /// this app keeps running. Poll fast while untrusted so the UI comes
+    /// alive as soon as permission is granted; once trusted, a slow poll is
+    /// enough to notice revocation.
+    private func schedulePermissionTimer() {
+        permissionTimer?.invalidate()
+        let interval: TimeInterval = accessibilityTrusted ? 10 : 1.5
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.checkAccessibilityStatus()
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        permissionTimer = timer
+    }
+
     func checkAccessibilityStatus() {
         let trusted = AccessibilityPermission.isTrusted
         guard trusted != accessibilityTrusted else { return }
         accessibilityTrusted = trusted
+        schedulePermissionTimer()
         if trusted {
             accessibilityFeedback = .scanning
             refreshInventory()

@@ -23,7 +23,9 @@
 
 # MenuBar Studio · 菜单栏工坊
 
-**One page. Real-time icon spacing. Native icon hiding. Five languages.**
+**Tidy a crowded menu bar in under a minute: adjust icon spacing live, hide the icons you do not need, show everything again with one click.**
+
+> **Compatibility at a glance** — Native per-item hiding needs **macOS 27**; on **macOS 14–26** hiding is an experimental separator that hides a whole section. Icon spacing works on macOS 14+. Apple Silicon only. The app is ad-hoc signed and not notarized, so first launch needs a manual Gatekeeper confirmation (see Install).
 
 MenuBar Studio (菜单栏工坊) is a free, local-first macOS menu bar manager for **macOS 14 and later on Apple Silicon**. Drag one slider and the real menu bar adopts the new icon spacing; hide menu bar items natively on macOS 27 (or use an experimental separator hide on macOS 14–26); switch the whole app between five languages. No mock preview, no network, no telemetry, no account.
 

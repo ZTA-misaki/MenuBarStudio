@@ -111,8 +111,13 @@ enum MenuBarInventory {
         let lock = NSLock()
 
         if !descriptors.isEmpty {
+            // Cap concurrency: Accessibility IPC serialises inside the system
+            // service, so unbounded parallel reads only add contention.
+            let gate = DispatchSemaphore(value: 4)
             DispatchQueue.concurrentPerform(iterations: descriptors.count) { index in
+                gate.wait()
                 let outcome = readApp(descriptors[index])
+                gate.signal()
                 lock.lock()
                 reads[index] = outcome
                 lock.unlock()
@@ -254,6 +259,9 @@ enum MenuBarInventory {
     /// `/Applications`. Apps running from elsewhere (for example a helper the
     /// parent app keeps in `~/Library/Application Support`) are hidden even
     /// when their bundle is on the allow-list. Treat those as "outside".
+    // Deliberately not "any Applications folder": the macOS 27 restriction
+    // is known to keep /Applications and system locations, so ~/Applications
+    // counts as outside until verified otherwise on a real system.
     static func isOutsideApplications(_ url: URL?) -> Bool {
         guard let path = url?.resolvingSymlinksInPath().path, !path.isEmpty else {
             return false

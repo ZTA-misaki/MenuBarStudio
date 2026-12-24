@@ -1,6 +1,5 @@
 import AppKit
 import Foundation
-import Darwin
 
 struct SpacingRestartResult {
     let restarted: [String]
@@ -100,11 +99,18 @@ enum SpacingService {
     }
 
     private static func restartApp(bundleID: String, oldPID: pid_t, appURL: URL) async -> Bool {
-        // 1. Terminate the old instance.
-        _ = kill(oldPID, SIGTERM)
+        // 1. Terminate the old instance gracefully so the app can save state.
+        // Verify the PID still belongs to the expected bundle before touching
+        // it: PIDs are recycled, and signalling a recycled PID would hit an
+        // unrelated process.
+        guard let oldApp = NSRunningApplication(processIdentifier: oldPID),
+              oldApp.bundleIdentifier == bundleID, !oldApp.isTerminated else {
+            return false
+        }
+        oldApp.terminate()
         var exited = await waitUntil(timeout: 2.0) { !isAlive(pid: oldPID) }
-        if !exited {
-            _ = kill(oldPID, SIGKILL)
+        if !exited, oldApp.bundleIdentifier == bundleID, !oldApp.isTerminated {
+            oldApp.forceTerminate()
             exited = await waitUntil(timeout: 1.2) { !isAlive(pid: oldPID) }
         }
         if !exited { return false }
@@ -133,12 +139,13 @@ enum SpacingService {
             }
         }
 
-        // 2. Launch the app again in the background.
-        let openURL = appURL.resolvingSymlinksInPath()
-        let result = Shell.run("/usr/bin/open", ["-g", "-a", openURL.path], timeout: 12)
-        if result.status != 0 {
-            _ = Shell.run("/usr/bin/open", ["-g", "-b", bundleID], timeout: 12)
-        }
+        // 2. Launch the app again in the background, without activating it.
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = false
+        _ = try? await NSWorkspace.shared.openApplication(
+            at: appURL.resolvingSymlinksInPath(),
+            configuration: configuration
+        )
 
         let relaunched = await waitForNewInstance(bundleID: bundleID, oldPID: oldPID, timeout: 10.0)
         if relaunched {
@@ -150,10 +157,10 @@ enum SpacingService {
     }
 
     private static func isAlive(pid: pid_t) -> Bool {
-        if let app = NSRunningApplication(processIdentifier: pid) {
-            return !app.isTerminated
+        guard let app = NSRunningApplication(processIdentifier: pid) else {
+            return false
         }
-        return kill(pid, 0) == 0
+        return !app.isTerminated
     }
 
     private static func waitForNewInstance(bundleID: String, oldPID: pid_t, timeout: TimeInterval) async -> Bool {
