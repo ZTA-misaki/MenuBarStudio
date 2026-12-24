@@ -10,12 +10,12 @@ import SwiftUI
 /// * macOS 27.3+ → System & App Protection Override (manual add, no prompt).
 struct AccessibilityPermissionCard: View {
     @EnvironmentObject var model: AppModel
-    private var _showSteps = State<Bool>(wrappedValue: false)
+    var _showSteps = State<Bool>(wrappedValue: false)
     private var showSteps: Bool {
         get { _showSteps.wrappedValue }
         nonmutating set { _showSteps.wrappedValue = newValue }
     }
-    private var _showDetails = State<Bool>(wrappedValue: false)
+    var _showDetails = State<Bool>(wrappedValue: false)
     private var showDetails: Bool {
         get { _showDetails.wrappedValue }
         nonmutating set { _showDetails.wrappedValue = newValue }

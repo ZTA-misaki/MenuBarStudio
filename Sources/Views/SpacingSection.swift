@@ -276,7 +276,7 @@ struct AppChip: View {
     let included: Bool
     let action: () -> Void
 
-    private var _hovering = State<Bool>(wrappedValue: false)
+    var _hovering = State<Bool>(wrappedValue: false)
 
     var body: some View {
         Button(action: action) {

@@ -45,7 +45,10 @@ struct GradientSlider: View {
     var label: String = ""
     var onEditingChanged: (Bool) -> Void = { _ in }
 
-    private var _isDragging = State<Bool>(wrappedValue: false)
+    // Not private: a private stored property makes the synthesized
+    // memberwise initializer private, breaking call sites in other
+    // files (CI run #9). Same for the other views' _state storage.
+    var _isDragging = State<Bool>(wrappedValue: false)
     private var isDragging: Bool {
         get { _isDragging.wrappedValue }
         nonmutating set { _isDragging.wrappedValue = newValue }
@@ -219,7 +222,7 @@ struct IconBadge: View {
 struct StatusDot: View {
     var color: Color = Theme.green
     var size: CGFloat = 7
-    private var _pulsing = State<Bool>(wrappedValue: false)
+    var _pulsing = State<Bool>(wrappedValue: false)
     private var pulsing: Bool {
         get { _pulsing.wrappedValue }
         nonmutating set { _pulsing.wrappedValue = newValue }

@@ -9,8 +9,8 @@ struct HideSection: View {
     @EnvironmentObject var model: AppModel
     let onAddApp: () -> Void
 
-    private let threeColumns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
-    private let twoColumns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 2)
+    let threeColumns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
+    let twoColumns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 2)
 
     var body: some View {
         GlassCard(padding: 18, tint: Theme.accentB) {
@@ -281,7 +281,7 @@ struct HideTile: View {
     let identifier: String
     let action: () -> Void
 
-    private var _hovering = State<Bool>(wrappedValue: false)
+    var _hovering = State<Bool>(wrappedValue: false)
     private var hovering: Bool {
         get { _hovering.wrappedValue }
         nonmutating set { _hovering.wrappedValue = newValue }
@@ -355,7 +355,7 @@ struct AppHideTile: View {
     let isHidden: Bool
     let action: () -> Void
 
-    private var _hovering = State<Bool>(wrappedValue: false)
+    var _hovering = State<Bool>(wrappedValue: false)
     private var hovering: Bool {
         get { _hovering.wrappedValue }
         nonmutating set { _hovering.wrappedValue = newValue }
@@ -460,7 +460,7 @@ struct AppHideTile: View {
 
 struct AddAppTile: View {
     let action: () -> Void
-    private var _hovering = State<Bool>(wrappedValue: false)
+    var _hovering = State<Bool>(wrappedValue: false)
     private var hovering: Bool {
         get { _hovering.wrappedValue }
         nonmutating set { _hovering.wrappedValue = newValue }
@@ -516,7 +516,7 @@ struct AddAppTile: View {
 struct AppPickerSheet: View {
     @EnvironmentObject var model: AppModel
     let onClose: () -> Void
-    private var _query = State<String>(wrappedValue: "")
+    var _query = State<String>(wrappedValue: "")
     private var query: String {
         get { _query.wrappedValue }
         nonmutating set { _query.wrappedValue = newValue }

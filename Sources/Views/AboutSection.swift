@@ -29,7 +29,7 @@ struct AboutSection: View {
         return Theme.green
     }
 
-    private let columns = [
+    let columns = [
         GridItem(.flexible(), spacing: 12, alignment: .leading),
         GridItem(.flexible(), spacing: 12, alignment: .leading),
     ]

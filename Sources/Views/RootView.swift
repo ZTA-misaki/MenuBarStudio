@@ -7,7 +7,7 @@ import AppKit
 /// header, the main area scrolls as one document.
 struct RootView: View {
     @EnvironmentObject var model: AppModel
-    private var _showPicker = State<Bool>(wrappedValue: false)
+    var _showPicker = State<Bool>(wrappedValue: false)
     private var showPicker: Bool {
         get { _showPicker.wrappedValue }
         nonmutating set { _showPicker.wrappedValue = newValue }
