@@ -50,72 +50,72 @@ final class AppModel: ObservableObject {
     // MARK: Spacing
 
     @Published var spacing: Double = 0
-    @Published private(set) var initialSpacing: Int = 0
+    @Published var initialSpacing: Int = 0
     @Published var autoApply: Bool = true
-    @Published private(set) var appliedSpacing: Int = 0
-    @Published private(set) var spacingPhase: SpacingPhase = .idle
-    private var applyNote: SpacingApplyNote = .hint
-    @Published private(set) var spacingExcludedBundles: Set<String> = []
+    @Published var appliedSpacing: Int = 0
+    @Published var spacingPhase: SpacingPhase = .idle
+    var applyNote: SpacingApplyNote = .hint
+    @Published var spacingExcludedBundles: Set<String> = []
 
     // MARK: Hidden icons
 
-    @Published private(set) var hiddenSystemIDs: Set<Int> = []
-    @Published private(set) var hiddenSystemBundles: Set<String> = []
-    @Published private(set) var hiddenAppBundles: Set<String> = []
-    @Published private(set) var pinnedAppBundles: Set<String> = []
-    @Published private(set) var visibilityPhase: VisibilityState = .off
+    @Published var hiddenSystemIDs: Set<Int> = []
+    @Published var hiddenSystemBundles: Set<String> = []
+    @Published var hiddenAppBundles: Set<String> = []
+    @Published var pinnedAppBundles: Set<String> = []
+    @Published var visibilityPhase: VisibilityState = .off
     /// Experimental macOS 14–26 hiding via an expanded separator status item.
     /// Only meaningful when `isLegacyHidingAvailable` is true.
-    @Published private(set) var legacyDividerActive: Bool = false
+    @Published var legacyDividerActive: Bool = false
 
     // MARK: Discovered apps
 
-    @Published private(set) var candidates: [MenuBarApp] = []
-    @Published private(set) var otherApps: [MenuBarApp] = []
+    @Published var candidates: [MenuBarApp] = []
+    @Published var otherApps: [MenuBarApp] = []
 
     // MARK: Accessibility & live inventory
 
     /// True once the user has granted Accessibility. Only then can we read
     /// every app's AXExtrasMenuBar and know who really owns menu bar items.
-    @Published private(set) var accessibilityTrusted: Bool = AccessibilityPermission.isTrusted
-    @Published private(set) var inventoryScanning: Bool = false
+    @Published var accessibilityTrusted: Bool = AccessibilityPermission.isTrusted
+    @Published var inventoryScanning: Bool = false
     /// Latest live inventory. `nil` until the first scan completes or while
     /// Accessibility is not granted.
-    @Published private(set) var inventory: MenuBarInventorySnapshot?
+    @Published var inventory: MenuBarInventorySnapshot?
     /// Visible result of the card's buttons. "重新检查" used to return early
     /// without changing anything when the trust state was unchanged, which
     /// made it look like a dead button.
-    @Published private(set) var accessibilityFeedback: AccessibilityFeedback = .none
-    @Published private(set) var lastAccessibilityCheck: Date?
+    @Published var accessibilityFeedback: AccessibilityFeedback = .none
+    @Published var lastAccessibilityCheck: Date?
 
     /// OS profile captured once at launch. Selects the permission flow and
     /// tells the UI whether macOS 27-only hiding is expected to work.
     let compatibility: SystemCompatibility
     let visibilityAvailable: Bool
-    private let visibility: VisibilityService
-    private let legacyDivider = LegacyDividerHider()
-    private let defaults = UserDefaults.standard
+    let visibility: VisibilityService
+    let legacyDivider = LegacyDividerHider()
+    let defaults = UserDefaults.standard
 
-    private var pendingApplyTask: Task<Void, Never>?
-    private var pendingVisibilityTask: Task<Void, Never>?
-    private var applyInFlight = false
-    private var launchObserver: NSObjectProtocol?
-    private var terminateObserver: NSObjectProtocol?
-    private var activationObserver: NSObjectProtocol?
-    private var started = false
-    private var knownItemCounts: [String: Int] = [:]
+    var pendingApplyTask: Task<Void, Never>?
+    var pendingVisibilityTask: Task<Void, Never>?
+    var applyInFlight = false
+    var launchObserver: NSObjectProtocol?
+    var terminateObserver: NSObjectProtocol?
+    var activationObserver: NSObjectProtocol?
+    var started = false
+    var knownItemCounts: [String: Int] = [:]
     /// Bundles observed as menu bar owners (or as fallback candidates). Kept
     /// across restarts so an app that is momentarily missing while it relaunches
     /// does not drop out of the spacing participant list.
-    private var knownMenuBarBundles: Set<String> = []
-    private var permissionTimer: Timer?
-    private var pendingInventoryTask: Task<Void, Never>?
-    private var inventoryGeneration = 0
-    private var lastVisibilityBlockers: [String] = []
+    var knownMenuBarBundles: Set<String> = []
+    var permissionTimer: Timer?
+    var pendingInventoryTask: Task<Void, Never>?
+    var inventoryGeneration = 0
+    var lastVisibilityBlockers: [String] = []
 
-    private let ownBundleID = Bundle.main.bundleIdentifier ?? "com.zta.MenuBarStudio"
+    let ownBundleID = Bundle.main.bundleIdentifier ?? "com.zta.MenuBarStudio"
 
-    private static let feedbackTimeFormatter: DateFormatter = {
+    static let feedbackTimeFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "zh_CN")
         formatter.dateFormat = "HH:mm:ss"
@@ -237,7 +237,7 @@ final class AppModel: ObservableObject {
     /// Apps that are known (or very likely) to own NSStatusItems and therefore
     /// benefit from being relaunched when the spacing changes. Apps added
     /// manually from the picker are excluded unless they are real menu bar apps.
-    private var spacingEligibleBundleIDs: Set<String> {
+    var spacingEligibleBundleIDs: Set<String> {
         var ids = knownMenuBarBundles
         if accessibilityTrusted, let inventory = inventory {
             for owner in inventory.thirdPartyOwners {
@@ -283,7 +283,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private var applyNoteText: String {
+    var applyNoteText: String {
         switch applyNote {
         case .hint: return t("拖动滑块，松开后自动应用")
         case .current: return t("当前间距已生效")
@@ -474,7 +474,7 @@ final class AppModel: ObservableObject {
         otherApps = MenuBarAppDetector.otherRunningApps(running: running, excluding: ids, ownBundleID: ownBundleID)
     }
 
-    private func workspaceChanged() {
+    func workspaceChanged() {
         refreshCandidates()
         if accessibilityTrusted {
             scheduleInventoryRefresh()
@@ -538,7 +538,7 @@ final class AppModel: ObservableObject {
     /// this app keeps running. Poll fast while untrusted so the UI comes
     /// alive as soon as permission is granted; once trusted, a slow poll is
     /// enough to notice revocation.
-    private func schedulePermissionTimer() {
+    func schedulePermissionTimer() {
         permissionTimer?.invalidate()
         let interval: TimeInterval = accessibilityTrusted ? 10 : 1.5
         let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
@@ -565,7 +565,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func resetInventoryForUntrusted() {
+    func resetInventoryForUntrusted() {
         inventoryGeneration += 1
         pendingInventoryTask?.cancel()
         pendingInventoryTask = nil
@@ -575,7 +575,7 @@ final class AppModel: ObservableObject {
         if isHidingActive { scheduleVisibilityApply() }
     }
 
-    private func handleAppBecameActive() {
+    func handleAppBecameActive() {
         let wasTrusted = accessibilityTrusted
         checkAccessibilityStatus()
         if accessibilityTrusted {
@@ -595,7 +595,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func scheduleInventoryRefresh(delay: UInt64 = 450_000_000) {
+    func scheduleInventoryRefresh(delay: UInt64 = 450_000_000) {
         guard accessibilityTrusted else { return }
         pendingInventoryTask?.cancel()
         pendingInventoryTask = Task { @MainActor [weak self] in
@@ -665,337 +665,9 @@ final class AppModel: ObservableObject {
         }
     }
 
-    // MARK: Spacing actions
-
-    func setSpacing(_ value: Double) {
-        let clamped = min(
-            max(value.rounded(), Double(SpacingService.spacingRange.lowerBound)),
-            Double(SpacingService.spacingRange.upperBound)
-        )
-        guard clamped != spacing else { return }
-        spacing = clamped
-        spacingPhase = .idle
-        if !pendingSpacingChange {
-            pendingApplyTask?.cancel()
-            spacingPhase = .applied
-            return
-        }
-        if autoApply {
-            scheduleAutoApply()
-        }
-    }
-
-    /// Called when the user releases a slider. Applies immediately instead of
-    /// waiting for the debounce timer.
-    func endSliderEditing() {
-        guard autoApply else { return }
-        pendingApplyTask?.cancel()
-        if pendingSpacingChange || spacingPhase == .idle {
-            applySpacing(force: false)
-        }
-    }
-
-    func toggleAutoApply(_ enabled: Bool) {
-        autoApply = enabled
-        defaults.set(enabled, forKey: "autoApply")
-        if enabled {
-            if pendingSpacingChange {
-                pendingApplyTask?.cancel()
-                applySpacing(force: false)
-            }
-        } else {
-            pendingApplyTask?.cancel()
-            if pendingSpacingChange {
-                spacingPhase = .idle
-            }
-        }
-    }
-
-    func applySpacingNow() {
-        pendingApplyTask?.cancel()
-        applySpacing(force: true)
-    }
-
-    func resetSpacingToInitial() {
-        spacing = Double(initialSpacing)
-        spacingPhase = .idle
-        pendingApplyTask?.cancel()
-        if autoApply {
-            applySpacing(force: true)
-        } else if pendingSpacingChange {
-            spacingPhase = .idle
-        } else {
-            spacingPhase = .applied
-            applyNote = .initial
-        }
-    }
-
-    func toggleSpacingParticipation(for bundleID: String) {
-        if spacingExcludedBundles.contains(bundleID) {
-            spacingExcludedBundles.remove(bundleID)
-        } else {
-            spacingExcludedBundles.insert(bundleID)
-        }
-        persistAll()
-    }
-
-    private func scheduleAutoApply() {
-        pendingApplyTask?.cancel()
-        pendingApplyTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 430_000_000)
-            guard !Task.isCancelled else { return }
-            self?.applySpacing(force: false)
-        }
-    }
-
-    private func applySpacing(force: Bool) {
-        pendingApplyTask?.cancel()
-        pendingApplyTask = nil
-
-        let targetSpacing = Int(spacing.rounded())
-        let matchesApplied = targetSpacing == appliedSpacing
-        let defaultsMatch = HostPreferences.integer(forKey: HostPreferences.spacingKey) == targetSpacing
-
-        if !force && matchesApplied && defaultsMatch {
-            spacingPhase = .applied
-            applyNote = .current
-            return
-        }
-        if applyInFlight { return }
-
-        applyInFlight = true
-        spacingPhase = .applying
-        applyNote = .applying
-
-        let targetBundles = spacingRestartBundleIDs
-
-        Task { @MainActor [weak self] in
-            let result = await SpacingService.apply(
-                spacing: targetSpacing,
-                restartBundles: targetBundles
-            )
-            guard let self = self else { return }
-            self.applyInFlight = false
-            self.appliedSpacing = targetSpacing
-
-            if result.failed.isEmpty {
-                self.spacingPhase = .applied
-                if result.restarted.isEmpty {
-                    self.applyNote = result.skipped.count == targetBundles.count && !targetBundles.isEmpty
-                        ? .savedForNextLaunch
-                        : .savedNoApps
-                } else {
-                    self.applyNote = .restarted(count: result.restarted.count, duration: result.duration)
-                }
-            } else {
-                self.spacingPhase = .failed(result.failed.count)
-                self.applyNote = .manualRetry
-            }
-
-            if self.pendingSpacingChange {
-                if self.autoApply {
-                    self.scheduleAutoApply()
-                } else {
-                    self.spacingPhase = .idle
-                }
-            }
-        }
-    }
-
-    // MARK: Visibility actions
-
-    func setSystemItem(_ id: Int, hidden: Bool) {
-        if hidden {
-            hiddenSystemIDs.insert(id)
-        } else {
-            hiddenSystemIDs.remove(id)
-        }
-        persistAll()
-        scheduleVisibilityApply()
-    }
-
-    func setSystemExtra(_ bundleID: String, hidden: Bool) {
-        if hidden {
-            hiddenSystemBundles.insert(bundleID)
-        } else {
-            hiddenSystemBundles.remove(bundleID)
-        }
-        persistAll()
-        scheduleVisibilityApply()
-    }
-
-    func setApp(_ bundleID: String, hidden: Bool) {
-        if hidden {
-            hiddenAppBundles.insert(bundleID)
-        } else {
-            hiddenAppBundles.remove(bundleID)
-        }
-        persistAll()
-        scheduleVisibilityApply()
-    }
-
-    func revealAll() {
-        if legacyDividerActive {
-            legacyDividerActive = false
-            defaults.set(false, forKey: "legacyDividerHidden")
-            legacyDivider.setActive(false)
-        }
-        hiddenSystemIDs.removeAll()
-        hiddenSystemBundles.removeAll()
-        hiddenAppBundles.removeAll()
-        persistAll()
-        pendingVisibilityTask?.cancel()
-        pendingVisibilityTask = nil
-        applyVisibilityNow()
-    }
-
-    /// Experimental macOS 14–26 hide: expands/collapses the ↕ separator status
-    /// item. Turning it off keeps the small separator in the menu bar so it can
-    /// be Command-dragged; quitting removes the separator entirely.
-    func setLegacyDividerActive(_ active: Bool) {
-        guard isLegacyHidingAvailable else { return }
-        legacyDividerActive = active
-        defaults.set(active, forKey: "legacyDividerHidden")
-        legacyDivider.setActive(active)
-    }
-
-    /// Adds an arbitrary running app from the picker and hides it right away.
-    func addAppToHide(_ bundleID: String) {
-        pinnedAppBundles.insert(bundleID)
-        hiddenAppBundles.insert(bundleID)
-        persistAll()
-        refreshCandidates()
-        scheduleVisibilityApply()
-    }
-
-    func isSystemHidden(_ id: Int) -> Bool { hiddenSystemIDs.contains(id) }
-    func isSystemExtraHidden(_ bundleID: String) -> Bool { hiddenSystemBundles.contains(bundleID) }
-    func isAppHidden(_ bundleID: String) -> Bool { hiddenAppBundles.contains(bundleID) }
-
-    /// Reasons hiding cannot be activated safely right now.
-    ///
-    /// The visibility assertion can only allow or deny whole bundles, and on
-    /// macOS 27 it additionally drops apps that run from outside Applications.
-    /// Items owned by a process without a bundle ID cannot be allow-listed at
-    /// all. Instead of silently hiding icons the user wanted to keep, we refuse
-    /// to activate and explain what to do. When Accessibility is not granted
-    /// only the app's own location can be checked; the UI makes that limitation
-    /// explicit and the full checks run as soon as permission is granted.
-    private func visibilityBlockers() -> [String] {
-        var blockers: [String] = []
-        let bundleHidden = hiddenSystemBundles.union(hiddenAppBundles)
-
-        if MenuBarInventory.isOutsideApplications(Bundle.main.bundleURL) {
-            blockers.append(tf(
-                "「%1$@」当前不在 Applications 文件夹中。隐藏生效时 macOS 会把应用自己的菜单栏图标也一起隐藏，请先把它移到「应用程序」文件夹并重新打开。",
-                t("菜单栏工坊")
-            ))
-        }
-
-        guard accessibilityTrusted, let inventory = inventory else {
-            return blockers
-        }
-
-        if inventory.unnameableItemCount > 0 {
-            let names = Array(inventory.unnameableProcessNames.prefix(3)).joined(separator: language.listSeparator)
-            blockers.append(tf(
-                "发现 %1$d 个无法识别所属应用的菜单栏图标（%2$@）。它们无法被允许保留，为避免误隐藏，已暂停隐藏；退出这些进程后会自动重试。",
-                inventory.unnameableItemCount, names
-            ))
-        }
-
-        let visibleOutside = inventory.owners.filter { owner in
-            guard !owner.isSystemOwner,
-                  let bundleID = owner.bundleID,
-                  !bundleHidden.contains(bundleID) else { return false }
-            return owner.runsOutsideApplicationsFolder
-        }
-        if !visibleOutside.isEmpty {
-            let names = visibleOutside.map { $0.name }.joined(separator: language.listSeparator)
-            blockers.append(tf(
-                "这些应用不在 Applications 文件夹中：%1$@。macOS 在隐藏生效时会强制隐藏它们。请把它们移到「应用程序」后重新打开，或先将它们设为隐藏。",
-                names
-            ))
-        }
-
-        let unreadableOutside = inventory.unreadableApps.filter { owner in
-            guard !owner.isSystemOwner,
-                  let bundleID = owner.bundleID,
-                  !bundleHidden.contains(bundleID) else { return false }
-            return owner.runsOutsideApplicationsFolder
-        }
-        if !unreadableOutside.isEmpty {
-            let names = unreadableOutside.map { $0.name }.joined(separator: language.listSeparator)
-            blockers.append(tf(
-                "无法读取这些应用的菜单栏内容，且它们不在 Applications 文件夹中：%1$@。为避免误隐藏，已暂停隐藏；请退出它们或授予其辅助功能访问后重试。",
-                names
-            ))
-        }
-
-        return blockers
-    }
-
-    private func scheduleVisibilityApply(delay: UInt64 = 140_000_000) {
-        pendingVisibilityTask?.cancel()
-        pendingVisibilityTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: delay)
-            guard !Task.isCancelled else { return }
-            self?.applyVisibilityNow()
-        }
-    }
-
-    private func applyVisibilityNow() {
-        pendingVisibilityTask?.cancel()
-        pendingVisibilityTask = nil
-
-        let systemIDs = hiddenSystemIDs
-        let bundleHidden = hiddenSystemBundles.union(hiddenAppBundles)
-
-        guard !systemIDs.isEmpty || !bundleHidden.isEmpty else {
-            lastVisibilityBlockers = []
-            visibility.invalidate()
-            visibilityPhase = .off
-            return
-        }
-        guard visibilityAvailable else {
-            visibilityPhase = .failed(t("当前 macOS 版本不支持菜单栏可见性接口（需要 macOS 27）"))
-            return
-        }
-
-        let blockers = visibilityBlockers()
-        lastVisibilityBlockers = blockers
-        guard blockers.isEmpty else {
-            visibility.invalidate()
-            visibilityPhase = .failed(blockers.joined(separator: "\n"))
-            return
-        }
-
-        let allowedSystem = (0..<64).filter { !systemIDs.contains($0) }
-        var allowedBundles = Set<String>()
-        for app in NSWorkspace.shared.runningApplications {
-            if let bid = app.bundleIdentifier, !bid.isEmpty {
-                allowedBundles.insert(bid)
-            }
-        }
-        allowedBundles.insert(ownBundleID)
-        for target in pinnedAppBundles { allowedBundles.insert(target) }
-        for target in candidates { allowedBundles.insert(target.bundleID) }
-        for extra in SystemExtra.all { allowedBundles.insert(extra.bundleID) }
-        allowedBundles.formUnion([
-            "com.apple.controlcenter",
-            "com.apple.systemuiserver",
-            "com.apple.weather.menu",
-            "com.apple.TextInputMenuAgent",
-        ])
-        allowedBundles.subtract(bundleHidden)
-        allowedBundles.insert(ownBundleID)
-
-        visibility.apply(allowedSystemItems: allowedSystem, allowedBundleIdentifiers: Array(allowedBundles))
-    }
-
     // MARK: Persistence
 
-    private func persistAll() {
+    func persistAll() {
         defaults.set(spacingExcludedBundles.sorted(), forKey: "spacingExcludedBundles")
         defaults.set(knownMenuBarBundles.sorted(), forKey: "knownMenuBarBundles")
         defaults.set(hiddenSystemIDs.sorted(), forKey: "hiddenSystemIDs")
