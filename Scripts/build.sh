@@ -10,8 +10,39 @@ BUILD="$ROOT/.build"
 
 mkdir -p "$BUILD" "$DIST"
 
+# Runs a compile command, echoing its output. On failure under GitHub
+# Actions, also emits the first error lines as ::error:: annotations so the
+# cause is visible on the run page without opening the (login-gated) logs.
+run_compile() {
+  local log
+  log="$(mktemp)"
+  if "$@" >"$log" 2>&1; then
+    cat "$log"
+    rm -f "$log"
+    return 0
+  fi
+  cat "$log"
+  if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+    local errors
+    errors="$(grep -m 20 -E '(^| )(error|fatal error):' "$log" || true)"
+    if [ -z "$errors" ]; then
+      errors="$(head -n 5 "$log")"
+    fi
+    printf '%s\n' "$errors" | while IFS= read -r line; do
+      line="${line//%/%25}"
+      echo "::error title=Build failed::$line"
+    done
+  fi
+  rm -f "$log"
+  return 1
+}
+
+if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+  echo "::notice title=Toolchain::$(swiftc --version 2>&1 | head -n 1) / $(xcrun --show-sdk-version 2>/dev/null || echo unknown) SDK / macOS $(sw_vers -productVersion)"
+fi
+
 echo "==> Compiling Objective-C visibility shim…"
-xcrun clang -fobjc-arc -O2 -mmacosx-version-min=14.0 -c "$ROOT/Sources/Services/VisibilityShim.m" -o "$BUILD/VisibilityShim.o"
+run_compile xcrun clang -fobjc-arc -O2 -mmacosx-version-min=14.0 -c "$ROOT/Sources/Services/VisibilityShim.m" -o "$BUILD/VisibilityShim.o"
 
 echo "==> Compiling Swift sources…"
 SOURCES=()
@@ -19,7 +50,7 @@ while IFS= read -r f; do
   SOURCES+=("$f")
 done < <(find "$ROOT/Sources" -name '*.swift' | sort)
 
-swiftc \
+run_compile swiftc \
   -swift-version 5 \
   -O \
   -target arm64-apple-macos14.0 \
