@@ -10,6 +10,20 @@ BUILD="$ROOT/.build"
 
 mkdir -p "$BUILD" "$DIST"
 
+# Under GitHub Actions the step log needs a login to read, so surface every
+# failure as a public annotation: which line/command failed, plus a notice
+# at each phase so the run page shows how far the build got.
+if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+  trap 'echo "::error::build.sh line $LINENO in ${FUNCNAME[*]:-main} failed (exit $?): $BASH_COMMAND"' ERR
+fi
+
+phase() {
+  echo "==> $1"
+  if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+    echo "::notice::build phase: $1"
+  fi
+}
+
 # Runs a compile command, echoing its output. On failure under GitHub
 # Actions, also emits the first error lines as ::error:: annotations so the
 # cause is visible on the run page without opening the (login-gated) logs.
@@ -30,7 +44,7 @@ run_compile() {
     fi
     printf '%s\n' "$errors" | while IFS= read -r line; do
       line="${line//%/%25}"
-      echo "::error title=Build failed::$line"
+      echo "::error::Build failed: $line"
     done
   fi
   rm -f "$log"
@@ -38,13 +52,13 @@ run_compile() {
 }
 
 if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
-  echo "::notice title=Toolchain::$(swiftc --version 2>&1 | head -n 1) / $(xcrun --show-sdk-version 2>/dev/null || echo unknown) SDK / macOS $(sw_vers -productVersion)"
+  echo "::notice::Toolchain: $(swiftc --version 2>&1 | head -n 1) / $(xcrun --show-sdk-version 2>/dev/null || echo unknown) SDK / macOS $(sw_vers -productVersion)"
 fi
 
-echo "==> Compiling Objective-C visibility shim…"
+phase "Compiling Objective-C visibility shim…"
 run_compile xcrun clang -fobjc-arc -O2 -mmacosx-version-min=14.0 -c "$ROOT/Sources/Services/VisibilityShim.m" -o "$BUILD/VisibilityShim.o"
 
-echo "==> Compiling Swift sources…"
+phase "Compiling Swift sources…"
 SOURCES=()
 while IFS= read -r f; do
   SOURCES+=("$f")
@@ -59,7 +73,7 @@ run_compile swiftc \
   "$BUILD/VisibilityShim.o" \
   -o "$BUILD/MenuBarStudio"
 
-echo "==> Assembling app bundle…"
+phase "Assembling app bundle…"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BUILD/MenuBarStudio" "$APP/Contents/MacOS/MenuBarStudio"
@@ -81,7 +95,7 @@ if [ -d "$ROOT/Resources/Localization" ]; then
   cp -R "$ROOT/Resources/Localization" "$APP/Contents/Resources/Localization"
 fi
 
-echo "==> Ad-hoc signing…"
+phase "Ad-hoc signing…"
 codesign --force --deep --sign - --timestamp=none "$APP" >/dev/null 2>&1 || {
   echo "!! codesign failed; continuing with unsigned bundle"
 }
