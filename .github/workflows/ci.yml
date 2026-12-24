@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Localization tables
+        run: python3 Scripts/check_localization.py
+
+      - name: Compatibility routing checks
+        run: |
+          xcrun swiftc -parse-as-library \
+            Sources/Models/SystemCompatibility.swift \
+            Scripts/check_compatibility.swift \
+            -o /tmp/check_compat
+          /tmp/check_compat
+
+      - name: Build app bundle
+        run: ./Scripts/build.sh
