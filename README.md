@@ -75,6 +75,14 @@ MenuBar Studio (菜单栏工坊) is a free, local-first macOS menu bar manager f
 
 > Download only from this repository's Releases and verify the checksum. Releases are ad-hoc signed, not notarized.
 
+### With Homebrew
+
+```bash
+brew install --cask ZTA-misaki/tap/menu-bar-studio
+```
+
+Installs the same release DMG from the project's own [Homebrew tap](https://github.com/ZTA-misaki/homebrew-tap). First launch still needs right-click → **Open** (ad-hoc signed, not notarized).
+
 ### From source
 
 ```bash

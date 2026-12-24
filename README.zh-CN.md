@@ -75,6 +75,14 @@ MenuBar Studio（菜单栏工坊）是一款免费、纯本地的 macOS 菜单�
 
 > 请只从本仓库 Releases 下载，并核对校验值。Release 为 ad-hoc 签名，未经 Apple 公证。
 
+### 用 Homebrew 安装
+
+```bash
+brew install --cask ZTA-misaki/tap/menu-bar-studio
+```
+
+安装的是同一份 Release DMG，来自项目自有 [Homebrew tap](https://github.com/ZTA-misaki/homebrew-tap)。首次启动仍需右键 App → **打开**（ad-hoc 签名，未经公证）。
+
 ### 从源码构建
 
 ```bash
