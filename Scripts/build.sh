@@ -13,14 +13,28 @@ mkdir -p "$BUILD" "$DIST"
 # Under GitHub Actions the step log needs a login to read, so surface every
 # failure as a public annotation: which line/command failed, plus a notice
 # at each phase so the run page shows how far the build got.
+# Plain ::error::/::notice:: annotations did not show on the public run
+# page (runs #3/#5), so attach file/line/title properties and mirror every
+# diagnostic into the step summary, which renders on the run Summary page.
+annotate() {
+  # $1 = error|notice, $2 = message (single line)
+  local msg="$2"
+  msg="${msg//%/%25}"
+  msg="${msg//$'\r'/%0D}"
+  echo "::$1 file=Scripts/build.sh,line=1,title=MenuBar Studio build::$msg"
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+    printf -- '- **%s:** %s\n' "$1" "$2" >> "$GITHUB_STEP_SUMMARY"
+  fi
+}
+
 if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
-  trap 'echo "::error::build.sh line $LINENO in ${FUNCNAME[*]:-main} failed (exit $?): $BASH_COMMAND"' ERR
+  trap 'annotate error "build.sh line $LINENO in ${FUNCNAME[*]:-main} failed (exit $?): $BASH_COMMAND"' ERR
 fi
 
 phase() {
   echo "==> $1"
   if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
-    echo "::notice::build phase: $1"
+    annotate notice "build phase: $1"
   fi
 }
 
@@ -43,8 +57,7 @@ run_compile() {
       errors="$(head -n 5 "$log")"
     fi
     printf '%s\n' "$errors" | while IFS= read -r line; do
-      line="${line//%/%25}"
-      echo "::error::Build failed: $line"
+      [ -n "$line" ] && annotate error "Build failed: $line"
     done
   fi
   rm -f "$log"
@@ -52,7 +65,7 @@ run_compile() {
 }
 
 if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
-  echo "::notice::Toolchain: $(swiftc --version 2>&1 | head -n 1) / $(xcrun --show-sdk-version 2>/dev/null || echo unknown) SDK / macOS $(sw_vers -productVersion)"
+  annotate notice "Toolchain: $(swiftc --version 2>&1 | head -n 1) / $(xcrun --show-sdk-version 2>/dev/null || echo unknown) SDK / macOS $(sw_vers -productVersion)"
 fi
 
 phase "Compiling Objective-C visibility shim…"
