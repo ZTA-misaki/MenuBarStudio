@@ -6,14 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-### Changed
+_No unreleased changes._
 
-- **AppModel split.** The 1007-line `AppModel.swift` is now a 679-line core plus `AppModel+Spacing.swift` and `AppModel+Visibility.swift` extensions; types and logic unchanged, only cross-file access widened.
-- **View state storage is internal.** Private stored properties in several views made their synthesized memberwise initializers private, breaking cross-file construction; the storage is now internal.
+## [1.4.2] - 2026-12-25
+
+Safer app restart, bounded menu-bar scanning, and CI. Released as **1.4.2 / build 12**.
+
+### Fixed
+- Spacing changes restart apps gracefully (terminate, force-terminate only on timeout) with PID ownership checks instead of force-killing.
+- Menu-bar inventory AX scanning concurrency capped to avoid stalls; visibility callbacks delivered on the main thread.
+- Private view state storage made internal so memberwise initializers are accessible across files.
+
+### Changed
+- AppModel split into spacing/visibility extensions; unused Shell helper removed.
+- README first screens results-oriented with a compatibility summary.
 
 ### Added
-
-- **GitHub Actions CI** (`.github/workflows/ci.yml`): localization and compatibility checks plus a full app-bundle build on `macos-latest`. `Scripts/build.sh` surfaces compile/link errors as annotations and a step summary on failure.
+- GitHub Actions CI: localization check, compatibility checks, app-bundle build on every push.
 
 ## [1.4.1] - 2026-12-17
 
