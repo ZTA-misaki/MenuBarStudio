@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fix build.sh execute bit in git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git update-index --chmod=+x Scripts/build.sh Scripts/package_dmg.sh
+          if ! git diff --cached --quiet; then
+            git commit -m "fix: store build scripts with execute bit"
+            git push
+          fi
+
+      - name: Checks
+        run: |
+          python3 Scripts/check_localization.py
+          xcrun swiftc -parse-as-library Sources/Models/SystemCompatibility.swift Scripts/check_compatibility.swift -o /tmp/check_compat
+          /tmp/check_compat
+
+      - name: Build and package
+        run: |
+          chmod +x Scripts/build.sh Scripts/package_dmg.sh
+          ./Scripts/build.sh
+          ./Scripts/package_dmg.sh
+          cd dist
+          ditto -c -k --keepParent "MenuBar Studio.app" "MenuBar-Studio-1.4.2.zip"
+          shasum -a 256 MenuBar-Studio-1.4.2.dmg MenuBar-Studio-1.4.2.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.4.2 \
+            dist/MenuBar-Studio-1.4.2.dmg \
+            dist/MenuBar-Studio-1.4.2.zip \
+            dist/SHA256SUMS.txt \
+            --title "MenuBar Studio 1.4.2" \
+            --notes "Safer app restart (graceful terminate with PID ownership checks), bounded menu-bar AX scanning, main-thread visibility callbacks, AppModel split, results-oriented README, and GitHub Actions CI. Ad-hoc signed, not notarized; macOS 14+ Apple Silicon."
