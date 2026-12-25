@@ -6,7 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-_No unreleased changes._
+### Changed
+
+- **AppModel split.** The 1007-line `AppModel.swift` is now a 679-line core plus `AppModel+Spacing.swift` and `AppModel+Visibility.swift` extensions; types and logic unchanged, only cross-file access widened.
+- **View state storage is internal.** Private stored properties in several views made their synthesized memberwise initializers private, breaking cross-file construction; the storage is now internal.
+
+### Added
+
+- **GitHub Actions CI** (`.github/workflows/ci.yml`): localization and compatibility checks plus a full app-bundle build on `macos-latest`. `Scripts/build.sh` surfaces compile/link errors as annotations and a step summary on failure.
 
 ## [1.4.1] - 2026-12-17
 
