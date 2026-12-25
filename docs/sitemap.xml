@@ -3,22 +3,22 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://zta-misaki.github.io/MenuBarStudio/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://zta-misaki.github.io/MenuBarStudio/assets/og-cover.jpg</image:loc>
-      <image:title>MenuBar Studio 1.4.1 — one-page macOS menu bar manager</image:title>
+      <image:title>MenuBar Studio 1.4.2 — one-page macOS menu bar manager</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://zta-misaki.github.io/MenuBarStudio/en/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://zta-misaki.github.io/MenuBarStudio/assets/og-cover.jpg</image:loc>
-      <image:title>MenuBar Studio 1.4.1 — one-page macOS menu bar manager</image:title>
+      <image:title>MenuBar Studio 1.4.2 — one-page macOS menu bar manager</image:title>
     </image:image>
   </url>
 </urlset>

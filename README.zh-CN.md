@@ -1,13 +1,13 @@
 <div align="center">
   <a href="https://zta-misaki.github.io/MenuBarStudio/">
-    <img src="docs/assets/readme-banner.jpg" alt="MenuBar Studio 1.4.1 — 让菜单栏，井然有序。一页搞定、实时调节图标间距、原生隐藏图标、五种语言。" width="100%">
+    <img src="docs/assets/readme-banner.jpg" alt="MenuBar Studio 1.4.2 — 让菜单栏，井然有序。一页搞定、实时调节图标间距、原生隐藏图标、五种语言。" width="100%">
   </a>
 </div>
 
 <p align="center">
   <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg"><img src="https://img.shields.io/badge/下载-DMG-6A58EF?style=for-the-badge&logo=apple&logoColor=white" alt="下载 DMG"></a>
   <a href="https://zta-misaki.github.io/MenuBarStudio/"><img src="https://img.shields.io/badge/官网-Live-0F9C8C?style=for-the-badge&logo=googlechrome&logoColor=white" alt="官网"></a>
-  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2"><img src="https://img.shields.io/badge/Release-1.4.1-B4770F?style=for-the-badge&logo=github&logoColor=white" alt="Release 1.4.1"></a>
+  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2"><img src="https://img.shields.io/badge/Release-1.4.2-B4770F?style=for-the-badge&logo=github&logoColor=white" alt="Release 1.4.2"></a>
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
   <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg"><img alt="DMG 大小" src="https://img.shields.io/badge/DMG-2.9%20MB-6a58ef?style=flat-square"></a>
 </p>
 
-<p align="center"><sub><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://zta-misaki.github.io/MenuBarStudio/">官网</a> · <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2">v1.4.1 发布说明</a></sub></p>
+<p align="center"><sub><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://zta-misaki.github.io/MenuBarStudio/">官网</a> · <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2">v1.4.2 发布说明</a></sub></p>
 
 # MenuBar Studio · 菜单栏工坊
 
@@ -45,7 +45,7 @@ MenuBar Studio（菜单栏工坊）是一款免费、纯本地的 macOS 菜单�
 ## 截图
 
 <p align="center">
-  <a href="docs/screenshots/dashboard.jpg"><img src="docs/screenshots/highlight-hero.jpg" alt="MenuBar Studio 1.4.1 在 macOS 27.3 上：图标间距 12 pt 已应用到 5 个应用，电池已隐藏，可全部显示" width="100%"></a>
+  <a href="docs/screenshots/dashboard.jpg"><img src="docs/screenshots/highlight-hero.jpg" alt="MenuBar Studio 1.4.2 在 macOS 27.3 上：图标间距 12 pt 已应用到 5 个应用，电池已隐藏，可全部显示" width="100%"></a>
 </p>
 <p align="center"><sub><b>1.4.1 真机实录 · macOS 27.3</b>——间距 12 pt 已应用到 5 个应用；电池已隐藏。<a href="docs/screenshots/dashboard.jpg">查看完整窗口 →</a></sub></p>
 
@@ -64,7 +64,7 @@ MenuBar Studio（菜单栏工坊）是一款免费、纯本地的 macOS 菜单�
 
 ### 从 Release 安装（推荐）
 
-1. 从 Releases 下载 **[MenuBar-Studio-1.4.1.dmg](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg)**。
+1. 从 Releases 下载 **[MenuBar-Studio-1.4.2.dmg](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg)**。
 2. 打开 DMG，把 **MenuBar Studio** 拖进 **Applications**。
 3. 启动。若 macOS 提示无法验证开发者，右键 App → **打开**——构建为 ad-hoc 签名、**未经公证**——或执行：
 
@@ -73,7 +73,7 @@ MenuBar Studio（菜单栏工坊）是一款免费、纯本地的 macOS 菜单�
    ```
 
 4. 按应用内权限卡操作（见[按 macOS 版本授权](#按-macos-版本授权)）。macOS 27 上请从 `/Applications` 运行，避免隐藏时把自身图标也隐藏。
-5. 想用 ZIP？[MenuBar-Studio-1.4.1.zip](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.zip) · [SHA256SUMS.txt](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/SHA256SUMS.txt)（`shasum -a 256 -c SHA256SUMS.txt`）。
+5. 想用 ZIP？[MenuBar-Studio-1.4.2.zip](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.zip) · [SHA256SUMS.txt](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/SHA256SUMS.txt)（`shasum -a 256 -c SHA256SUMS.txt`）。
 
 > 请只从本仓库 Releases 下载，并核对校验值。Release 为 ad-hoc 签名，未经 Apple 公证。
 
@@ -143,7 +143,7 @@ brew install --cask ZTA-misaki/tap/menu-bar-studio
 - [贡献指南](CONTRIBUTING.md)——构建、本地化、PR 规则
 - [安全](SECURITY.md)——权限、本地数据、漏洞报告
 - [更新日志](CHANGELOG.md)——完整版本历史
-- [历史版本](docs/VERSIONS.md)——v1.1.0–v1.4.1 的归档构建、说明与链接
+- [历史版本](docs/VERSIONS.md)——v1.1.0–v1.4.2 的归档构建、说明与链接
 - [全部截图](docs/screenshots/) · [官网源码](docs/index.html)
 
 ## 参与与安全

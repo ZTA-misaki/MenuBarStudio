@@ -1,13 +1,13 @@
 <div align="center">
   <a href="https://zta-misaki.github.io/MenuBarStudio/">
-    <img src="docs/assets/readme-banner-en.jpg" alt="MenuBar Studio 1.4.1 — Your menu bar, in perfect order. One page. Real-time icon spacing. Native icon hiding. Five languages." width="100%">
+    <img src="docs/assets/readme-banner-en.jpg" alt="MenuBar Studio 1.4.2 — Your menu bar, in perfect order. One page. Real-time icon spacing. Native icon hiding. Five languages." width="100%">
   </a>
 </div>
 
 <p align="center">
   <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg"><img src="https://img.shields.io/badge/Download-DMG-6A58EF?style=for-the-badge&logo=apple&logoColor=white" alt="Download DMG"></a>
   <a href="https://zta-misaki.github.io/MenuBarStudio/"><img src="https://img.shields.io/badge/Website-Live-0F9C8C?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website"></a>
-  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2"><img src="https://img.shields.io/badge/Release-1.4.1-B4770F?style=for-the-badge&logo=github&logoColor=white" alt="Release 1.4.1"></a>
+  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2"><img src="https://img.shields.io/badge/Release-1.4.2-B4770F?style=for-the-badge&logo=github&logoColor=white" alt="Release 1.4.2"></a>
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
   <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg"><img alt="DMG size" src="https://img.shields.io/badge/DMG-2.9%20MB-6a58ef?style=flat-square"></a>
 </p>
 
-<p align="center"><sub><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://zta-misaki.github.io/MenuBarStudio/">Website</a> · <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2">v1.4.1 release</a></sub></p>
+<p align="center"><sub><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://zta-misaki.github.io/MenuBarStudio/">Website</a> · <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2">v1.4.2 release</a></sub></p>
 
 # MenuBar Studio · 菜单栏工坊
 
@@ -45,7 +45,7 @@ MenuBar Studio (菜单栏工坊) is a free, local-first macOS menu bar manager f
 ## Screenshots
 
 <p align="center">
-  <a href="docs/screenshots/en/dashboard.jpg"><img src="docs/screenshots/en/highlight-hero.jpg" alt="MenuBar Studio 1.4.1 on macOS 27.3 — icon spacing at 12 pt applied to three apps, Battery hidden, Show All available" width="100%"></a>
+  <a href="docs/screenshots/en/dashboard.jpg"><img src="docs/screenshots/en/highlight-hero.jpg" alt="MenuBar Studio 1.4.2 on macOS 27.3 — icon spacing at 12 pt applied to three apps, Battery hidden, Show All available" width="100%"></a>
 </p>
 <p align="center"><sub><b>1.4.1 on macOS 27.3</b> — spacing at 12 pt, applied to 3 apps; Battery hidden. <a href="docs/screenshots/en/dashboard.jpg">See the full window →</a></sub></p>
 
@@ -64,7 +64,7 @@ MenuBar Studio (菜单栏工坊) is a free, local-first macOS menu bar manager f
 
 ### From a release (recommended)
 
-1. Download **[MenuBar-Studio-1.4.1.dmg](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg)** from Releases.
+1. Download **[MenuBar-Studio-1.4.2.dmg](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg)** from Releases.
 2. Open the DMG and drag **MenuBar Studio** into **Applications**.
 3. Launch it. If macOS says the developer can't be verified, right-click the app → **Open** — the build is ad-hoc signed and **not notarized** — or run:
 
@@ -73,7 +73,7 @@ MenuBar Studio (菜单栏工坊) is a free, local-first macOS menu bar manager f
    ```
 
 4. Follow the in-app permission card (see [Permissions by macOS](#permissions-by-macos)). On macOS 27, run the app from `/Applications` so hiding can't hide its own icon.
-5. Prefer a ZIP? [MenuBar-Studio-1.4.1.zip](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.zip) · [SHA256SUMS.txt](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/SHA256SUMS.txt) (`shasum -a 256 -c SHA256SUMS.txt`).
+5. Prefer a ZIP? [MenuBar-Studio-1.4.2.zip](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.zip) · [SHA256SUMS.txt](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/SHA256SUMS.txt) (`shasum -a 256 -c SHA256SUMS.txt`).
 
 > Download only from this repository's Releases and verify the checksum. Releases are ad-hoc signed, not notarized.
 
@@ -143,7 +143,7 @@ Tested on one Apple Silicon Mac, **macOS 27.3**, in **fallback mode** (Accessibi
 - [Contributing](CONTRIBUTING.md) — build, localisation, PR rules
 - [Security](SECURITY.md) — permissions, local data, reporting
 - [Changelog](CHANGELOG.md) — full release history
-- [Version history](docs/VERSIONS.md) — archived v1.1.0–v1.4.1 builds with notes and links
+- [Version history](docs/VERSIONS.md) — archived v1.1.0–v1.4.2 builds with notes and links
 - [All screenshots](docs/screenshots/) · [Website source](docs/index.html)
 
 ## Contributing & security

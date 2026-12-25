@@ -1,10 +1,10 @@
 # Troubleshooting
 
-Common fixes for MenuBar Studio 1.4.1. Architecture and test evidence: [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md).
+Common fixes for MenuBar Studio 1.4.2. Architecture and test evidence: [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md).
 
 ## Requirements & compatibility
 
-- **macOS 14 Sonoma or later, Apple Silicon.** Tested on macOS 27.3; 1.4.1 is built with target `arm64-apple-macos14.0`.
+- **macOS 14 Sonoma or later, Apple Silicon.** Tested on macOS 27.3; 1.4.2 is built with target `arm64-apple-macos14.0`.
 - **macOS 27:** full feature set, including native per-item hiding.
 - **macOS 14–26:** icon spacing, inventory, five languages and the UI work; native per-item hiding does not exist, so Hide Icons offers **Separator hiding (experimental)** (one section, not per item). See [Hiding](#hiding).
 - **OS updates:** every launch re-detects the macOS version and re-probes the native visibility framework. If a future update removes it, the app selects the experimental separator fallback where eligible or shows an unavailable explanation — no reinstall is needed. A future macOS that changes private APIs or system settings labels may still need an app update; the permission card includes a renamed-pane fallback hint.
@@ -43,7 +43,7 @@ macOS 27.3 no longer shows the old authorization prompt and does not add the app
 - **A pane or option name looks different:** the app's fallback hint says to look under **隐私与安全性** for the Accessibility or app-control permission. The app re-detects the version each launch; if a future macOS renames things again, use the closest matching pane or open an issue with the version and a screenshot.
 - **Permission not detected:** `tccutil reset Accessibility com.zta.MenuBarStudio` only clears an existing grant; it does not add the app. After rebuilding or replacing the app, macOS may treat the ad-hoc-signed binary as new — remove the old entry with **−** and add the new build again. Revoking: remove the entry with **−**.
 - **Feedback:** after **打开授权设置…** the card shows `已打开设置页，请按上方步骤操作。`; **重新检查** opens the steps automatically and shows `尚未检测到授权（HH:mm:ss 检查）· 请按上方步骤操作。`, a granted confirmation, or `已检测到授权，正在读取这台 Mac 的菜单栏清单…`. The full explanation is behind **为什么需要辅助功能？**.
-- **Permission card buttons do nothing:** fixed in 1.2.1; real mouse clicks on the compact card were re-verified in 1.3.0, 1.4.0 and 1.4.1. If it still happens, update to 1.4.1, click the window once to activate it, and retry.
+- **Permission card buttons do nothing:** fixed in 1.2.1; real mouse clicks on the compact card were re-verified in 1.3.0, 1.4.0 and 1.4.1. If it still happens, update to 1.4.2, click the window once to activate it, and retry.
 - **Fallback mode:** without the grant, spacing still works and the app list is estimated from running apps. On macOS 27 hiding still works in fallback mode; the experimental separator hide on older systems needs no Accessibility. Live `AXExtrasMenuBar` inventory is unverified (permission was never granted on the build machine).
 
 ## Hiding
@@ -58,7 +58,7 @@ macOS 27.3 no longer shows the old authorization prompt and does not add the app
 - **Hiding does not survive quitting:** by design. The restriction is held only while the app runs; quitting, a crash or **全部恢复显示** restores every icon. There is no background daemon.
 - **Clock, microphone/camera indicators or Notification Center change:** system behaviour of the same mechanism; quitting or **全部恢复显示** restores them. Hiding the clock item removes the time.
 - **Not per icon:** hiding applies to a whole app/bundle or a built-in system item. The 9 selectable system items and 4 system-extra groups are listed in the **隐藏图标** section.
-- **Private API:** native hiding uses the macOS 27 `MenuBarClientCore` visibility framework. 1.4.1 probes it at runtime on every launch and never calls it on macOS 14–26; if it disappears after an update, the app degrades instead of crashing.
+- **Private API:** native hiding uses the macOS 27 `MenuBarClientCore` visibility framework. 1.4.2 probes it at runtime on every launch and never calls it on macOS 14–26; if it disappears after an update, the app degrades instead of crashing.
 
 ### macOS 14–26 — Separator hiding (experimental)
 
@@ -81,7 +81,7 @@ macOS 27.3 no longer shows the old authorization prompt and does not add the app
 
 ## Install & reset
 
-- **Install from the DMG:** open `MenuBar-Studio-1.4.1.dmg`, drag `MenuBar Studio.app` onto the `Applications` shortcut (or into `/Applications`), then eject the volume. A zip and `SHA256SUMS.txt` are attached to the release.
+- **Install from the DMG:** open `MenuBar-Studio-1.4.2.dmg`, drag `MenuBar Studio.app` onto the `Applications` shortcut (or into `/Applications`), then eject the volume. A zip and `SHA256SUMS.txt` are attached to the release.
 - **"Cannot verify the developer" / quarantined:** right-click the app → **Open**, or run `xattr -dr com.apple.quarantine "/Applications/MenuBar Studio.app"`. Releases are ad-hoc signed and not notarized; download only from this repository's Releases page, or build from source.
 - **Run it from `/Applications`:** macOS 27 hides apps from other locations while hiding is active, and MenuBar Studio pauses hiding if it runs elsewhere. The legacy separator hide on macOS 14–26 does not have this restriction.
 - **Reset settings:**
@@ -96,4 +96,4 @@ macOS 27.3 no longer shows the old authorization prompt and does not add the app
 
 ## Still stuck?
 
-Search existing issues, then open a bug report with the template. Include: app version/build (1.4.1 / 11), macOS version/build, chip, interface language, Accessibility state, whether real mouse clicks work on both permission-card buttons, menu bar layout, and what you saw. For macOS 14–26 issues, say whether the experimental separator hide was on and whether the ↔ separator was visible.
+Search existing issues, then open a bug report with the template. Include: app version/build (1.4.2 / 12), macOS version/build, chip, interface language, Accessibility state, whether real mouse clicks work on both permission-card buttons, menu bar layout, and what you saw. For macOS 14–26 issues, say whether the experimental separator hide was on and whether the ↔ separator was visible.

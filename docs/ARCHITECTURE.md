@@ -1,6 +1,6 @@
 # Architecture
 
-MenuBar Studio 1.4.1 is a single, non-sandboxed macOS app built directly with `swiftc`/`clang` from `Sources/` (no Xcode project) and linking only system frameworks. It does two jobs: adjust the spacing of third-party menu bar items, and hide selected menu bar items. Design rules: discover from the live Accessibility inventory instead of hard-coding apps; never over-hide; release what you take; no network or third-party code; report failures and blockers honestly.
+MenuBar Studio 1.4.2 is a single, non-sandboxed macOS app built directly with `swiftc`/`clang` from `Sources/` (no Xcode project) and linking only system frameworks. It does two jobs: adjust the spacing of third-party menu bar items, and hide selected menu bar items. Design rules: discover from the live Accessibility inventory instead of hard-coding apps; never over-hide; release what you take; no network or third-party code; report failures and blockers honestly.
 
 ## Components and data flow
 
