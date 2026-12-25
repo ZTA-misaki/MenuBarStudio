@@ -5,9 +5,9 @@
 </div>
 
 <p align="center">
-  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg"><img src="https://img.shields.io/badge/Download-DMG-6A58EF?style=for-the-badge&logo=apple&logoColor=white" alt="Download DMG"></a>
+  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg"><img src="https://img.shields.io/badge/Download-DMG-6A58EF?style=for-the-badge&logo=apple&logoColor=white" alt="Download DMG"></a>
   <a href="https://zta-misaki.github.io/MenuBarStudio/"><img src="https://img.shields.io/badge/Website-Live-0F9C8C?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website"></a>
-  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1"><img src="https://img.shields.io/badge/Release-1.4.1-B4770F?style=for-the-badge&logo=github&logoColor=white" alt="Release 1.4.1"></a>
+  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2"><img src="https://img.shields.io/badge/Release-1.4.1-B4770F?style=for-the-badge&logo=github&logoColor=white" alt="Release 1.4.1"></a>
 </p>
 
 <p align="center">
@@ -16,10 +16,10 @@
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-2f3542?style=flat-square&logo=apple&logoColor=white">
   <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple%20Silicon-arm64-2f3542?style=flat-square">
   <img alt="5 languages" src="https://img.shields.io/badge/languages-5-b4770f?style=flat-square">
-  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg"><img alt="DMG size" src="https://img.shields.io/badge/DMG-2.9%20MB-6a58ef?style=flat-square"></a>
+  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg"><img alt="DMG size" src="https://img.shields.io/badge/DMG-2.9%20MB-6a58ef?style=flat-square"></a>
 </p>
 
-<p align="center"><sub><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://zta-misaki.github.io/MenuBarStudio/">Website</a> · <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1">v1.4.1 release</a></sub></p>
+<p align="center"><sub><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://zta-misaki.github.io/MenuBarStudio/">Website</a> · <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2">v1.4.1 release</a></sub></p>
 
 # MenuBar Studio · 菜单栏工坊
 
@@ -29,7 +29,7 @@
 
 MenuBar Studio (菜单栏工坊) is a free, local-first macOS menu bar manager for **macOS 14 and later on Apple Silicon**. Drag one slider and the real menu bar adopts the new icon spacing; hide menu bar items natively on macOS 27 (or use an experimental separator hide on macOS 14–26); switch the whole app between five languages. No mock preview, no network, no telemetry, no account.
 
-> **New in 1.4.1 — the one-page refresh.** The ineffective **Selection Padding** slider and the redundant **mock live preview** are gone: the real menu bar is the preview. Everything now lives on a single scrolling dashboard, with a compact permission card and about/status card. **[What changed ↓](#whats-new-in-141)** · **[Release notes](https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1)**
+> **New in 1.4.1 — the one-page refresh.** The ineffective **Selection Padding** slider and the redundant **mock live preview** are gone: the real menu bar is the preview. Everything now lives on a single scrolling dashboard, with a compact permission card and about/status card. **[What changed ↓](#whats-new-in-141)** · **[Release notes](https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2)**
 
 **Jump to:** [Screenshots](#screenshots) · [Install](#install) · [Permissions by macOS](#permissions-by-macos) · [What's new](#whats-new-in-141) · [Verified & pending](#verified--pending) · [Docs](#docs)
 
@@ -64,7 +64,7 @@ MenuBar Studio (菜单栏工坊) is a free, local-first macOS menu bar manager f
 
 ### From a release (recommended)
 
-1. Download **[MenuBar-Studio-1.4.1.dmg](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg)** from Releases.
+1. Download **[MenuBar-Studio-1.4.1.dmg](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg)** from Releases.
 2. Open the DMG and drag **MenuBar Studio** into **Applications**.
 3. Launch it. If macOS says the developer can't be verified, right-click the app → **Open** — the build is ad-hoc signed and **not notarized** — or run:
 
@@ -73,7 +73,7 @@ MenuBar Studio (菜单栏工坊) is a free, local-first macOS menu bar manager f
    ```
 
 4. Follow the in-app permission card (see [Permissions by macOS](#permissions-by-macos)). On macOS 27, run the app from `/Applications` so hiding can't hide its own icon.
-5. Prefer a ZIP? [MenuBar-Studio-1.4.1.zip](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.zip) · [SHA256SUMS.txt](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/SHA256SUMS.txt) (`shasum -a 256 -c SHA256SUMS.txt`).
+5. Prefer a ZIP? [MenuBar-Studio-1.4.1.zip](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.zip) · [SHA256SUMS.txt](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/SHA256SUMS.txt) (`shasum -a 256 -c SHA256SUMS.txt`).
 
 > Download only from this repository's Releases and verify the checksum. Releases are ad-hoc signed, not notarized.
 

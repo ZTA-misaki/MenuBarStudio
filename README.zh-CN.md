@@ -5,9 +5,9 @@
 </div>
 
 <p align="center">
-  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg"><img src="https://img.shields.io/badge/下载-DMG-6A58EF?style=for-the-badge&logo=apple&logoColor=white" alt="下载 DMG"></a>
+  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg"><img src="https://img.shields.io/badge/下载-DMG-6A58EF?style=for-the-badge&logo=apple&logoColor=white" alt="下载 DMG"></a>
   <a href="https://zta-misaki.github.io/MenuBarStudio/"><img src="https://img.shields.io/badge/官网-Live-0F9C8C?style=for-the-badge&logo=googlechrome&logoColor=white" alt="官网"></a>
-  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1"><img src="https://img.shields.io/badge/Release-1.4.1-B4770F?style=for-the-badge&logo=github&logoColor=white" alt="Release 1.4.1"></a>
+  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2"><img src="https://img.shields.io/badge/Release-1.4.1-B4770F?style=for-the-badge&logo=github&logoColor=white" alt="Release 1.4.1"></a>
 </p>
 
 <p align="center">
@@ -16,10 +16,10 @@
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-2f3542?style=flat-square&logo=apple&logoColor=white">
   <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple%20Silicon-arm64-2f3542?style=flat-square">
   <img alt="五种语言" src="https://img.shields.io/badge/languages-5-b4770f?style=flat-square">
-  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg"><img alt="DMG 大小" src="https://img.shields.io/badge/DMG-2.9%20MB-6a58ef?style=flat-square"></a>
+  <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg"><img alt="DMG 大小" src="https://img.shields.io/badge/DMG-2.9%20MB-6a58ef?style=flat-square"></a>
 </p>
 
-<p align="center"><sub><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://zta-misaki.github.io/MenuBarStudio/">官网</a> · <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1">v1.4.1 发布说明</a></sub></p>
+<p align="center"><sub><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://zta-misaki.github.io/MenuBarStudio/">官网</a> · <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2">v1.4.1 发布说明</a></sub></p>
 
 # MenuBar Studio · 菜单栏工坊
 
@@ -29,7 +29,7 @@
 
 MenuBar Studio（菜单栏工坊）是一款免费、纯本地的 macOS 菜单栏管理工具，支持 **macOS 14 及以上、Apple Silicon**。拖动一个滑块，真实菜单栏立刻采用新的图标间距；macOS 27 上原生逐项隐藏图标（macOS 14–26 提供实验性的分隔条隐藏）；界面与权限指引支持五种语言。没有模拟预览、没有网络、没有遥测、没有账号。
 
-> **1.4.1 新变化——单页仪表盘。** 无效的「选中边距」滑块和多余的「模拟实时预览」已删除：真实菜单栏就是预览。所有功能放进一页可滚动的仪表盘，权限卡与关于/状态卡也更紧凑。**[1.4.1 更新说明 ↓](#141-新内容)** · **[Release Notes](https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1)**
+> **1.4.1 新变化——单页仪表盘。** 无效的「选中边距」滑块和多余的「模拟实时预览」已删除：真实菜单栏就是预览。所有功能放进一页可滚动的仪表盘，权限卡与关于/状态卡也更紧凑。**[1.4.1 更新说明 ↓](#141-新内容)** · **[Release Notes](https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2)**
 
 **快速跳转：** [截图](#截图) · [安装](#安装) · [按 macOS 版本授权](#按-macos-版本授权) · [1.4.1 新内容](#141-新内容) · [已验证与待验证](#已验证与待验证) · [文档](#文档)
 
@@ -64,7 +64,7 @@ MenuBar Studio（菜单栏工坊）是一款免费、纯本地的 macOS 菜单�
 
 ### 从 Release 安装（推荐）
 
-1. 从 Releases 下载 **[MenuBar-Studio-1.4.1.dmg](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg)**。
+1. 从 Releases 下载 **[MenuBar-Studio-1.4.1.dmg](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg)**。
 2. 打开 DMG，把 **MenuBar Studio** 拖进 **Applications**。
 3. 启动。若 macOS 提示无法验证开发者，右键 App → **打开**——构建为 ad-hoc 签名、**未经公证**——或执行：
 
@@ -73,7 +73,7 @@ MenuBar Studio（菜单栏工坊）是一款免费、纯本地的 macOS 菜单�
    ```
 
 4. 按应用内权限卡操作（见[按 macOS 版本授权](#按-macos-版本授权)）。macOS 27 上请从 `/Applications` 运行，避免隐藏时把自身图标也隐藏。
-5. 想用 ZIP？[MenuBar-Studio-1.4.1.zip](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.zip) · [SHA256SUMS.txt](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/SHA256SUMS.txt)（`shasum -a 256 -c SHA256SUMS.txt`）。
+5. 想用 ZIP？[MenuBar-Studio-1.4.1.zip](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.zip) · [SHA256SUMS.txt](https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/SHA256SUMS.txt)（`shasum -a 256 -c SHA256SUMS.txt`）。
 
 > 请只从本仓库 Releases 下载，并核对校验值。Release 为 ad-hoc 签名，未经 Apple 公证。
 
