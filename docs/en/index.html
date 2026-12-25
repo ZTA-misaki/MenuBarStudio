@@ -10,7 +10,7 @@
   <link rel="alternate" hreflang="zh-CN" href="https://zta-misaki.github.io/MenuBarStudio/">
   <link rel="alternate" hreflang="en" href="https://zta-misaki.github.io/MenuBarStudio/en/">
   <link rel="alternate" hreflang="x-default" href="https://zta-misaki.github.io/MenuBarStudio/">
-  <link rel="icon" type="image/png" href="../assets/app-icon.png?v=1.4.1">
+  <link rel="icon" type="image/png" href="../assets/app-icon.png?v=1.4.2">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MenuBar Studio">
   <meta property="og:title" content="MenuBar Studio — your menu bar, in perfect order.">
@@ -20,14 +20,14 @@
   <meta property="og:image" content="https://zta-misaki.github.io/MenuBarStudio/assets/og-cover-en.jpg?v=1.4.2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MenuBar Studio 1.4.1 — Your menu bar, in perfect order. One page, real-time icon spacing, native icon hiding, five languages.">
+  <meta property="og:image:alt" content="MenuBar Studio 1.4.2 — Your menu bar, in perfect order. One page, real-time icon spacing, native icon hiding, five languages.">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MenuBar Studio — your menu bar, in perfect order.">
   <meta name="twitter:description" content="A local-first, single-page macOS 14+ menu bar manager: real-time icon spacing, native icon hiding on macOS 27, version-aware permissions, five languages.">
   <meta name="twitter:image" content="https://zta-misaki.github.io/MenuBarStudio/assets/og-cover-en.jpg?v=1.4.2">
-  <meta name="twitter:image:alt" content="MenuBar Studio 1.4.1 — Your menu bar, in perfect order.">
+  <meta name="twitter:image:alt" content="MenuBar Studio 1.4.2 — Your menu bar, in perfect order.">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <script type="application/ld+json">
   {
@@ -42,7 +42,7 @@
     "processorRequirements": "Apple Silicon (arm64)",
     "softwareVersion": "1.4.2",
     "datePublished": "2026-12-17",
-    "dateModified": "2026-12-20",
+    "dateModified": "2026-12-25",
     "downloadUrl": "https://github.com/ZTA-misaki/MenuBarStudio/releases/latest",
     "installUrl": "https://github.com/ZTA-misaki/MenuBarStudio/releases/latest",
     "softwareHelp": "https://zta-misaki.github.io/MenuBarStudio/en/#install",
@@ -67,7 +67,7 @@
   <header class="nav">
     <div class="wrap nav-inner">
       <a class="brand" href="#top" aria-label="MenuBar Studio">
-        <img src="../assets/app-icon.png?v=1.4.1" alt="" width="35" height="35">
+        <img src="../assets/app-icon.png?v=1.4.2" alt="" width="35" height="35">
         <span class="brand-text">
           <span class="brand-name">MenuBar Studio</span>
           <span class="brand-sub">macOS 14+</span>
@@ -130,7 +130,7 @@
           </div>
 
           <div class="hero-links">
-            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2" target="_blank" rel="noopener" data-i18n="hero.release">New in 1.4.1: one page, tighter permission &amp; status cards</a>
+            <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2" target="_blank" rel="noopener" data-i18n="hero.release">New in 1.4.2: safer restart, bounded scanning, CI</a>
             <span class="sep" aria-hidden="true">·</span>
             <a href="https://github.com/ZTA-misaki/MenuBarStudio/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener" data-i18n="hero.docs">Setup &amp; permission guide</a>
             <span class="sep" aria-hidden="true">·</span>
@@ -316,11 +316,11 @@
         <div class="faq-grid">
           <details class="faq" open="">
             <summary data-i18n="faq.q1">Which Macs and macOS versions are supported?</summary>
-            <p data-i18n="faq.a1">macOS 14 Sonoma or later on Apple Silicon; Intel is not supported. 1.4.1 is verified on macOS 27.3; the macOS 14–26 legacy branch has only been routing-tested through version overrides on 27.3 — not yet on real older Macs.</p>
+            <p data-i18n="faq.a1">macOS 14 Sonoma or later on Apple Silicon; Intel is not supported. 1.4.2 is verified on macOS 27.3; the macOS 14–26 legacy branch has only been routing-tested through version overrides on 27.3 — not yet on real older Macs.</p>
           </details>
           <details class="faq">
             <summary data-i18n="faq.q2">How much has actually been verified?</summary>
-            <p data-i18n="faq.a2">Live verification of 1.4.1 ran on macOS 27.3 in fallback mode (Accessibility was never granted): the granted-Accessibility UI, the live menu bar inventory, older systems and the separator hide still need a real-device pass. These limits are stated in the README and docs/TESTING.md instead of pretending everything is verified.</p>
+            <p data-i18n="faq.a2">Live verification of 1.4.2 ran on macOS 27.3 in fallback mode (Accessibility was never granted): the granted-Accessibility UI, the live menu bar inventory, older systems and the separator hide still need a real-device pass. These limits are stated in the README and docs/TESTING.md instead of pretending everything is verified.</p>
           </details>
           <details class="faq">
             <summary data-i18n="faq.q3">Is my menu bar data uploaded? What permissions are needed?</summary>
@@ -356,8 +356,8 @@
       <div class="wrap">
         <div class="sec-head">
           <span class="eyebrow">VERSION HISTORY</span>
-          <h2 data-i18n="versions.title">From 1.1.0 to 1.4.1.</h2>
-          <p data-i18n="versions.lead">Every past build is archived on GitHub Releases with a DMG, zip and checksums. v1.4.1 is the single-page dashboard refresh, removing the ineffective Selection Padding slider and the mock preview; older versions are for reference or rollback — use the latest.</p>
+          <h2 data-i18n="versions.title">From 1.1.0 to 1.4.2.</h2>
+          <p data-i18n="versions.lead">Every past build is archived on GitHub Releases with a DMG, zip and checksums. v1.4.2 brings a safer restart and CI; older versions are for reference or rollback — use the latest.</p>
         </div>
 
         <div class="versions" role="table" aria-label="Version history">
@@ -368,11 +368,20 @@
           </div>
 
           <div class="v-row v-latest" role="row">
-            <span class="v-tag" role="cell">v1.4.1 <em data-i18n="versions.latest">Latest</em></span>
+            <span class="v-tag" role="cell">v1.4.2 <em data-i18n="versions.latest">Latest</em></span>
+            <span class="v-desc" role="cell" data-i18n="v142.desc">Single-page dashboard · Selection Padding and live preview removed · compact permission/about cards</span>
+            <span class="v-links" role="cell">
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg" target="_blank" rel="noopener" aria-label="v1.4.2 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2" target="_blank" rel="noopener" aria-label="v1.4.2 Release notes">Release ↗</a>
+            </span>
+          </div>
+
+          <div class="v-row" role="row">
+            <span class="v-tag" role="cell">v1.4.1</span>
             <span class="v-desc" role="cell" data-i18n="v141.desc">Single-page dashboard · Selection Padding and live preview removed · compact permission/about cards</span>
             <span class="v-links" role="cell">
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.2/MenuBar-Studio-1.4.2.dmg" target="_blank" rel="noopener" aria-label="v1.4.1 DMG">DMG ↗</a>
-              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.2" target="_blank" rel="noopener" aria-label="v1.4.1 Release notes">Release ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/download/v1.4.1/MenuBar-Studio-1.4.1.dmg" target="_blank" rel="noopener" aria-label="v1.4.1 DMG">DMG ↗</a>
+              <a href="https://github.com/ZTA-misaki/MenuBarStudio/releases/tag/v1.4.1" target="_blank" rel="noopener" aria-label="v1.4.1 Release notes">Release ↗</a>
             </span>
           </div>
 
@@ -448,7 +457,7 @@
             </span>
           </div>
 
-          <p class="v-note" data-i18n="versions.note">The earlier 1.0.0 / 1.0.1 were local prototypes never committed, and no builds were kept; git history starts at 1.1.0. Legacy hiding on macOS 14–26 is an experimental separator method; 1.4.1 is the current recommended (Latest) version.</p>
+          <p class="v-note" data-i18n="versions.note">The earlier 1.0.0 / 1.0.1 were local prototypes never committed, and no builds were kept; git history starts at 1.1.0. Legacy hiding on macOS 14–26 is an experimental separator method; 1.4.2 is the current recommended (Latest) version.</p>
         </div>
       </div>
     </section>
@@ -476,7 +485,7 @@
       <div class="footer-top">
         <div class="footer-brand">
           <a class="brand" href="#top" aria-label="MenuBar Studio">
-            <img src="../assets/app-icon.png?v=1.4.1" alt="" width="34" height="34">
+            <img src="../assets/app-icon.png?v=1.4.2" alt="" width="34" height="34">
             <span class="brand-text">
               <span class="brand-name">MenuBar Studio</span>
               <span class="brand-sub">macOS 14+</span>
